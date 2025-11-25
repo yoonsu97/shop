@@ -1,0 +1,29 @@
+spring:
+  application:
+    name: shop
+
+  datasource:
+    url: jdbc:h2:mem:testdb
+    username: sa
+    password:
+  jpa:
+    hibernate:
+      ddl-auto: create
+    show-sql: true
+  h2:
+    console:
+      enabled: true
+
+logging:
+  level:
+    org:
+      hibernate:
+        orm:
+          jdbc:
+            bind: trace
+
+#jwt:
+#  secret: "예시 ) 32자의 시크릿문자열"
+#  access-token-validity-in-milliseconds: 1800000
+
+
