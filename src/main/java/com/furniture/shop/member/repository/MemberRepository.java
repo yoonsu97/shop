@@ -11,5 +11,5 @@ public interface MemberRepository extends JpaRepository {
 
     boolean existsByUsername(String username);
     boolean existsByEmail(String email);
-    boolean existsByPhone(String phone);
+    //boolean existsByPhone(String phone);
 }
