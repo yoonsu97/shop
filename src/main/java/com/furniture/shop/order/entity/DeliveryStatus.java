@@ -1,4 +1,5 @@
 package com.furniture.shop.order.entity;
 
-public class Order {
+public enum DeliveryStatus {
+    READY
 }
