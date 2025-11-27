@@ -25,4 +25,19 @@ public class OrderItem {
 
     private int orderPrice;
     private int count;
+
+    public void setOrder(Orders order) {
+        this.order = order;
+    }
+
+    public static OrderItem createOrderItem(Product product, int orderPrice, int count) {
+        OrderItem orderItem = new OrderItem();
+        orderItem.product = product;
+        orderItem.orderPrice = orderPrice;
+        orderItem.count = count;
+
+        //product.removeStock(count);     product 엔티티 구현후 실행 가능
+
+        return orderItem;
+    }
 }
