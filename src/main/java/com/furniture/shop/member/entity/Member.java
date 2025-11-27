@@ -58,4 +58,9 @@ public class Member extends SoftDeleteEntity {
     public void softDelete() {
         this.markAsDeleted();
     }
+
+    // 복구
+    public void restoreMember() {
+        restore();
+    }
 }
