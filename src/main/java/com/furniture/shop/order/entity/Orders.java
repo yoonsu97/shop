@@ -12,25 +12,61 @@ import java.util.ArrayList;
 import java.util.List;
 
 @Entity
-@Table(name = "orders")
 @Getter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
+@Table(name = "orders")
 public class Orders extends BaseTimeEntity {
 
-    @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "order_id")
     private Long id;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "member_id")
+    @JoinColumn(name = "member_id", nullable = false)
     private Member member;
 
-    @OneToOne(fetch = FetchType.LAZY, cascade = CascadeType.ALL)
-    @JoinColumn(name = "delivery_id")
-    private Delivery delivery;
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    private OrderStatus status = OrderStatus.PENDING;
 
     @OneToMany(mappedBy = "order", cascade = CascadeType.ALL)
     private List<OrderItem> orderItems = new ArrayList<>();
 
-    private LocalDateTime orderDate;
+    public Orders(Member member) {
+        this.member = member;
+    }
+
+    // 주문 상태 변경
+    public void markAsPaid() {
+        this.status = OrderStatus.PAID;
+    }
+
+    public void markAsPreparing() {
+        this.status = OrderStatus.PREPARING;
+    }
+
+    public void markAsShipping() {
+        this.status = OrderStatus.SHIPPING;
+    }
+
+    public void markAsDelivered() {
+        this.status = OrderStatus.DELIVERED;
+    }
+
+    public void markAsCancelled() {
+        this.status = OrderStatus.CANCELLED;
+    }
+
+    // OrderItem 추가
+    public void addOrderItem(OrderItem orderItem) {
+        orderItems.add(orderItem);
+        orderItem.assignOrder(this);
+    }
+
+    public int getTotalPrice() {
+        return orderItems.stream()
+                .mapToInt(item -> item.getOrderPrice() * item.getQuantity())
+                .sum();
+    }
 }

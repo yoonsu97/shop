@@ -1,5 +1,6 @@
 package com.furniture.shop.global.vo;
 
+import jakarta.persistence.Column;
 import jakarta.persistence.Embeddable;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -8,13 +9,18 @@ import lombok.NoArgsConstructor;
 @Getter
 @NoArgsConstructor
 public class Address {
-    private String city;
-    private String street;
+    @Column(nullable = false, length = 20)
     private String zipcode;
 
-    public Address(String city, String street, String zipcode) {
-        this.city = city;
-        this.street = street;
+    @Column(nullable = false, length = 255)
+    private String address1;
+
+    @Column(length = 255)
+    private String address2;
+
+    public Address(String zipcode, String address1, String address2) {
         this.zipcode = zipcode;
+        this.address1 = address1;
+        this.address2 = address2;
     }
 }
