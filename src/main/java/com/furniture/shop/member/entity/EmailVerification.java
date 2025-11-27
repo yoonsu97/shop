@@ -1,19 +1,24 @@
-package com.furniture.shop.email;
+package com.furniture.shop.member.entity;
 
 import com.furniture.shop.global.common.entity.BaseTimeEntity;
-import com.furniture.shop.member.entity.Member;
 import jakarta.persistence.*;
-import lombok.AllArgsConstructor;
-import lombok.Builder;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
+import lombok.*;
+
+import java.time.LocalDate;
+import java.time.LocalDateTime;
 
 @Getter
-@NoArgsConstructor
+@NoArgsConstructor(access = AccessLevel.PROTECTED)
 @AllArgsConstructor
 @Builder
 @Entity
-@Table
+@Table(name = "email_verifications",
+        uniqueConstraints = {
+            @UniqueConstraint(name = "uk_email_purpose",
+                                columnNames = {"email", "purpose"}
+            )
+    }
+) // 이메일 인증코드 최신만 남게 하기 위함. 인덱스
 public class EmailVerification extends BaseTimeEntity {
 
     @Id
@@ -33,7 +38,7 @@ public class EmailVerification extends BaseTimeEntity {
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 30)
-    private EmailPurpose purpose;
+    private EmailPurpose purpose; // SIGNUP / RESET_PASSWORD / CHANGE_EMAIL
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 20)
@@ -41,13 +46,15 @@ public class EmailVerification extends BaseTimeEntity {
     private EmailStatus status = EmailStatus.PENDING;
 
     @Column(nullable = false)
-    private LocalDateTime expiresAt;
+    private LocalDateTime expiresAt; // 인증코드 만료 시각
 
-    private LocalDateTime verifiedAt;
+    @Column(nullable = true)
+    private LocalDateTime verifiedAt; // 인증 성공 시각
 
     @Builder.Default
     @Column(nullable = false)
     private int attemptCount = 0;
 
+    @Column(nullable = true)
     private LocalDate attemptResetDate;
 }
