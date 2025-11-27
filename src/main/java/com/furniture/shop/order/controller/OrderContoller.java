@@ -17,11 +17,11 @@ public class OrderContoller {
     private final OrderService orderService;
 
 
-    @GetMapping
-    public String list(Principal principal){
-        orderService.list(principal);
-        return "list";
-    }
+//    @GetMapping
+//    public String list(Principal principal){
+//        orderService.list(principal);
+//        return "list";
+//    }
 }
 
 

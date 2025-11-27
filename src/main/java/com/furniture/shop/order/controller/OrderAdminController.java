@@ -14,14 +14,14 @@ import java.security.Principal;
 @Controller
 @RequestMapping("/admin/orders") //"/admin/**"
 @RequiredArgsConstructor
-@PreAuthorize("hasRole('ADMIN')")  // security 2중보안(security의 실수 대비)
+//@PreAuthorize("hasRole('ADMIN')")  // security 2중보안(security의 실수 대비)
 public class OrderAdminController {
 
     private final OrderService orderService;
 
-    @GetMapping
-    public String list(Principal principal){
-        orderService.list(principal);
-        return "list";
-    }
+//    @GetMapping
+//    public String list(Principal principal){
+//        orderService.list(principal);
+//        return "list";
+//    }
 }
