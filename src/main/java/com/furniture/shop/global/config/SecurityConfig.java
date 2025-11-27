@@ -18,8 +18,13 @@ public class SecurityConfig {
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         http
+                .headers(headers -> headers.frameOptions(frame -> frame.sameOrigin()))
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/", "/login", "/public/**", "/session-expired").permitAll()
+                        .requestMatchers("/",
+                                "/login",
+                                "/h2-console/**",
+                                "/swagger-ui/**", "/v3/api-docs/**"
+                        ).permitAll()
                         //.requestMatchers("/user/**").hasAnyRole("USER", "ADMIN")
                         .requestMatchers("/admin/**").hasRole("ADMIN")
                         .anyRequest().authenticated()
