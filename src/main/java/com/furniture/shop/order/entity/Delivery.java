@@ -27,7 +27,7 @@ public class Delivery {
 
     public Delivery(Address address) {
         this.address = address;
-        this.status = DeliveryStatus.READY;
+        this.status = DeliveryStatus.PREPARING;
     }
 
     public void setOrder(Orders order) {

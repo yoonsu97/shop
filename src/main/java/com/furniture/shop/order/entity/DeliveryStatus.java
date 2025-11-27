@@ -1,5 +1,10 @@
 package com.furniture.shop.order.entity;
 
 public enum DeliveryStatus {
-    READY
+    PENDING,
+    PAID,
+    PREPARING,
+    SHIPPING,
+    DELIVERED,
+    CANCELLED
 }
