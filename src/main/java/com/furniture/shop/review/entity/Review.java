@@ -7,6 +7,9 @@ import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 
+import java.util.ArrayList;
+import java.util.List;
+
 @Entity
 @Getter
 @NoArgsConstructor
@@ -38,6 +41,13 @@ public class Review {
     private OrderItem orderItem;
 
 
+    @OneToMany(mappedBy = "review", cascade = {CascadeType.PERSIST, CascadeType.MERGE, CascadeType.REMOVE}, orphanRemoval = true)
+    private List<ReviewImage> reviewImages = new ArrayList<>();
+
+    @OneToMany(mappedBy = "review", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<ReviewLike> reviewLikes = new ArrayList<>();
+
+
     //생성자
     public Review(Product product, Member member, OrderItem orderItem, int rating, String content) {
         this.product = product;
@@ -54,5 +64,14 @@ public class Review {
         if (!product.getReviews().contains(this)) {
             product.getReviews().add(this);
         }
+    }
+    public void addReviewLike(ReviewLike like) {
+        reviewLikes.add(like);
+        like.setReview(this);
+    }
+
+    public void removeReviewLike(ReviewLike like) {
+        reviewLikes.remove(like);
+        like.setReview(null);
     }
 }
