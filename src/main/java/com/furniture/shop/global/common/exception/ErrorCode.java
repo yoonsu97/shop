@@ -1,0 +1,43 @@
+package com.furniture.shop.global.common.exception;
+
+import lombok.AllArgsConstructor;
+import lombok.Getter;
+import org.springframework.http.HttpStatus;
+
+@Getter
+@AllArgsConstructor
+public enum ErrorCode {
+
+    // ------------------------------
+    // 400 BAD REQUEST (요청 자체가 잘못된 경우)
+    // ------------------------------
+
+    EMAIL_ALREADY_EXISTS(HttpStatus.BAD_REQUEST, "이미 사용 중인 이메일입니다."),
+    PHONE_ALREADY_EXISTS(HttpStatus.BAD_REQUEST, "이미 사용 중인 전화번호입니다."),
+    NICKNAME_ALREADY_EXISTS(HttpStatus.BAD_REQUEST, "이미 사용 중인 닉네임입니다."),
+    INVALID_PASSWORD(HttpStatus.BAD_REQUEST, "비밀번호가 일치하지 않습니다."),
+
+    // ------------------------------
+    // 401 UNAUTHORIZED (인증 실패)
+    // ------------------------------
+    UNAUTHORIZED(HttpStatus.UNAUTHORIZED, "인증이 필요합니다."),
+
+    // ------------------------------
+    // 403 FORBIDDEN (인가 실패)
+    // ------------------------------
+    ACCESS_DENIED(HttpStatus.FORBIDDEN, "접근 권한이 없습니다."),
+
+    // ------------------------------
+    // 404 NOT FOUND (존재하지 않는 리소스)
+    // ------------------------------
+    MEMBER_NOT_FOUND(HttpStatus.NOT_FOUND, "회원을 찾을 수 없습니다."),
+
+    // ------------------------------
+    // 409 CONFLICT (데이터 충돌)
+    // ------------------------------
+    EMAIL_VERIFICATION_FAILED(HttpStatus.CONFLICT, "이메일 인증에 실패했습니다."),
+    REFRESH_TOKEN_EXPIRED(HttpStatus.CONFLICT, "리프레시 토큰이 만료되었습니다.");
+
+    private final HttpStatus httpStatus;
+    private final String message;
+}
