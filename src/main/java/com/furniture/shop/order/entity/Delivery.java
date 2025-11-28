@@ -56,7 +56,6 @@ public class Delivery extends BaseTimeEntity {
     public void markAsDelivered() {
         this.status = DeliveryStatus.DELIVERED;  //완료
     }
-
 //    public void setOrder(Orders orders) {                               //단방향 매핑이라 딱히 필요 x
 //        this.orders = orders;
 //    }

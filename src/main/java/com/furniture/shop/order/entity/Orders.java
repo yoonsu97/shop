@@ -1,5 +1,6 @@
 package com.furniture.shop.order.entity;
 
+import com.furniture.shop.coupon.entity.CouponIssue;
 import com.furniture.shop.global.common.entity.BaseTimeEntity;
 import com.furniture.shop.member.entity.Member;
 import jakarta.persistence.*;
@@ -26,6 +27,13 @@ public class Orders extends BaseTimeEntity {
     @JoinColumn(name = "member_id", nullable = false)
     private Member member;
 
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "coupon_issue_id")
+    private CouponIssue couponIssue;
+
+    @Column(nullable = false)
+    private int discountAmount = 0;
+
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     private OrderStatus status = OrderStatus.PENDING;
@@ -35,6 +43,26 @@ public class Orders extends BaseTimeEntity {
 
     public Orders(Member member) {
         this.member = member;
+    }
+
+    // 주문 생성
+    public static Orders createOrder(
+            Member member,
+            List<OrderItem> orderItems,
+            int discountAmount,
+            CouponIssue couponIssue
+    ) {
+        Orders orders = new Orders(member);
+
+        orders.discountAmount = discountAmount;
+        orders.couponIssue = couponIssue;
+        orders.status = OrderStatus.PENDING;
+
+        for (OrderItem item : orderItems) {
+            orders.addOrderItem(item);
+        }
+
+        return orders;
     }
 
     // 주문 상태 변경
@@ -55,15 +83,20 @@ public class Orders extends BaseTimeEntity {
     }
 
     public void markAsCancelled() {
-        this.status = OrderStatus.CANCELLED;
+        this.status = OrderStatus.CANCELED;
     }
 
-    // OrderItem 추가
+    // 연관 관계
     public void addOrderItem(OrderItem orderItem) {
         orderItems.add(orderItem);
         orderItem.assignOrder(this);
     }
 
+    public void assignCouponIssue(CouponIssue couponIssue) {
+        this.couponIssue = couponIssue;
+    }
+
+    // 총 상품 금액
     public int getTotalPrice() {
         return orderItems.stream()
                 .mapToInt(item -> item.getOrderPrice() * item.getQuantity())

@@ -54,4 +54,28 @@ public class Coupon extends BaseTimeEntity {
 
     @OneToMany(mappedBy = "coupon", cascade = CascadeType.ALL, orphanRemoval = true)   //특정 상품에 적용되는 쿠폰을 관리
     private Set<CouponProduct> products = new HashSet<>();
+
+    public static Coupon createCoupon(
+            CouponType type,
+            BigDecimal discountValue,
+            Integer maxDiscount,
+            Integer minOrderPrice,
+            LocalDateTime validFrom,
+            LocalDateTime validTo,
+            Integer issueLimit,
+            Integer perMemberLimit,
+            boolean canOverlap
+    ) {
+        Coupon coupon = new Coupon();
+        coupon.type = type;
+        coupon.discountValue = discountValue;
+        coupon.maxDiscount = maxDiscount;
+        coupon.minOrderPrice = minOrderPrice;
+        coupon.validFrom = validFrom;
+        coupon.validTo = validTo;
+        coupon.issueLimit = issueLimit;
+        coupon.perMemberLimit = perMemberLimit != null ? perMemberLimit : 1;
+        coupon.canOverlap = canOverlap;
+        return coupon;
+    }
 }
