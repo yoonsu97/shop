@@ -11,6 +11,7 @@ import java.util.Objects;
 @AllArgsConstructor
 @EqualsAndHashCode
 public class CouponProductId implements Serializable {
+
     private Long coupon;
     private Long product;
 

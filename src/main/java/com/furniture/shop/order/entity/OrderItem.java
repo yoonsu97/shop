@@ -2,7 +2,6 @@ package com.furniture.shop.order.entity;
 
 import com.furniture.shop.product.entity.Inventory;
 import com.furniture.shop.product.entity.Product;
-import com.furniture.shop.product.entity.ProductOption;
 import jakarta.persistence.*;
 import lombok.AccessLevel;
 import lombok.Getter;
@@ -61,7 +60,7 @@ public class OrderItem {
         item.quantity = quantity;
 
         // 옵션 이름 저장 (옵션 없으면 null → "기본" 등으로 처리)
-        //item.optionName = inventory.getOptionName();    //프로젝트가 무조건 옵션있게 하면 주석풀지않기
+        //item.optionName = inventory.getOptionName();    //우리 프로젝트는 무조건 옵션있게 하면 주석풀지않기
 
         return item;
     }

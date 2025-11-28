@@ -1,6 +1,12 @@
 spring:
+  mvc:
+    hiddenmethod:
+      filter:
+        enabled: true
   application:
     name: shop
+
+    #<input type="hidden" name="_method" value="put"/>
 
   datasource:
     url: jdbc:h2:mem:testdb
@@ -9,10 +15,14 @@ spring:
   jpa:
     hibernate:
       ddl-auto: create
-    show-sql: true
+      show-sql: true
+      format_sql: true    # SQL 포맷 정렬 (가독성 향상)
+      highlight_sql: true # 콘솔에 색상 하이라이트 표시 (Spring Boot 3.2+)
   h2:
     console:
       enabled: true
+#  session:
+#    store-type: redis
 
 logging:
   level:
