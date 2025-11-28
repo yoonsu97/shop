@@ -39,7 +39,7 @@ public class Member extends SoftDeleteEntity {
     private String name; // 실명
 
     @Column(nullable = false, unique = true, length = 255)
-    private String email; // 이메일
+    private String email; // 로그인 , 이메일
 
     @Column(nullable = false, unique = true, length = 20)
     private String phone; // 전화번호
@@ -53,6 +53,18 @@ public class Member extends SoftDeleteEntity {
     @Column(nullable = false, length = 20)
     @Builder.Default
     private MemberRole role = MemberRole.ROLE_USER; // 권한
+
+    public void updateNickname(String nickname) { // 닉네임 변경
+        this.nickname = nickname;
+    }
+
+    public void updatePhone(String phone) { // 전화번호 변경
+        this.phone = phone;
+    }
+
+    public void updatePassword(String password) { // 비밀번호 변경 (인코딩 된 값만 전달)
+        this.password = password;
+    }
 
     // 회원 탈퇴
     public void softDelete() {
