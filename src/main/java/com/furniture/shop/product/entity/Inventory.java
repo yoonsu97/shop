@@ -14,14 +14,18 @@ public class Inventory {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    //N:1
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(nullable = false)
+    @JoinColumn(name = "product_id", nullable = false)
     private Product product;
 
     @Column(nullable = false)
     private int optionName;
 
+    //null? 0??
     private int optQuantity;
+
+
 
 
     //도메인메서드
@@ -30,13 +34,23 @@ public class Inventory {
         int restStock = this.optQuantity - orderQuantity;
         if(restStock <0){
             //재고없음
+            product.changeTotalQuantity(restStock);
         }
         this.optQuantity = restStock;
-
-//        if(this.stockQuantity == 0){
-//            this.status = Product.ProductStatus.SOLDOUT;
-//        }
     }
 
     //재고증가
+    public void increaseStock(int orderQuantity){
+        int restStock = this.optQuantity + orderQuantity;
+        this.optQuantity = restStock;
+    }
+
+
+    // 연관 편의 메서드
+    public void setProduct(Product product) {
+        this.product = product;
+        if (!product.getInventories().contains(this)) {
+            product.getInventories().add(this);
+        }
+    }
 }
