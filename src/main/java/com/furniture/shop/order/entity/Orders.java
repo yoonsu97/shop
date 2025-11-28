@@ -61,7 +61,6 @@ public class Orders extends BaseTimeEntity {
         for (OrderItem item : orderItems) {
             orders.addOrderItem(item);
         }
-
         return orders;
     }
 

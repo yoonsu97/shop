@@ -40,7 +40,7 @@ public class RefreshToken extends BaseTimeEntity {
 
     @Column(nullable = false)
     @Builder.Default
-    private boolean revoke = false; // 토큰 폐기 여부(해킹/탈취 시 즉시 무효 처리)
+    private boolean revoked = false; // 토큰 폐기 여부(해킹/탈취 시 즉시 무효 처리)
 
     private LocalDateTime revokeAt; // 토큰 초기화(폐기) 시간
 
