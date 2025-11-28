@@ -16,7 +16,7 @@ public class MemberAddress extends BaseTimeEntity {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @ManyToOne(fetch = FetchType.LAZY)   // 주소 여러개 → 회원 1명
+    @ManyToOne(fetch = FetchType.LAZY) // 주소 여러개 → 회원 1명
     @JoinColumn(name = "member_id", nullable = false)
     private Member member;
 

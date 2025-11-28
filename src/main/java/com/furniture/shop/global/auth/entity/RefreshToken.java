@@ -8,7 +8,7 @@ import lombok.*;
 import java.time.LocalDateTime;
 
 @Getter
-@NoArgsConstructor(access = AccessLevel.PROTECTED)// JPA만 알아서 하도록 안전장치. 개발자에게는 닫아두는 기본생성자를 만들기 위함.
+@NoArgsConstructor(access = AccessLevel.PROTECTED) // JPA만 알아서 하도록 안전장치. 개발자에게는 닫아두는 기본생성자를 만들기 위함.
 @AllArgsConstructor
 @Builder
 @Entity
@@ -30,7 +30,7 @@ public class RefreshToken extends BaseTimeEntity {
     private Member member;
 
     @Column(nullable = false, length = 255)
-    private String refreshTokenHash; //Refresh Token을 해싱한 값 (DB에 원본 저장 금지)
+    private String refreshTokenHash; // Refresh Token을 해싱한 값 (DB에 원본 저장 금지)
 
     @Column(length = 255)
     private String deviceInfo; // 로그인한 기기 정보(브라우저/OS 등)
