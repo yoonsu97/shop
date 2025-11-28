@@ -25,7 +25,7 @@ public class SignupRequestDto {
     @NotBlank(message = "닉네임은 필수입니다.")
     private String nickname;
 
-    @Email
+    @Email(message = "올바른 이메일 형식을 입력해주세요.")
     @NotBlank(message = "이메일은 필수입니다.")
     private String email;
 
