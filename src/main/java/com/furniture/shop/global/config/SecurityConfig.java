@@ -41,19 +41,19 @@ public class SecurityConfig {
     @Bean
     public UserDetailsService userDetailsService() { // 테스트 계정 설정하기.
         UserDetails user = User.builder()
-                .username("user")
+                .username("user@naver.com")
                 .password("{noop}1234")
                 .roles("USER")
                 .build();
 
         UserDetails user2 = User.builder()
-                .username("user2")
+                .username("user2@naver.com")
                 .password("{noop}1234")
                 .roles("USER")
                 .build();
 
         UserDetails admin = User.builder()
-                .username("admin")
+                .username("admin@test.com")
                 .password("{noop}1234")
                 .roles("ADMIN")
                 .build();

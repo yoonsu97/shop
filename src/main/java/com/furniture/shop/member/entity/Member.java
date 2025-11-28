@@ -14,53 +14,53 @@ import java.time.LocalDateTime;
 @Builder
 @Table(
         name = "members",
-        uniqueConstraints = {
-                @UniqueConstraint(name = "uk_member_username", columnNames = "username"),
+        uniqueConstraints = { // 이메일 로그인으로 변경
+                // @UniqueConstraint(name = "uk_member_username", columnNames = "username"),
                 @UniqueConstraint(name = "uk_member_email", columnNames = "email"),
                 @UniqueConstraint(name = "uk_member_phone", columnNames = "phone")
         }
-        )
+)
 public class Member extends SoftDeleteEntity {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;  // 회원 PK
+    private Long id; // 회원 PK
 
-    @Column(nullable = false, unique = true, length = 50)
-    private String username;  // 로그인 ID
+    // @Column(nullable = true, unique = true, length = 50)
+    // private String username; // 로그인 ID // 이메일 로그인으로 변경 주석처리.
 
     @Column(unique = true, length = 50)
-    private String nickname;  // 닉네임
+    private String nickname; // 닉네임
 
     @Column(nullable = false, length = 255)
-    private String password;  // 암호화 비밀번호
+    private String password; // 암호화 비밀번호
 
     @Column(nullable = false, length = 100)
-    private String name;  // 실명
+    private String name; // 실명
 
     @Column(nullable = false, unique = true, length = 255)
-    private String email;  // 이메일
+    private String email; // 이메일
 
     @Column(nullable = false, unique = true, length = 20)
-    private String phone;  // 전화번호
+    private String phone; // 전화번호
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 20)
     @Builder.Default
-    private MemberGrade grade = MemberGrade.BRONZE;  // 회원 등급
+    private MemberGrade grade = MemberGrade.BRONZE; // 회원 등급
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 20)
     @Builder.Default
-    private MemberRole role = MemberRole.ROLE_USER;  // 권한
+    private MemberRole role = MemberRole.ROLE_USER; // 권한
 
     // 회원 탈퇴
     public void softDelete() {
-        this.markAsDeleted();
+        super.markAsDeleted();
     }
 
     // 복구
     public void restoreMember() {
-        restore();
+        super.restore();
     }
 }
