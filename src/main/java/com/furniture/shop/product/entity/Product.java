@@ -5,6 +5,7 @@ import com.furniture.shop.category.entity.Category;
 import com.furniture.shop.category.entity.CategoryProduct;
 import com.furniture.shop.global.common.entity.BaseTimeEntity;
 import com.furniture.shop.global.common.entity.SoftDeleteEntity;
+import com.furniture.shop.review.entity.Review;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -48,6 +49,9 @@ public class Product extends SoftDeleteEntity {
 
     @OneToMany(mappedBy = "cartItem", cascade = {CascadeType.PERSIST, CascadeType.MERGE}, orphanRemoval = true)
     private List<CartItem> cartItems = new ArrayList<>();
+
+    @OneToMany(mappedBy = "review", cascade = {CascadeType.PERSIST, CascadeType.MERGE}, orphanRemoval = true)
+    private List<Review> reviews = new ArrayList<>();
 
 
     //생성자(명시적 기본값)
