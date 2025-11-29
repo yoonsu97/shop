@@ -4,7 +4,9 @@ import com.furniture.shop.global.auth.entity.RefreshToken;
 import com.furniture.shop.global.auth.repository.RefreshTokenRepository;
 //import com.furniture.shop.global.common.exception.CustomException;
 import com.furniture.shop.global.common.exception.*;
+import com.furniture.shop.member.dto.request.LoginRequestDto;
 import com.furniture.shop.member.dto.request.SignupRequestDto;
+import com.furniture.shop.member.dto.response.LoginResponseDto;
 import com.furniture.shop.member.dto.response.SignupResponseDto;
 import com.furniture.shop.member.entity.Member;
 import com.furniture.shop.member.entity.MemberGrade;
@@ -27,7 +29,7 @@ public class MemberService {
     private final PasswordEncoder passwordEncoder;
     private final MemberMapper memberMapper;
 
-
+    //회원가입.
     public SignupResponseDto signup(SignupRequestDto requestDto) {
 
         // 중복 체크
@@ -45,6 +47,7 @@ public class MemberService {
         return  new SignupResponseDto(saveMember);
     }
 
+    // 회원가입 중복검사용
     private void validateDuplicate(SignupRequestDto dto) {
         // 로그인은 이메일 기반.
         // 이메일 중복 체크
@@ -63,5 +66,25 @@ public class MemberService {
         }
 
     }
+    // TODO: [로그인 기능 구현 예정]
+    // - email 기반 조회
+    // - password matches()
+    // - SoftDelete 검사
+    // - JWT 발급(추가 예정)
 
+    public LoginResponseDto login(LoginRequestDto requestDto) {
+        // 회원조회
+        Member member = memberRepository.findByEmail(requestDto.getEmail())
+                .orElseThrow(() -> new CustomException(MEMBER_NOT_FOUND));
+        // 탈퇴회원인지 확인
+        if (member.isDeleted()) {
+            throw new CustomException(DELETED_MEMBER);
+        }
+        // 비밀번호 검증
+        if (!passwordEncoder.matches(requestDto.getPassword(),member.getPassword())) {
+            throw new CustomException(INVALID_PASSWORD);
+        }
+        // 로그인
+        return new LoginResponseDto(member);
+    }
 }
