@@ -1,5 +1,6 @@
 package com.furniture.shop.order.dto.request;
 
+import com.furniture.shop.global.vo.Address;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
@@ -14,13 +15,8 @@ import java.util.List;
 public class OrderCreateRequest {  //주문 요청받는 주문페이지
 
     //배송지
-    @NotBlank(message = "우편번호를 입력해주세요.")
-    private String zipcode;
-
-    @NotBlank(message = "기본 주소를 입력해주세요.")
-    private String address1;
-
-    private String address2;
+    @Valid
+    private Address address;
 
     //고객 정보
     @NotBlank(message = "수령인 이름을 입력해주세요.")
@@ -36,9 +32,4 @@ public class OrderCreateRequest {  //주문 요청받는 주문페이지
     // 결제 수단
     @NotBlank(message = "결제수단을 선택해주세요.")
     private String paymentMethod;
-
-    // ⭐ 쿠폰코드
-    //private String couponCode;  // 이건 코드입력방식 우리 프로젝트는 소유한 쿠폰을 사용하는 방식
-
-    private Long couponIssueId;
 }
