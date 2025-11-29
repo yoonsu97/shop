@@ -20,7 +20,7 @@ public class Inventory {
     private Product product;
 
     @Column(nullable = false)
-    private int optionName;
+    private String optionName;
 
     //null? 0??
     private int optQuantity;
