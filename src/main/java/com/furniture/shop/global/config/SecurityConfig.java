@@ -20,22 +20,24 @@ public class SecurityConfig {
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         http
+                .csrf(csrf -> csrf.disable())
                 .headers(headers -> headers.frameOptions(frame -> frame.sameOrigin()))
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/",
-                                "/login",
-                                "/h2-console/**",
-                                "/swagger-ui/**", "/v3/api-docs/**"
-                        ).permitAll()
+//                        .requestMatchers("/",
+//                                "/login",
+//                                "/h2-console/**",
+//                                "/swagger-ui/**", "/v3/api-docs/**"
+//                        ).permitAll()
+                                .anyRequest().permitAll()
                         //.requestMatchers("/user/**").hasAnyRole("USER", "ADMIN")
-                        .requestMatchers("/admin/**").hasRole("ADMIN")
-                        .anyRequest().authenticated()
+                        //.requestMatchers("/admin/**").hasRole("ADMIN")
+//                        .anyRequest().authenticated()
                 )
-
-                .formLogin(form -> form
-                        .defaultSuccessUrl("/", true)
-                        .permitAll()
-                )
+                .formLogin(form -> form.disable())
+//                .formLogin(form -> form
+//                        .defaultSuccessUrl("/", true)
+//                        .permitAll()
+//                )
         ;
         return http.build();
     }
