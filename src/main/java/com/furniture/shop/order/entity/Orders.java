@@ -1,14 +1,13 @@
 package com.furniture.shop.order.entity;
 
-import com.furniture.shop.coupon.entity.CouponIssue;
 import com.furniture.shop.global.common.entity.BaseTimeEntity;
+import com.furniture.shop.global.vo.Address;
 import com.furniture.shop.member.entity.Member;
 import jakarta.persistence.*;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 
-import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -27,78 +26,50 @@ public class Orders extends BaseTimeEntity {
     @JoinColumn(name = "member_id", nullable = false)
     private Member member;
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "coupon_issue_id")
-    private CouponIssue couponIssue;
+    // 옵션 조합 SKU의 묶음
+    @OneToMany(mappedBy = "order", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<OrderItem> orderItems = new ArrayList<>();
 
-    @Column(nullable = false)
-    private int discountAmount = 0;
+    @Embedded
+    private Address address;
+
+    private String receiverName;
+    private String receiverPhone;
+
+    private int totalPrice = 0;
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     private OrderStatus status = OrderStatus.PENDING;
 
-    @OneToMany(mappedBy = "order", cascade = CascadeType.ALL)
-    private List<OrderItem> orderItems = new ArrayList<>();
-
-    public Orders(Member member) {
+    public Orders(Member member, Address address, String receiverName, String receiverPhone) {
         this.member = member;
-    }
-
-    // 주문 생성
-    public static Orders createOrder(
-            Member member,
-            List<OrderItem> orderItems,
-            int discountAmount,
-            CouponIssue couponIssue
-    ) {
-        Orders orders = new Orders(member);
-
-        orders.discountAmount = discountAmount;
-        orders.couponIssue = couponIssue;
-        orders.status = OrderStatus.PENDING;
-
-        for (OrderItem item : orderItems) {
-            orders.addOrderItem(item);
-        }
-        return orders;
+        this.address = address;
+        this.receiverName = receiverName;
+        this.receiverPhone = receiverPhone;
     }
 
     // 주문 상태 변경
-    public void markAsPaid() {
-        this.status = OrderStatus.PAID;
-    }
-
-    public void markAsPreparing() {
-        this.status = OrderStatus.PREPARING;
-    }
-
-    public void markAsShipping() {
-        this.status = OrderStatus.SHIPPING;
-    }
-
-    public void markAsDelivered() {
-        this.status = OrderStatus.DELIVERED;
-    }
-
-    public void markAsCancelled() {
-        this.status = OrderStatus.CANCELED;
+    public void changeStatus(OrderStatus status) {
+        this.status = status;
     }
 
     // 연관 관계
     public void addOrderItem(OrderItem orderItem) {
-        orderItems.add(orderItem);
+        this.orderItems.add(orderItem);
         orderItem.assignOrder(this);
     }
 
-    public void assignCouponIssue(CouponIssue couponIssue) {
-        this.couponIssue = couponIssue;
-    }
-
-    // 총 상품 금액
-    public int getTotalPrice() {
-        return orderItems.stream()
-                .mapToInt(item -> item.getOrderPrice() * item.getQuantity())
+    // 금액 계산
+    public void updatePrice() {
+        this.totalPrice = orderItems.stream()
+                .mapToInt(OrderItem::getTotalPrice)
                 .sum();
     }
+//    // 총 상품 금액
+//    public int getTotalPrice() {
+//        return orderItems.stream()
+//                .mapToInt(item -> item.getOrderPrice() * item.getQuantity())
+//                .sum();
+//    }
 }

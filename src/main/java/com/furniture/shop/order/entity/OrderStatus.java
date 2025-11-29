@@ -4,8 +4,10 @@ public enum OrderStatus {
 
     PENDING,
     PAID,
+    FAIL,
     PREPARING,
     SHIPPING,
     DELIVERED,
+    CANCEL_REQUEST,
     CANCELED
 }
