@@ -1,11 +1,6 @@
 package com.furniture.shop.product.dto.request;
 
-import com.furniture.shop.category.entity.Category;
-import com.furniture.shop.product.entity.Product;
-import jakarta.validation.constraints.Max;
-import jakarta.validation.constraints.Min;
-import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.Size;
+import jakarta.validation.constraints.*;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -19,20 +14,27 @@ public class ProductCreateRequest {
     @NotBlank(message = "상품명은 필수입니다.")
     private String name;
 
-    @NotBlank(message = "카테고리는 필수입니다.")
-    private Long categoryId;
+//    @NotEmpty(message = "카테고리는 필수로 입력되어야 합니다.")
+//    private List<Long> categoryIds;
+
+    @NotBlank(message = "대분류 카테고리는 필수로 입력되어야 합니다.")
+    private String parentCategory;
+    @NotBlank(message = "소분류 카테고리는 필수로 입력되어야 합니다.")
+    private String childCategory;
+
+    private Boolean isVisible;
 
     @Size(max = 100, message = "상품 설명은 최대 100자 입니다.")
     private String description;
 
+    @NotNull(message = "가격은 필수입니다.")
     @Min(value = 100, message = "상품 가격은 최소 100원 이상이어야 합니다.")
     private int price;
 
-    private List<InventoryRequest> options;
-    @Getter
-    @NoArgsConstructor
-    public static class InventoryRequest {
-        private int optionName;
-        private int optQuantity;
-    }
+    @NotEmpty(message = "옵션은 최소 1개 이상이어야 합니다.")
+    private List<InventoryCreateRequest> options;
+
+    @NotEmpty(message = "상품 이미지는 필수로 등록해야 합니다.")
+    private List<String> imageUrls;
+
 }
