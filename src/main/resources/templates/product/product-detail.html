@@ -27,15 +27,7 @@
 
         <p class="desc" th:text="${product.description}"></p>
 
-        <div class="option-select">
-            <label>옵션 선택</label>
-            <select id="optionSelect">
-                <option th:each="opt : ${product.inventories}"
-                        th:value="${opt.id}"
-                        th:text="|${opt.optionName} (재고 ${opt.optQuantity})|">
-                </option>
-            </select>
-        </div>
+
 
         <div class="quantity-box">
             <label>수량</label>
@@ -59,13 +51,7 @@
     <h3>리뷰</h3>
 
     <div class="reviews">
-        <div th:each="review, iter : ${product.reviews}"
-             th:if="${iter.index < 3}"
-             class="review-box">
-            <strong th:text="${review.nickname}"></strong>
-            <span class="stars">★★★★★</span>
-            <p th:text="${review.content}"></p>
-        </div>
+
 
         <button class="btn-review-all" onclick="openReviewModal()">리뷰 전체보기</button>
     </div>
@@ -78,12 +64,6 @@
     <div class="modal-content">
 
         <h3>리뷰 전체보기</h3>
-
-        <div th:each="review : ${product.reviews}" class="review-box">
-            <strong th:text="${review.nickname}"></strong>
-            <span class="stars">★★★★★</span>
-            <p th:text="${review.content}"></p>
-        </div>
 
         <button class="btn-close" onclick="closeReviewModal()">닫기</button>
     </div>

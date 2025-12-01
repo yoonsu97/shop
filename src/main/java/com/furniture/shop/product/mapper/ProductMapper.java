@@ -31,9 +31,12 @@ public interface ProductMapper {
                 .map(ProductImage::getUrl)
                 .collect(Collectors.toList());
     }
-    ProductResponse toProductResponse(Product product);
+    // 단건
     @Mapping(source = "productImages", target = "imageUrls", qualifiedByName = "mapImagesToUrls")
-    @Mapping(source = "isVisible", target = "visible")
+    ProductResponse toProductResponse(Product product);
+
+    @Mapping(source = "productImages", target = "imageUrls", qualifiedByName = "mapImagesToUrls")
+    //@Mapping(source = "isVisible", target = "visible")
     List<ProductResponse> toProductListResponse(List<Product> products);
     InventoryResponse toInventoryResponse(Inventory inventory);
 
