@@ -2,6 +2,8 @@ package com.furniture.shop.product.dto.response;
 
 //import com.furniture.shop.category.dto.CategoryProductResponse;
 
+import com.furniture.shop.category.entity.Category;
+
 import java.util.List;
 
 /*
@@ -24,21 +26,61 @@ public class ProductResponse {
 }
 */
 
+//public record ProductResponse(
+//        Long id,
+//        String name,
+//        Category category,
+//        String description,
+//        int price,
+//        int totalQuantity,
+//        boolean isVisible,
+//        List<InventoryResponse> inventories,
+//        List<String> imageUrls,
+//        java.time.LocalDateTime createdAt
+//)
+//{
+//    public ProductResponse(
+//            Long id,
+//            String name,
+//            Category category,
+//            String description,
+//            int price,
+//            int totalQuantity,
+//            boolean isVisible,
+//            List<InventoryResponse> inventories,
+//            List<String> imageUrls,
+//            java.time.LocalDateTime createdAt
+//    ) {
+//        this.id = id;
+//        this.name = name;
+//        this.category = category;
+//        this.description = description;
+//        this.price = price;
+//        this.totalQuantity = totalQuantity;
+//        this.isVisible = isVisible;
+//        this.inventories = inventories != null ? inventories : java.util.List.of();
+//        this.imageUrls = imageUrls != null ? imageUrls : List.of();
+//        this.createdAt = createdAt;
+//    }
+//}
+
 public record ProductResponse(
         Long id,
         String name,
+        Category category,
         String description,
         int price,
+        int totalQuantity,
+        boolean isVisible,
         List<InventoryResponse> inventories,
-        List<String> imageUrls
-) {
-    public ProductResponse(Long id, String name, String description, int price,
-                           List<InventoryResponse> inventories, List<String> imageUrls) {
-        this.id = id;
-        this.name = name;
-        this.description = description;
-        this.price = price;
-        this.inventories = inventories != null ? inventories : List.of();
-        this.imageUrls = imageUrls != null ? imageUrls : List.of();
+        List<String> imageUrls,
+        java.time.LocalDateTime createdAt
+)
+{
+    //매개변수 재선언x
+    public ProductResponse {
+
+        inventories = inventories != null ? inventories : java.util.List.of();
+        imageUrls = imageUrls != null ? imageUrls : java.util.List.of();
     }
 }
