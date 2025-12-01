@@ -41,16 +41,16 @@ public class MemberWebController {
         return  "member/login";
     }
 
-    @PostMapping("/login")
-    public String loginSubmit(@ModelAttribute LoginRequestDto requestDto, Model model) {
-        try {
-            memberService.login(requestDto);
-        } catch (CustomException e) {
-            model.addAttribute("errorMessage", e.getMessage());
-            return "member/login"; // 다시 로그인 화면으로 이동
-        }
-        return "redirect:/";
-    }
+//    @PostMapping("/login")
+//    public String loginSubmit(@ModelAttribute LoginRequestDto requestDto, Model model) {
+//        try {
+//            memberService.login(requestDto);
+//        } catch (CustomException e) {
+//            model.addAttribute("errorMessage", e.getMessage());
+//            return "member/login"; // 다시 로그인 화면으로 이동
+//        }
+//        return "redirect:/";
+//    }
 }
 
 

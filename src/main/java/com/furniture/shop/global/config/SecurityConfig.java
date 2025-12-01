@@ -4,6 +4,7 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
+import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
 import org.springframework.security.core.userdetails.User;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
@@ -18,26 +19,29 @@ import org.springframework.security.web.session.HttpSessionEventPublisher;
 public class SecurityConfig {
 
     @Bean
-    public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
+    public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
         http
-                .csrf(csrf -> csrf.disable())
+                .csrf(AbstractHttpConfigurer::disable)
                 .headers(headers -> headers.frameOptions(frame -> frame.sameOrigin()))
                 .authorizeHttpRequests(auth -> auth
-//                        .requestMatchers("/",
-//                                "/login",
-//                                "/h2-console/**",
-//                                "/swagger-ui/**", "/v3/api-docs/**"
-//                        ).permitAll()
-                                .anyRequest().permitAll()
-                        //.requestMatchers("/user/**").hasAnyRole("USER", "ADMIN")
-                        //.requestMatchers("/admin/**").hasRole("ADMIN")
-//                        .anyRequest().authenticated()
+                        .requestMatchers("/login", "/h2-console/**").permitAll()
+                        .requestMatchers("/admin/**").hasRole("ADMIN")
+                        .anyRequest().authenticated()
                 )
-                .formLogin(form -> form.disable())
-//                .formLogin(form -> form
-//                        .defaultSuccessUrl("/", true)
-//                        .permitAll()
-//                )
+                .formLogin(form -> form
+                        //.loginPage("/login")
+                        .usernameParameter("email")
+                        .passwordParameter("password")
+                        .loginProcessingUrl("/login-proc")
+                        .defaultSuccessUrl("/", true)
+                        .permitAll()
+                )
+                .logout(logout -> logout
+                        .logoutUrl("/logout")
+                        .logoutSuccessUrl("/login")
+                        .invalidateHttpSession(true)
+                        .deleteCookies("JSESSIONID")
+                )
         ;
         return http.build();
     }
@@ -47,26 +51,26 @@ public class SecurityConfig {
         return new BCryptPasswordEncoder();
     }
 
-    @Bean
-    public UserDetailsService userDetailsService() { // 테스트 계정 설정하기.
-        UserDetails user = User.builder()
-                .username("user@naver.com")
-                .password("{noop}1234")
-                .roles("USER")
-                .build();
-
-        UserDetails user2 = User.builder()
-                .username("user2@naver.com")
-                .password("{noop}1234")
-                .roles("USER")
-                .build();
-
-        UserDetails admin = User.builder()
-                .username("admin@test.com")
-                .password("{noop}1234")
-                .roles("ADMIN")
-                .build();
-
-        return new InMemoryUserDetailsManager(user, admin, user2);
-    }
+//    @Bean
+//    public UserDetailsService userDetailsService() { // 테스트 계정 설정하기.
+//        UserDetails user = User.builder()
+//                .username("user@naver.com")
+//                .password("{noop}1234")
+//                .roles("USER")
+//                .build();
+//
+//        UserDetails user2 = User.builder()
+//                .username("user2@naver.com")
+//                .password("{noop}1234")
+//                .roles("USER")
+//                .build();
+//
+//        UserDetails admin = User.builder()
+//                .username("admin@test.com")
+//                .password("{noop}1234")
+//                .roles("ADMIN")
+//                .build();
+//
+//        return new InMemoryUserDetailsManager(user, admin, user2);
+//    }
 }
