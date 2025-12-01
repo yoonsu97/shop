@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>가구 쇼핑몰 | 상품 목록</title>
+    <link rel="stylesheet" th:href="@{/css/product.css}">
+</head>
+
+<body class="with-fixed-header-footer">
+
+<!-- ================== 상단 바 ================== -->
+<!--<div th:insert="fragments/header :: siteHeader" class="fixed-header"></div> -->
+
+<!-- ================== 카테고리 탭 ================== -->
+<nav class="category-tabs">
+    <a href="#" class="active">모든제품</a>
+    <a href="#">대표침대</a>
+    <a href="#">대표소파</a>
+    <a href="#">대표테이블</a>
+    <a href="#">대표의자</a>
+    <a href="#">수납장</a>
+</nav>
+
+<!-- ================== 소분류 탭 ================== -->
+<nav class="sub-tabs">
+    <a href="#" class="active">소분류1</a>
+    <a href="#">소분류2</a>
+    <a href="#">소분류3</a>
+    <a href="#">소분류4</a>
+    <a href="#">소분류5</a>
+    <a href="#">소분류6</a>
+</nav>
+
+<!-- ================== 상품영역 ================== -->
+<main class="product-list-container">
+
+    <div class="category-path">
+        <strong>대분류 ➜ 소분류1</strong>
+        <div class="sort-box">
+            <span>200개 상품</span>
+            <select>
+                <option>정렬</option>
+                <option>최신순</option>
+                <option>낮은 가격순</option>
+                <option>높은 가격순</option>
+            </select>
+        </div>
+    </div>
+
+    <div class="product-grid">
+
+        <!-- 상품 카드 반복 -->
+        <div th:each="item : ${products}" class="product-card">
+            <a th:href="@{'/products/' + ${item.id}}">
+                <div class="thumbnail-box">
+                    <img th:src="${item.imageUrls[0]}" alt="상품 이미지">
+                </div>
+            </a>
+
+            <div class="info">
+                <span class="category-label">카테고리</span>
+
+                <a th:href="@{'/products/' + ${item.id}}}">
+                    <h4 th:text="${item.name}">상품명</h4>
+                </a>
+
+                <span class="option-tag">옵션있음</span>
+
+                <div class="price" th:text="${#numbers.formatInteger(item.price,3,'COMMA')} + '원'">
+                    19,900원
+                </div>
+
+                <div class="review-info">
+                    ★★★★★ <span>(60)</span>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- ================== 페이지네이션 ================== -->
+    <div class="pagination">
+        <a href="#">«</a>
+        <a class="active" href="#">1</a>
+        <a href="#">2</a>
+        <a href="#">3</a>
+        <a href="#">»</a>
+    </div>
+</main>
+
+<div th:insert="fragments/footer :: siteFooter" class="fixed-footer"></div>
+
+</body>
+</html>

@@ -1,7 +1,7 @@
 package com.furniture.shop.product.service;
 
 import com.furniture.shop.category.entity.Category;
-import com.furniture.shop.category.entity.CategoryProduct;
+//import com.furniture.shop.category.entity.CategoryProduct;
 import com.furniture.shop.category.repository.CategoryRepository;
 import com.furniture.shop.product.dto.request.InventoryCreateRequest;
 import com.furniture.shop.product.dto.request.ProductCreateRequest;

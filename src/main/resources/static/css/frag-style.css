@@ -1,0 +1,135 @@
+/*공통 header, footer 관련 css*/
+/* ----- basic ----- */
+body {
+    font-family: "Noto Sans KR", sans-serif;
+    background-color: #fff;
+    color: #222;
+    margin: 0;
+    padding: 0;
+}
+h1, h2{margin: 0;}
+
+ul{list-style: none;
+    padding: 0;
+    margin: 0;
+}
+p{
+    margin: 0;
+}
+a{
+    color : #222;
+}
+table{
+    width: 100%;
+    border-collapse: collapse;
+    border-color: #cccccc;
+}
+table thead th{
+    padding: 10px;
+}
+table thead tr{
+    border-top: 1px solid #222;
+    border-bottom: 2px solid #222;
+}
+table tbody tr{
+    border-bottom: 1px solid #ccc;
+}
+table tbody tr:nth-child(2n){
+    background: #f6f7f8;
+}
+table tbody td{
+    padding: 12px 6px;
+    color: #4b4b4b;
+    text-align: center;
+}
+table tbody td.left{text-align: left;}
+
+button{cursor: pointer;}
+button.sub{
+    padding: 6px 10px;
+    color: #454545;
+    border-radius: 4px;
+    border: 1px solid #9b9b9b;
+    background: #fff;
+}
+button.primary{
+    color: #fff;
+    font-size: 18px;
+    font-weight: 600;
+    border: 0;
+    border-radius: 5px;
+    background: #fe6a01;
+}
+/* ----- //basic ----- */
+
+
+/* -- header -- */
+header{
+    position: fixed;
+    top: 0;
+    width: 100%;
+    background-color: #fff;
+    box-shadow: 0 0 5px rgba(0,0,0,0.3);
+}
+header .header-container{
+    width: 1200px;
+    margin: 20px auto;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+header .header-container a{text-decoration: none;}
+header .header-container h1 a{color: #ff7400;}
+header .header-container nav{
+    font-weight: bold;
+}
+header nav ul{
+    display: flex;
+    gap: 40px;
+    font-size: 18px;
+}
+header .suffix ul{
+    display: flex;
+    gap: 20px;
+}
+/* -- //header -- */
+
+
+
+/* -- footer -- */
+footer{
+    padding: 30px 40px;
+    padding-bottom: 35px;
+    border-top: 1px solid #e3e3e3;
+    background: #fbfbfb;
+}
+footer h3{margin: 0;}
+.footer-container{
+    width: 1200px;
+    margin: 0 auto;
+    color: #b2b2b2;
+    text-align: left;
+}
+.footer-content{
+    margin-top: 10px;
+}
+.footer-content ul{
+    display: flex;
+    gap:10px;
+    color: #878787;
+}
+.footer-content li{position: relative;}
+.footer-content li::after{
+    content: '';
+    width: 1px;
+    height: 14px;
+    position: absolute;
+    top: 6px;
+    right: -8px;
+    background: #7c7c7c;
+}
+.footer-content li a{
+    text-decoration: none;
+    color: #7c7c7c;
+}
+/* -- //footer -- */

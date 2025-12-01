@@ -1,6 +1,6 @@
 package com.furniture.shop.product.dto.response;
 
-import com.furniture.shop.category.dto.CategoryProductResponse;
+//import com.furniture.shop.category.dto.CategoryProductResponse;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 
@@ -11,7 +11,7 @@ import java.util.List;
 public class ProductResponse {
     private Long id;
     private String name;
-    private List<CategoryProductResponse> categories;
+    //private List<CategoryProductResponse> categories;
     private String description;
     private int price;
 

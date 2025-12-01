@@ -1,7 +1,7 @@
 package com.furniture.shop.product.mapper;
 
-import com.furniture.shop.category.dto.CategoryProductResponse;
-import com.furniture.shop.category.entity.CategoryProduct;
+//import com.furniture.shop.category.dto.CategoryProductResponse;
+//import com.furniture.shop.category.entity.CategoryProduct;
 import com.furniture.shop.product.dto.response.InventoryResponse;
 import com.furniture.shop.product.dto.response.ProductResponse;
 import com.furniture.shop.product.entity.Inventory;
