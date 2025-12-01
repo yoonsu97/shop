@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <title>관리자 - 주문 관리</title>
+
+    <link rel="stylesheet" th:href="@{/css/frag-style.css}">
+    <link rel="stylesheet" th:href="@{/css/admin-order.css}">
+</head>
+
+<body>
+
+<!-- HEADER -->
+
+<header th:fragment="siteHeader">
+    <div class="header-container">
+
+        <div class="prefix">
+            <h1><a th:href="@{/}">🎅
+                MINIROOM</a></h1>
+        </div>
+
+        <div class="suffix">
+            <ul>
+                <!-- 로그인 O -->
+                <li th:if="${#authorization.expr('isAuthenticated()')}">
+                    <a th:href="@{/members/mypage}">
+                        <span th:text="${#authentication.principal.member.name}"></span>
+                        (<span th:text="${#authentication.principal.member.email}"></span>)
+                        🧑‍💼
+                    </a>
+                </li>
+
+                <li th:if="${#authorization.expr('isAuthenticated()')}">
+                    <a th:href="@{/cart}">장바구니</a>
+                </li>
+
+                <li th:if="${#authorization.expr('isAuthenticated()')}">
+                    <form th:action="@{/logout}" method="post">
+                        <button type="submit" class="logout-btn">로그아웃</button>
+                    </form>
+                </li>
+            </ul>
+        </div>
+    </div>
+</header>
+            <li><a href="#">메인 대시보드</a></li>
+            <li><a href="#">회원관리</a></li>
+            <li><a href="#">카테고리관리</a></li>
+            <li><a href="#">상품관리</a></li>
+            <li><a href="#">리뷰관리</a></li>
+            <li class="active"><a href="#">주문관리</a></li>
+            <li><a href="#">배송관리</a></li>
+        </ul>
+    </aside>
+
+    <section class="admin-content">
+
+        <h2>주문 관리</h2>
+
+        <!-- 검색 + 필터 박스 -->
+        <div class="filter-box">
+            <div class="filter-row">
+                <input type="text" placeholder="주문번호 검색">
+                <input type="text" placeholder="고객 이름 / 전화번호 검색">
+
+                <select>
+                    <option>오늘</option>
+                    <option>이번주</option>
+                    <option>이번달</option>
+                </select>
+
+                <select>
+                    <option>정렬 기준</option>
+                    <option>최신순</option>
+                    <option>오래된순</option>
+                </select>
+
+                <select>
+                    <option>주문상태 전체</option>
+                    <option>PENDING</option>
+                    <option>PAID</option>
+                    <option>PREPARING</option>
+                    <option>SHIPPING</option>
+                    <option>DELIVERED</option>
+                    <option>CANCEL_REQUEST</option>
+                    <option>CANCELED</option>
+                </select>
+            </div>
+        </div>
+
+        <!-- 관리자 주문 리스트 테이블 -->
+        <div class="order-table-wrapper">
+
+            <table class="order-table">
+                <thead>
+                <tr>
+                    <th>주문번호</th>
+                    <th>상태</th>
+                    <th>수량</th>
+                    <th>주문일자</th>
+                    <th>금액</th>
+                    <th>관리</th>
+                </tr>
+                </thead>
+
+                <tbody>
+
+                <tr th:each="order : ${orders}">
+                    <td th:text="${order.id}"></td>
+
+                    <!-- 상태 -->
+                    <td>
+                        <form th:action="@{'/admin/orders/' + ${order.id} + '/status'}"
+                              method="post">
+                            <input type="hidden" name="_method" value="put">
+
+                            <select name="status" class="status-select">
+                                <option th:selected="${order.status == 'PENDING'}" value="PENDING">PENDING</option>
+                                <option th:selected="${order.status == 'PAID'}" value="PAID">PAID</option>
+                                <option th:selected="${order.status == 'PREPARING'}" value="PREPARING">PREPARING</option>
+                                <option th:selected="${order.status == 'SHIPPING'}" value="SHIPPING">SHIPPING</option>
+                                <option th:selected="${order.status == 'DELIVERED'}" value="DELIVERED">DELIVERED</option>
+                                <option th:selected="${order.status == 'CANCEL_REQUEST'}" value="CANCEL_REQUEST">CANCEL_REQUEST</option>
+                                <option th:selected="${order.status == 'CANCELED'}" value="CANCELED">CANCELED</option>
+                            </select>
+
+                            <button type="submit" class="btn-save">저장</button>
+                        </form>
+                    </td>
+
+                    <!-- 수량 -->
+                    <td th:text="${order.itemCount}"></td>
+
+                    <!-- 날짜 -->
+                    <td th:text="${order.orderDate}"></td>
+
+                    <!-- 총금액 -->
+                    <td th:text="${#numbers.formatInteger(order.totalPrice, 3, 'COMMA')} + '원'"></td>
+
+                    <td>
+                        <a th:href="@{'/orders/' + ${order.id}}" class="btn-detail">상세</a>
+                    </td>
+                </tr>
+
+                </tbody>
+            </table>
+
+        </div>
+
+        <!-- 페이징 -->
+        <div class="paging">
+            <a>«</a>
+            <a class="active">1</a>
+            <a>2</a>
+            <a>3</a>
+            <a>»</a>
+        </div>
+
+    </section>
+
+</main>
+
+<!-- FOOTER -->
+<div th:insert="~{fragments/footer :: siteFooter}"></div>
+
+</body>
+</html>
