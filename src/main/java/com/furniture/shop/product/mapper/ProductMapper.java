@@ -20,8 +20,6 @@ import java.util.stream.Collectors;
 public interface ProductMapper {
 
 //    @Mapping(source = "categoryProducts", target = "categories")
-//    @Mapping(source = "isVisible", target = "visible")
-//    @Mapping(source = "productImages", target = "imageUrls", qualifiedByName = "mapImagesToUrls")
 //    @Mapping(source = "inventories", target = "inventories")
 //    @Mapping(target = "averageRating", expression = "java(calculateAverageRating(product))")
 //    @Mapping(target = "reviewCount", expression = "java(product.getReviews().size())")
@@ -34,6 +32,8 @@ public interface ProductMapper {
                 .collect(Collectors.toList());
     }
     ProductResponse toProductResponse(Product product);
+    @Mapping(source = "productImages", target = "imageUrls", qualifiedByName = "mapImagesToUrls")
+    @Mapping(source = "isVisible", target = "visible")
     List<ProductResponse> toProductListResponse(List<Product> products);
     InventoryResponse toInventoryResponse(Inventory inventory);
 
