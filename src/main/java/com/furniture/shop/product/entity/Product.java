@@ -61,8 +61,8 @@ public class Product extends SoftDeleteEntity {
 //    private List<CartItem> cartItems = new ArrayList<>();
 
     //-- 질문 : review 의 cascade 여부
-//    @OneToMany(mappedBy = "product", cascade = {CascadeType.PERSIST, CascadeType.MERGE})
-//    private List<Review> reviews = new ArrayList<>();
+    @OneToMany(mappedBy = "product", cascade = {CascadeType.PERSIST, CascadeType.MERGE})
+    private List<Review> reviews = new ArrayList<>();
 
 
     //생성자(명시적 기본값)

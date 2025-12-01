@@ -2,18 +2,21 @@ package com.furniture.shop.product.mapper;
 
 import com.furniture.shop.category.dto.CategoryProductResponse;
 import com.furniture.shop.category.entity.CategoryProduct;
+import com.furniture.shop.product.dto.response.InventoryResponse;
 import com.furniture.shop.product.dto.response.ProductResponse;
+import com.furniture.shop.product.entity.Inventory;
 import com.furniture.shop.product.entity.Product;
 import com.furniture.shop.product.entity.ProductImage;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 import org.mapstruct.Named;
+import org.mapstruct.ReportingPolicy;
 
 import java.util.List;
 import java.util.stream.Collectors;
 
 
-@Mapper(componentModel = "spring")
+@Mapper(componentModel = "spring", unmappedTargetPolicy = ReportingPolicy.IGNORE)
 public interface ProductMapper {
 
 //    @Mapping(source = "categoryProducts", target = "categories")
@@ -32,8 +35,7 @@ public interface ProductMapper {
     }
     ProductResponse toProductResponse(Product product);
     List<ProductResponse> toProductListResponse(List<Product> products);
-
-
+    InventoryResponse toInventoryResponse(Inventory inventory);
 
 
     //후순위
