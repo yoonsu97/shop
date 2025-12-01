@@ -1,0 +1,41 @@
+/*관리자화면 css*/
+
+.content-container {
+    width: 1200px;
+    margin: 120px auto;
+    margin-top: 140px;
+    min-height: 68vh;
+}
+
+.form-wrap{
+    flex: 1;
+    padding: 10px 40px;
+}
+.form-box{
+    padding: 20px 0;
+    border-radius: 10px;
+}
+.form-box form{
+    display: flex;
+    gap: 10px;
+    justify-content: flex-end;
+}
+.form-box select,
+.form-box input{
+    padding: 10px;
+    font-size: 16px;
+    border: 1px solid #7e7e7e;
+    border-radius: 6px;
+}
+.form-box button{
+    padding: 6px 20px;
+}
+
+.form-list-box{padding: 20px 0;}
+.form-list-box .list-box{min-height: 520px;}
+.form-list-top{
+    display: flex;
+    margin-bottom: 10px;
+    justify-content: flex-end;
+}
+.form-list-top button{padding: 8px 20px;}

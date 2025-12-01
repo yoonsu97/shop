@@ -48,6 +48,9 @@ public class Category extends SoftDeleteEntity {
         this.sortOrder = sortOrder;
     }
 
+    public Category(String name) {
+        this.name = name;
+    }
 
 
     //연관편의메서드

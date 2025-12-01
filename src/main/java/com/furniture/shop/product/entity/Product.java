@@ -2,7 +2,7 @@ package com.furniture.shop.product.entity;
 
 import com.furniture.shop.cart.entity.CartItem;
 import com.furniture.shop.category.entity.Category;
-import com.furniture.shop.category.entity.CategoryProduct;
+//import com.furniture.shop.category.entity.CategoryProduct;
 import com.furniture.shop.global.common.entity.BaseTimeEntity;
 import com.furniture.shop.global.common.entity.SoftDeleteEntity;
 import com.furniture.shop.product.dto.request.InventoryCreateRequest;
@@ -27,8 +27,6 @@ public class Product extends SoftDeleteEntity {
 
     @Column(nullable = false, length = 255)
     private String name;
-
-
 
     //1:N:1
 //    @OneToMany(mappedBy = "product", cascade = CascadeType.ALL, orphanRemoval = true)

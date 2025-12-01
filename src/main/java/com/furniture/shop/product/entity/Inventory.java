@@ -56,14 +56,12 @@ public class Inventory {
         product.recalculateTotalQuantity(); //상품전체재고 업데이트
     }
 
-
     // 연관 편의 메서드
     //-- 질문 : 외부에서 setProduct()를 직접 호출시 Product.inventories에 중복 삽입될 가능성으로 제거하라는데 제거해야하는지??
     public void setProduct(Product product) {
         this.product = product;
-        if (!product.getInventories().contains(this)) {
-            product.getInventories().add(this);
-        }
+//        if (!product.getInventories().contains(this)) {
+//            product.getInventories().add(this);
+//        }
     }
-
 }
