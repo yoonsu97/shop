@@ -33,6 +33,7 @@ spring:
     hibernate:
       ddl-auto: create
     show-sql: true
+    defer-datasource-initialization: true    # ⭐JPA가 테이블 생성 후 data.sql 실행하도록 설정
 #    format_sql: true    # SQL 포맷 정렬 (가독성 향상)
 #    highlight_sql: true # 콘솔에 색상 하이라이트 표시 (Spring Boot 3.2+)
   h2:
@@ -40,7 +41,9 @@ spring:
       enabled: true
 #  session:
 #    store-type: redis
-
+  sql:
+    init:
+      mode: always        # ⭐H2에서 data.sql을 항상 실행하도록 설정 (필수)
 logging:
   level:
     com.furniture.shop: debug
