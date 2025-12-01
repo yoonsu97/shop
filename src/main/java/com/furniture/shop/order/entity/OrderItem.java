@@ -56,9 +56,9 @@ public class OrderItem extends BaseTimeEntity {
         //item.optionName = inventory.getOptionName();    //우리 프로젝트는 무조건 옵션있게 하면 주석풀지않기
 
     // Order ↔ OrderItem 양방향 연결
-    public void setOrder(Orders order) {
-        this.order = order;
-    }
+//    public void setOrder(Orders order) {
+//        this.order = order;
+//    }
 
 
 //    public void decreaseStock() {    //product 설정후 주석 해제

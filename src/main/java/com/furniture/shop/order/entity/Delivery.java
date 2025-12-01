@@ -1,7 +1,6 @@
 package com.furniture.shop.order.entity;
 
 import com.furniture.shop.global.common.entity.BaseTimeEntity;
-import com.furniture.shop.global.vo.Address;
 import jakarta.persistence.*;
 import lombok.AccessLevel;
 import lombok.Getter;

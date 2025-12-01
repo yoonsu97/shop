@@ -57,14 +57,15 @@ public class Orders extends BaseTimeEntity {
         this.receiverPhone = receiverPhone;
         this.orderDate = LocalDateTime.now();
     }
-    public void setOrderDate(LocalDateTime orderDate) {
-        this.orderDate = orderDate;
+//    public void setOrderDate(LocalDateTime orderDate) {
+//        this.orderDate = orderDate;
+//    }
+    public static Orders create(Member member, Address address, String receiverName, String receiverPhone) {
+        return new Orders(member, address, receiverName, receiverPhone);
     }
-
     public void setDelivery(Delivery delivery) {
         this.delivery = delivery;
     }
-
     // 주문 상태 변경
     public void changeStatus(OrderStatus status) {
         this.status = status;

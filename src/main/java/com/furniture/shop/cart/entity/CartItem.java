@@ -44,6 +44,10 @@ public class CartItem {
         this.cart = cart;
     }
 
+    public void removeCart() {
+        this.cart = null;
+    }
+
     // 생성 메서드
     public static CartItem createCartItem(Product product, Inventory inventory, int quantity, int price) {
         CartItem item = new CartItem();
