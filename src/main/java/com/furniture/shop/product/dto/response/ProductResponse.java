@@ -1,10 +1,6 @@
 package com.furniture.shop.product.dto.response;
 
 //import com.furniture.shop.category.dto.CategoryProductResponse;
-import lombok.AllArgsConstructor;
-import lombok.Builder;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
 
 import java.util.List;
 
@@ -36,5 +32,13 @@ public record ProductResponse(
         List<InventoryResponse> inventories,
         List<String> imageUrls
 ) {
-
+    public ProductResponse(Long id, String name, String description, int price,
+                           List<InventoryResponse> inventories, List<String> imageUrls) {
+        this.id = id;
+        this.name = name;
+        this.description = description;
+        this.price = price;
+        this.inventories = inventories != null ? inventories : List.of();
+        this.imageUrls = imageUrls != null ? imageUrls : List.of();
+    }
 }

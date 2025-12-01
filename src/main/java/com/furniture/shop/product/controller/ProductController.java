@@ -33,8 +33,8 @@ public class ProductController {
     /* ============= 상품상세보기 ============= */
     @GetMapping("/{id}")
     public String getProductDetail(@PathVariable Long id, Model model) {
-        ProductResponse products = productService.getProduct(id);
-        model.addAttribute("products", products);
+        ProductResponse product = productService.getProduct(id);
+        model.addAttribute("product", product);
         return "product/product-detail"; // thymeleaf 뷰 경로
     }
 }
