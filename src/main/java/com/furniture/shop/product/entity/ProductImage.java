@@ -27,17 +27,31 @@ public class ProductImage {
     private int sortOrder;
 
     //생성자
-    public ProductImage(Product product, String url, int sortOrder){
-        setProduct(product);
+    public ProductImage(String url, int sortOrder){
         this.url = url;
         this.sortOrder = sortOrder;
     }
 
     //연관편의메서드
+    //-- 질문 : setProduct 필요한가? (1상품 1이미지라는 전제)
     public void setProduct(Product product){
         this.product = product;
         if(!product.getProductImages().contains(this)){
             product.getProductImages().add(this);
         }
+    }
+
+    //-- 질문 : 이게뭐지............
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (!(o instanceof ProductImage)) return false;
+        ProductImage that = (ProductImage) o;
+        return this.id != null && this.id.equals(that.id);
+    }
+
+    @Override
+    public int hashCode() {
+        return 31;
     }
 }

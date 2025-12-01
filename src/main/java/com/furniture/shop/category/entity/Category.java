@@ -18,19 +18,22 @@ public class Category extends SoftDeleteEntity {
     private Long id;
 
     @Column(nullable = false, length = 255)
-    private String name;
+    private String name;    // 자식 카테고리 이름
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "parent_id")
-    private Category parent;
+    private Category parent;    // 부모 카테고리
 
-    // 자식 카테고리
-    @OneToMany(mappedBy = "parent", cascade = CascadeType.ALL)
+    @OneToMany(mappedBy = "parent", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<Category> children = new ArrayList<>();
 
+    @OneToMany(mappedBy = "category")
+    private List<Product> products = new ArrayList<>();
+
+
     //1:N:1
-    @OneToMany(mappedBy = "category", cascade = CascadeType.ALL, orphanRemoval = true)
-    private List<CategoryProduct> categoryProducts = new ArrayList<>();
+//    @OneToMany(mappedBy = "category", cascade = CascadeType.ALL, orphanRemoval = true)
+//    private List<CategoryProduct> categoryProducts = new ArrayList<>();
 
     @Column(nullable = false)
     private int sortOrder;
@@ -58,14 +61,14 @@ public class Category extends SoftDeleteEntity {
     }
 
 
-    public void addCategoryProduct(CategoryProduct categoryProduct) {
-        this.categoryProducts.add(categoryProduct);
-        categoryProduct.setCategory(this);
-    }
-    public void removeCategoryProduct(CategoryProduct categoryProduct) {
-        this.categoryProducts.remove(categoryProduct);
-        categoryProduct.setCategory(null);
-    }
+//    public void addCategoryProduct(CategoryProduct categoryProduct) {
+//        this.categoryProducts.add(categoryProduct);
+//        categoryProduct.setCategory(this);
+//    }
+//    public void removeCategoryProduct(CategoryProduct categoryProduct) {
+//        this.categoryProducts.remove(categoryProduct);
+//        categoryProduct.setCategory(null);
+//    }
 
 
     public void setParent(Category parent) {

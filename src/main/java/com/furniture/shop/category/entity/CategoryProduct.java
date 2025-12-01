@@ -22,25 +22,25 @@ public class CategoryProduct {
     private Product product;
 
 
-    public CategoryProduct(Category category, Product product){
-//        this.category = category;
-//        this.product = product;
-        setCategory(category);
-        setProduct(product);
-    }
+//    public CategoryProduct(Category category, Product product){
+////        this.category = category;
+////        this.product = product;
+//        setCategory(category);
+//        setProduct(product);
+//    }
 
     // 연관 편의 메서드
-    public void setCategory(Category category){
-        this.category = category;
-        if(!category.getCategoryProducts().contains(this)){
-            category.getCategoryProducts().add(this);
-        }
-    }
-
-    public void setProduct(Product product){
-        this.product = product;
-        if(!product.getCategoryProducts().contains(this)){
-            product.getCategoryProducts().add(this);
-        }
-    }
+//    public void setCategory(Category category){
+//        this.category = category;
+//        if(!category.getCategoryProducts().contains(this)){
+//            category.getCategoryProducts().add(this);
+//        }
+//    }
+//
+//    public void setProduct(Product product){
+//        this.product = product;
+//        if(!product.getCategoryProducts().contains(this)){
+//            product.getCategoryProducts().add(this);
+//        }
+//    }
 }
