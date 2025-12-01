@@ -1,5 +1,8 @@
 package com.furniture.shop.order.service;
 
+import com.furniture.shop.cart.entity.Cart;
+import com.furniture.shop.cart.entity.CartItem;
+import com.furniture.shop.cart.repository.CartRepository;
 import com.furniture.shop.global.vo.Address;
 import com.furniture.shop.member.entity.Member;
 import com.furniture.shop.member.repository.MemberRepository;
@@ -7,14 +10,17 @@ import com.furniture.shop.order.dto.request.OrderCreateRequest;
 import com.furniture.shop.order.dto.request.OrderItemRequest;
 import com.furniture.shop.order.dto.response.OrderListResponse;
 import com.furniture.shop.order.dto.response.OrderResponse;
+import com.furniture.shop.order.entity.Delivery;
 import com.furniture.shop.order.entity.OrderItem;
 import com.furniture.shop.order.entity.OrderStatus;
 import com.furniture.shop.order.entity.Orders;
 import com.furniture.shop.order.mapper.OrderMapper;
-import com.furniture.shop.order.repository.OrderItemRepository;
+import com.furniture.shop.order.repository.DeliveryRepository;
+import com.furniture.shop.product.repository.InventoryRepository;
 import com.furniture.shop.order.repository.OrderRepository;
 import com.furniture.shop.product.entity.Inventory;
 import com.furniture.shop.product.entity.Product;
+import com.furniture.shop.product.repository.InventoryRepository;
 import lombok.RequiredArgsConstructor;
 import org.aspectj.weaver.ast.Or;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -22,6 +28,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.security.Principal;
+import java.time.LocalDateTime;
 import java.util.List;
 
 @Service
@@ -31,10 +38,12 @@ public class OrderService {
     private final OrderRepository orderRepository;
     private final InventoryRepository inventoryRepository;
     private final MemberRepository memberRepository;
+    private final CartRepository cartRepository;
+    private final DeliveryRepository deliveryRepository;
     private final OrderMapper orderMapper;
 
     @Transactional
-    public Long createOrder(Long memberId, OrderCreateRequest request) {
+    public Long createOrderFromCart(Long memberId, OrderCreateRequest request) { //장바구니에서 오더하기
         // 1) 회원 조회
         Member member = memberRepository.findById(memberId)
                 .orElseThrow(() -> new IllegalArgumentException("회원 정보를 찾을 수 없습니다."));
@@ -46,30 +55,81 @@ public class OrderService {
                 request.getReceiverName(),
                 request.getReceiverPhone()
         );
+        order.setOrderDate(LocalDateTime.now());
         //  주문 상품 생성
+        // 4) 장바구니 조회
+        Cart cart = cartRepository.findByMemberId(memberId)
+                .orElseThrow(() -> new IllegalArgumentException("장바구니가 비어있습니다."));
+
+        List<CartItem> cartItems = cart.getItems();
+        if (cartItems.isEmpty()) {
+            throw new IllegalArgumentException("장바구니에 상품이 없습니다.");
+        }
+
+        // 5) CartItem → OrderItem 변환
+        for (CartItem cartItem : cartItems) {
+            Inventory inventory = cartItem.getInventory();
+            inventory.decreaseStock(cartItem.getQuantity()); // 재고 차감
+            int orderPrice = cartItem.getPrice();
+
+            OrderItem orderItem = new OrderItem(
+                    inventory,
+                    cartItem.getQuantity(),
+                    orderPrice
+            );
+            order.addOrderItem(orderItem);
+        }
+        order.updatePrice();
+
+        // 8) 배송 엔티티 생성 (status=PREPARING)
+        Delivery delivery = new Delivery(order);
+        deliveryRepository.save(delivery);
+
+        orderRepository.save(order);
+        cartItems.clear();
+
+        return order.getId();
+    }
+
+    @Transactional
+    public Long createOrderDirect(Long memberId, OrderCreateRequest request) { //장바구니 안보내고 단건 바로 오더하기
+
+        Member member = memberRepository.findById(memberId)
+                .orElseThrow(() -> new IllegalArgumentException("회원 정보를 찾을 수 없습니다."));
+
+        Address address = request.getAddress();
+        Orders order = new Orders(
+                member,
+                address,
+                request.getReceiverName(),
+                request.getReceiverPhone()
+        );
+        order.setOrderDate(LocalDateTime.now());
+
+        if (request.getItems() == null || request.getItems().isEmpty()) {
+            throw new IllegalArgumentException("주문 상품이 없습니다.");
+        }
+
         for (OrderItemRequest itemReq : request.getItems()) {
 
-            // 1) 선택한 옵션 SKU 조회
             Inventory inventory = inventoryRepository.findById(itemReq.getInventoryId())
                     .orElseThrow(() -> new IllegalArgumentException("해당 옵션 상품을 찾을 수 없습니다."));
 
-            // 2) 재고 차감 @@@@@@@@
+            // 재고 차감
             inventory.decreaseStock(itemReq.getQuantity());
-
-            // 3) 구매 당시 가격 (Product 가격)
-            int orderPrice = inventory.getProduct().getPrice();
-
-            // 4) OrderItem 생성
+            int orderPrice = inventory.getProduct().getPrice(); // 현재 상품 가격 기준
             OrderItem orderItem = new OrderItem(
                     inventory,
                     itemReq.getQuantity(),
                     orderPrice
             );
-            // 5) 주문에 OrderItem 추가
+
             order.addOrderItem(orderItem);
         }
-        // 총 금액 계산
+
         order.updatePrice();
+        Delivery delivery = new Delivery(order);
+        deliveryRepository.save(delivery);
         orderRepository.save(order);
 
         return order.getId();
@@ -84,7 +144,7 @@ public class OrderService {
 
         // 재고 복구
         order.getOrderItems().forEach(item ->
-                item.getInventory().increaseStock(item.getQuantity())
+                item.getInventory().increaseStock(item.getCount())
         );
         order.changeStatus(OrderStatus.CANCELED);
     }
@@ -123,7 +183,6 @@ public class OrderService {
 
         Orders order = orderRepository.findById(orderId)
                 .orElseThrow(() -> new IllegalArgumentException("주문을 찾을 수 없습니다."));
-
         // 상태 변경
         order.changeStatus(status);
     }

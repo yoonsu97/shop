@@ -30,7 +30,7 @@ public class CartItem {
 
     // 옵션 이름 저장 (주문과 동일한 구조)
     @Column(nullable = false, length = 100)
-    private int optionName; //FIXME : 내생각엔 String 인거같다 예슬님이랑 조율 필요
+    private String optionName;
 
     // 수량
     @Column(nullable = false)
@@ -49,7 +49,7 @@ public class CartItem {
         CartItem item = new CartItem();
         item.product = product;
         item.inventory = inventory;
-        item.optionName = inventory.getOptionName(); //옵션명 저장
+//        item.optionName = inventory.getOptionName(); //옵션명 저장
         item.quantity = quantity;
         item.price = price;
 

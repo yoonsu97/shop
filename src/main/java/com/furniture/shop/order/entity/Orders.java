@@ -8,6 +8,7 @@ import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -30,23 +31,38 @@ public class Orders extends BaseTimeEntity {
     @OneToMany(mappedBy = "order", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<OrderItem> orderItems = new ArrayList<>();
 
+    @Column(nullable = false)
+    private LocalDateTime orderDate;
+
     @Embedded
     private Address address;
+    private int totalItemPrice;
+    private int finalPrice;
 
     private String receiverName;
     private String receiverPhone;
 
-    private int totalPrice = 0;
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     private OrderStatus status = OrderStatus.PENDING;
+
+    @OneToOne(mappedBy = "order", fetch = FetchType.LAZY)
+    private Delivery delivery;
 
     public Orders(Member member, Address address, String receiverName, String receiverPhone) {
         this.member = member;
         this.address = address;
         this.receiverName = receiverName;
         this.receiverPhone = receiverPhone;
+        this.orderDate = LocalDateTime.now();
+    }
+    public void setOrderDate(LocalDateTime orderDate) {
+        this.orderDate = orderDate;
+    }
+
+    public void setDelivery(Delivery delivery) {
+        this.delivery = delivery;
     }
 
     // 주문 상태 변경
@@ -60,11 +76,12 @@ public class Orders extends BaseTimeEntity {
         orderItem.assignOrder(this);
     }
 
-    // 금액 계산
     public void updatePrice() {
-        this.totalPrice = orderItems.stream()
+        this.totalItemPrice = orderItems.stream()
                 .mapToInt(OrderItem::getTotalPrice)
                 .sum();
+
+        this.finalPrice = this.totalItemPrice; // 쿠폰이 없다면 동일
     }
 //    // 총 상품 금액
 //    public int getTotalPrice() {
