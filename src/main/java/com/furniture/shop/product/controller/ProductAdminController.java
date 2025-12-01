@@ -20,15 +20,18 @@ public class ProductAdminController {
     /* ============= 상품관리 ============= */
     @GetMapping
     public String getAdminProducts(Model model) {
+        System.out.println("---------------11111");
         List<ProductResponse> products = productService.getAllProducts();
+        System.out.println("---------------444444444");
         model.addAttribute("products", products);
+        System.out.println("---------------444444444");
         return "admin/product/product-list";    // templates/admin/product/product-list.html
     }
 
     /* ============= 상품등록 폼 ============= */
     @GetMapping("/new")
     public String showCreateForm(Model model) {
-        model.addAttribute("product-form", new ProductCreateRequest());
+        model.addAttribute("products", new ProductCreateRequest());
         return "admin/product/product-form";
     }
 
@@ -41,12 +44,12 @@ public class ProductAdminController {
     /* ============= 상품저장처리 ============= */
     @PostMapping
     public String createProduct(
-            @ModelAttribute("admin-form") ProductCreateRequest request,
+            @ModelAttribute("products") ProductCreateRequest request,
             BindingResult bindingResult //서버규칙 준수 확인(@NotBlank 등)
     ) {
         if (bindingResult.hasErrors()) {
             // 유효성 검증 실패 시, 입력 폼으로 다시 이동
-            return "admin/product/product-form";
+            return "admin/product/products";
         }
         productService.createProduct(request);
         return "redirect:admin/products"; // 등록 후 목록으로 리다이렉트

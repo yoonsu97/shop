@@ -5,36 +5,28 @@
     <title th:text="${product.name} + ' | 상세보기'">상품 상세</title>
 
     <link rel="stylesheet" th:href="@{/css/product.css}">
+    <script th:src="@{/js/product.js}" defer></script>
 </head>
 
 <body>
 
-<header>
-    <h2>가구 쇼핑몰</h2>
-</header>
+<div th:insert="~{fragments/header :: siteHeader}"></div>
 
-<!-- ============ MAIN 상세 레이아웃 ============ -->
 <main class="detail-container">
 
-    <!-- LEFT: 상품 이미지 -->
     <div class="left-box">
         <img th:src="${product.imageUrls[0]}" alt="상품 이미지">
     </div>
 
-    <!-- RIGHT: 상품 정보 -->
     <div class="right-box">
-        <h2 th:text="${product.name}">상품명</h2>
+        <h2 th:text="${product.name}"></h2>
 
         <div class="price"
-             th:text="${#numbers.formatInteger(product.price, 3, 'COMMA')} + '원'">
-            가격
+             th:text="${#numbers.formatInteger(product.price,3,'COMMA')} + '원'">
         </div>
 
-        <p class="desc" th:text="${product.description}">
-            상품 설명 자리
-        </p>
+        <p class="desc" th:text="${product.description}"></p>
 
-        <!-- 옵션 선택 -->
         <div class="option-select">
             <label>옵션 선택</label>
             <select id="optionSelect">
@@ -45,7 +37,6 @@
             </select>
         </div>
 
-        <!-- 수량 선택 -->
         <div class="quantity-box">
             <label>수량</label>
             <input type="number" value="1" min="1">
@@ -56,13 +47,11 @@
 
 </main>
 
-<!-- ============ 상세정보 & 리뷰 ============ -->
 <section class="detail-section">
 
     <h3>상품 상세 정보</h3>
     <div class="detail-desc">
-        상세정보 영역 — 이미지 또는 텍스트 추가 가능<br>
-        (여기에는 HTML 임베드 가능)
+        상세정보 영역 — 이미지 또는 텍스트 추가 가능
     </div>
 
     <hr>
@@ -70,12 +59,12 @@
     <h3>리뷰</h3>
 
     <div class="reviews">
-        <div th:each="review, iter : ${product.reviews}" th:if="${iter.index < 3}">
-            <div class="review-box">
-                <strong th:text="${review.nickname}">닉네임</strong>
-                <span class="stars">★★★★★</span>
-                <p th:text="${review.content}">리뷰 내용</p>
-            </div>
+        <div th:each="review, iter : ${product.reviews}"
+             th:if="${iter.index < 3}"
+             class="review-box">
+            <strong th:text="${review.nickname}"></strong>
+            <span class="stars">★★★★★</span>
+            <p th:text="${review.content}"></p>
         </div>
 
         <button class="btn-review-all" onclick="openReviewModal()">리뷰 전체보기</button>
@@ -84,33 +73,23 @@
 </section>
 
 
-<!-- ============ 리뷰 전체보기 모달 ============ -->
+<!-- 리뷰 모달 -->
 <div id="reviewModal" class="modal">
     <div class="modal-content">
 
         <h3>리뷰 전체보기</h3>
 
-        <div th:each="review : ${product.reviews}">
-            <div class="review-box">
-                <strong th:text="${review.nickname}">닉네임</strong>
-                <span class="stars">★★★★★</span>
-                <p th:text="${review.content}">리뷰 내용</p>
-            </div>
+        <div th:each="review : ${product.reviews}" class="review-box">
+            <strong th:text="${review.nickname}"></strong>
+            <span class="stars">★★★★★</span>
+            <p th:text="${review.content}"></p>
         </div>
 
         <button class="btn-close" onclick="closeReviewModal()">닫기</button>
     </div>
 </div>
 
-
-<script>
-    function openReviewModal() {
-        document.getElementById('reviewModal').style.display = 'flex';
-    }
-    function closeReviewModal() {
-        document.getElementById('reviewModal').style.display = 'none';
-    }
-</script>
+<div th:insert="~{fragments/footer :: siteFooter}"></div>
 
 </body>
 </html>

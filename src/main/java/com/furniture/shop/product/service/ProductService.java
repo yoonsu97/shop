@@ -37,7 +37,11 @@ public class ProductService {
     //상품리스트조회 - 필터/페이징/정렬/검색 기능 추가시 인자 추가
     @Transactional(readOnly = true)
     public List<ProductResponse> getAllProducts(){
+        System.out.println("---------------2222222");
         List<Product> products = productRepository.findAllByDeletedAtIsNull(); // Repository 호출(삭제된 상품 제외)
+
+        System.out.println("---------------33333333");
+        System.out.println(products);
         return productMapper.toProductListResponse(products);
     }
 

@@ -5,13 +5,17 @@
     <title>관리자 | 상품 관리</title>
     <link rel="stylesheet" th:href="@{/css/frag-style.css}">
     <link rel="stylesheet" th:href="@{/css/admin-style.css}">
+
+
+    <!-- JS -->
+<!--    <script th:src="@{/js/product.js}" defer></script>-->
 </head>
 <body>
-    <div th:insert="fragments/header :: siteHeader"></div>
+<!--    <div th:insert="fragments/header :: siteHeader"></div>-->
 
     <section class="content-container">
         <div class="form-box">
-            <form th:action="@{/admin/products}" method="get">
+            <form th:action="@{/admin/products}" th:object="${products}" method="get">
                 <select name="searchType">
                     <option value="">전체</option>
                     <option value="categoryName" th:selected="${searchType == 'category.name'}">카테고리명</option>
@@ -45,16 +49,16 @@
                         </thead>
                         <tbody>
                             <tr th:each="product : ${products}">
-                                <td th:text="${product.id}">1</td>
-                                <td th:text="${product.category.name}">의자</td>
-                                <td >
-                                    <a th:href="@{/admin/products/{id}(id=${product.id})}" th:text="${product.name}">테이블</a>
-                                </td>
-                                <td th:text="${product.productImages.size()}">이미지</td>
-                                <td th:text="${product.totalQuantity}">100</td>
-                                <td th:text="${product.price}">50000</td>
-                                <td th:text="${product.isVisible} ? '사용' : '숨김'">사용</td>
-                                <td th:text="${#temporals.format(product.createdAt, 'yyyy.MM.dd HH:mm:ss')}">2025.12.01 10:00:00</td>
+<!--                                <td th:text="${product.id}">1</td>-->
+<!--                                <td th:text="${product.category.name}">의자</td>-->
+<!--                                <td >-->
+<!--                                    <a th:href="@{/admin/products/{id}(id=${product.id})}" th:text="${product.name}">테이블</a>-->
+<!--                                </td>-->
+<!--                                <td th:text="${product.productImages.size()}">이미지</td>-->
+<!--                                <td th:text="${product.totalQuantity}">100</td>-->
+<!--                                <td th:text="${product.price}">50000</td>-->
+<!--                                <td th:text="${product.isVisible} ? '사용' : '숨김'">사용</td>-->
+<!--                                <td th:text="${#temporals.format(product.createdAt, 'yyyy.MM.dd HH:mm:ss')}">2025.12.01 10:00:00</td>-->
                             </tr>
                             <tr th:if="${#lists.isEmpty(products)}">
                                 <td colspan="8" style="text-align:center;">조건에 만족하는 게시글이 없습니다.</td>
@@ -68,6 +72,6 @@
             페이지네이션
         </div>
     </section>
-    <div th:insert="fragments/footer :: siteFooter"></div>
+<!--    <div th:insert="fragments/footer :: siteFooter"></div>-->
 </body>
 </html>

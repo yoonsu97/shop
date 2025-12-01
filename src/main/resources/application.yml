@@ -1,4 +1,12 @@
 spring:
+  profiles:
+    active: local
+  thymeleaf:
+    prefix: classpath:/templates/
+    suffix: .html
+    mode: HTML
+    encoding: UTF-8
+    cache: false
   mvc:
     hiddenmethod:
       filter:
@@ -8,25 +16,25 @@ spring:
 
     #<input type="hidden" name="_method" value="put"/>
   datasource:
-    url: jdbc:mysql://localhost:3306/shop
-    username: root
-    password: rnjsdl152648!
-  jpa:
-    hibernate:
-      ddl-auto: create
-      properties:
-        hibernate:
-          format_sql: true
+    url: jdbc:h2:~/shopdb; #jdbc:mysql://localhost:3306/shop?useSSL=false&serverTimezone=Asia/Seoul&characterEncoding=UTF-8
+    username: sa
+    password: #qkrdbstn12@
+#  jpa:
+#    hibernate:
+#      ddl-auto: create
+#      properties:
+#        hibernate:
+#          format_sql: true
 #  datasource:
 #    url: jdbc:h2:mem:testdb
 #    username: sa
 #    password:
-#  jpa:
-#    hibernate:
-#      ddl-auto: create
-#      show-sql: true
-#      format_sql: true    # SQL 포맷 정렬 (가독성 향상)
-#      highlight_sql: true # 콘솔에 색상 하이라이트 표시 (Spring Boot 3.2+)
+  jpa:
+    hibernate:
+      ddl-auto: create
+    show-sql: true
+#    format_sql: true    # SQL 포맷 정렬 (가독성 향상)
+#    highlight_sql: true # 콘솔에 색상 하이라이트 표시 (Spring Boot 3.2+)
   h2:
     console:
       enabled: true
@@ -36,11 +44,7 @@ spring:
 logging:
   level:
     com.furniture.shop: debug
-    org:
-      hibernate:
-        orm:
-          jdbc:
-            bind: trace
+    org.hibernate.orm.jdbc.bind: trace
 
 #jwt:
 #  secret: "예시 ) 32자의 시크릿문자열"
