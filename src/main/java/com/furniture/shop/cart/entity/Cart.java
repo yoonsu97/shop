@@ -38,4 +38,13 @@ public class Cart extends BaseTimeEntity {
         items.add(cartItem);
         cartItem.setCart(this);
     }
+
+    // 장바구니 비우기 (양방향 정리 포함)
+    public void clearItems() {
+        for (CartItem item : items) {
+            item.removeCart();
+        }
+        items.clear();
+    }
+
 }

@@ -55,7 +55,8 @@ public class OrderService {
                 request.getReceiverName(),
                 request.getReceiverPhone()
         );
-        order.setOrderDate(LocalDateTime.now());
+//        order.setOrderDate(LocalDateTime.now());
+
         //  주문 상품 생성
         // 4) 장바구니 조회
         Cart cart = cartRepository.findByMemberId(memberId)
@@ -86,7 +87,7 @@ public class OrderService {
         deliveryRepository.save(delivery);
 
         orderRepository.save(order);
-        cartItems.clear();
+        cart.clearItems();
 
         return order.getId();
     }
@@ -104,7 +105,7 @@ public class OrderService {
                 request.getReceiverName(),
                 request.getReceiverPhone()
         );
-        order.setOrderDate(LocalDateTime.now());
+//        order.setOrderDate(LocalDateTime.now());
 
         if (request.getItems() == null || request.getItems().isEmpty()) {
             throw new IllegalArgumentException("주문 상품이 없습니다.");
@@ -173,7 +174,8 @@ public class OrderService {
 
         List<Orders> orders = orderRepository.findAllByOrderByIdDesc();
 
-        return orders.stream()
+        return orderRepository.findAllByOrderByIdDesc()
+                .stream()
                 .map(orderMapper::toOrderListResponse)
                 .toList();
     }
@@ -186,5 +188,4 @@ public class OrderService {
         // 상태 변경
         order.changeStatus(status);
     }
-
 }

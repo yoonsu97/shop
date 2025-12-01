@@ -3,7 +3,7 @@ package com.furniture.shop.order.dto.response;
 import lombok.Getter;
 import lombok.Setter;
 
-@Getter @Setter
+@Getter
 public class OrderItemResponse {
 
     private Long id;
