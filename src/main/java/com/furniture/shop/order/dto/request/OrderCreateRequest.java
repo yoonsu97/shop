@@ -26,7 +26,6 @@ public class OrderCreateRequest {  //주문 요청받는 주문페이지
     private String receiverPhone;
 
     /* 바로주문일 때만 사용됨 */
-    @NotEmpty(message = "주문 상품이 없습니다.")
     private List<OrderItemRequest> items; //principal사용자의 1:1로매핑되어있는 cartId를 가져와서 오더ID와 넣어줘야한다
 
 
