@@ -1,0 +1,160 @@
+/* 상품 상세 페이지 레이아웃 */
+.detail-container {
+    width: 1200px;
+    margin: 40px auto;
+    display: flex;
+    gap: 40px;
+}
+
+.left-box img {
+    width: 500px;
+    height: 500px;
+    object-fit: cover;
+    background: #eee;
+    border-radius: 10px;
+}
+
+.right-box {
+    flex: 1;
+}
+
+.right-box h2 {
+    font-size: 26px;
+    margin-bottom: 10px;
+}
+
+/* 가격 */
+.detail-price {
+    font-size: 22px;
+    font-weight: bold;
+    margin-bottom: 14px;
+}
+
+/* 간단 설명 */
+.detail-desc {
+    font-size: 15px;
+    margin-bottom: 20px;
+}
+
+/* 옵션 / 수량 */
+.option-select,
+.quantity-box {
+    margin-bottom: 20px;
+}
+
+.option-select label,
+.quantity-box label {
+    display: block;
+    margin-bottom: 6px;
+    font-weight: 500;
+}
+
+.option-select select,
+.quantity-box input {
+    padding: 8px;
+    width: 220px;
+    border-radius: 6px;
+    border: 1px solid #ccc;
+}
+
+/* 장바구니 버튼 */
+.btn-cart {
+    display: inline-block;
+    width: 220px;
+    background: black;
+    color: white;
+    padding: 12px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 15px;
+    font-weight: bold;
+    margin-top: 10px;
+}
+
+/* 상세 내용 & 리뷰 섹션 */
+.detail-section {
+    width: 1200px;
+    margin: 40px auto;
+}
+
+.detail-desc-box {
+    padding: 20px;
+    background: #fafafa;
+    border-radius: 8px;
+    min-height: 100px;
+}
+
+.detail-divider {
+    margin: 30px 0;
+    border: none;
+    border-top: 1px solid #eee;
+}
+
+/* 리뷰 */
+.reviews {
+    margin-top: 20px;
+}
+
+.review-box {
+    padding: 12px 0;
+    border-bottom: 1px solid #f0f0f0;
+}
+
+.review-box strong {
+    margin-right: 8px;
+}
+
+.stars {
+    color: #f5a623;
+    font-size: 14px;
+}
+
+.review-box p {
+    margin-top: 4px;
+    font-size: 14px;
+}
+
+/* 리뷰 전체보기 버튼 */
+.btn-review-all {
+    margin-top: 16px;
+    padding: 8px 14px;
+    border-radius: 6px;
+    border: 1px solid #ccc;
+    background: #fff;
+    cursor: pointer;
+    font-size: 14px;
+}
+
+/* 모달 */
+.modal {
+    display: none;
+    position: fixed;
+    z-index: 1000;
+    inset: 0;
+    background: rgba(0,0,0,0.4);
+}
+
+.modal.show {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.modal-content {
+    width: 600px;
+    max-height: 80vh;
+    overflow-y: auto;
+    background: #fff;
+    padding: 20px 24px;
+    border-radius: 10px;
+}
+
+.btn-close {
+    display: block;
+    margin: 16px 0 0 auto;
+    padding: 6px 12px;
+    border-radius: 6px;
+    border: 1px solid #ccc;
+    background: #fff;
+    cursor: pointer;
+}
