@@ -33,7 +33,11 @@ public class Delivery extends BaseTimeEntity {
 
     public Delivery(Orders order) {
         this.order = order;
+
+        order.setDelivery(this);
     }
+
+
 
     public void markAsShipped(String trackingNumber, String carrier) {
         this.status = DeliveryStatus.SHIPPING;

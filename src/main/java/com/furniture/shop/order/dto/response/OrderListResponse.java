@@ -7,13 +7,11 @@ import lombok.Setter;
 @Getter @Setter
 public class OrderListResponse {
 
-    private Long orderId;
+    private Long id;
     private String orderDate;
     private OrderStatus status;
 
     private int totalPrice;
-    private int itemCount;
-
-    private String firstThumbnail;   // 첫 번째 상품 이미지
-
+    private int itemCount;           // 수량
+    //private String firstThumbnail;   // 첫 번째 상품 이미지
 }

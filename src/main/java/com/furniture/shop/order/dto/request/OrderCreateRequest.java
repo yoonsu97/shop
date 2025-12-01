@@ -27,7 +27,9 @@ public class OrderCreateRequest {  //주문 요청받는 주문페이지
 
     // 주문 상품
     @NotEmpty(message = "주문 상품이 없습니다.")
-    private List<@Valid OrderItemRequest> items;
+    private List<OrderItemRequest> items; //principal사용자의 1:1로매핑되어있는 cartId를 가져와서 오더ID와 넣어줘야한다
+
+
 
     // 결제 수단
     @NotBlank(message = "결제수단을 선택해주세요.")

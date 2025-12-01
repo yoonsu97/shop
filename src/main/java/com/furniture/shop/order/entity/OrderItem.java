@@ -32,12 +32,12 @@ public class OrderItem extends BaseTimeEntity {
     private Inventory inventory;
 
     @Column(nullable = false)
-    private int quantity;
+    private int count;
 
     @Column(nullable = false)
     private int orderPrice;
 
-    private int totalPrice;
+//    private int totalPrice;
 
     // 연관관계 헬퍼 ####### 한번더
     public void assignOrder(Orders order) {
@@ -48,9 +48,8 @@ public class OrderItem extends BaseTimeEntity {
     // -----------------------------
     public OrderItem(Inventory inventory, int quantity, int orderPrice) {
         this.inventory = inventory;
-        this.quantity = quantity;
+        this.count = quantity;
         this.orderPrice = orderPrice;
-        this.totalPrice = orderPrice * quantity;
     }
 
         // 옵션 이름 저장 (옵션 없으면 null → "기본" 등으로 처리)
@@ -73,7 +72,7 @@ public class OrderItem extends BaseTimeEntity {
     // -----------------------------
     // 금액 계산: item 단위 총 비용
     // -----------------------------
-//    public int getTotalPrice() {
-//        return orderPrice * quantity;
-//    }
+    public int getTotalPrice() {
+        return orderPrice * count;
+    }
 }
