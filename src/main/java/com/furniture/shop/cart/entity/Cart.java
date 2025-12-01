@@ -39,6 +39,12 @@ public class Cart extends BaseTimeEntity {
         cartItem.setCart(this);
     }
 
+    public int calculateTotalPrice() {
+        return items.stream()
+                .mapToInt(i -> i.getPrice() * i.getQuantity())
+                .sum();
+    }
+
     // 장바구니 비우기 (양방향 정리 포함)
     public void clearItems() {
         for (CartItem item : items) {

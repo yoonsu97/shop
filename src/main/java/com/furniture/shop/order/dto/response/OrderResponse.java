@@ -12,6 +12,7 @@ import java.util.List;
 public class OrderResponse {
 
     private Long id;
+    private Long memberId;
     private String orderDate;
     private OrderStatus status;
 

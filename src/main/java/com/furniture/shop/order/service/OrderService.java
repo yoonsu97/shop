@@ -3,6 +3,7 @@ package com.furniture.shop.order.service;
 import com.furniture.shop.cart.entity.Cart;
 import com.furniture.shop.cart.entity.CartItem;
 import com.furniture.shop.cart.repository.CartRepository;
+import com.furniture.shop.cart.service.CartService;
 import com.furniture.shop.global.vo.Address;
 import com.furniture.shop.member.entity.Member;
 import com.furniture.shop.member.repository.MemberRepository;
@@ -19,11 +20,8 @@ import com.furniture.shop.order.repository.DeliveryRepository;
 import com.furniture.shop.product.repository.InventoryRepository;
 import com.furniture.shop.order.repository.OrderRepository;
 import com.furniture.shop.product.entity.Inventory;
-import com.furniture.shop.product.entity.Product;
-import com.furniture.shop.product.repository.InventoryRepository;
 import lombok.RequiredArgsConstructor;
-import org.aspectj.weaver.ast.Or;
-import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -41,6 +39,7 @@ public class OrderService {
     private final CartRepository cartRepository;
     private final DeliveryRepository deliveryRepository;
     private final OrderMapper orderMapper;
+    private final CartService cartService;
 
     @Transactional
     public Long createOrderFromCart(Long memberId, OrderCreateRequest request) { //장바구니에서 오더하기
@@ -59,8 +58,7 @@ public class OrderService {
 
         //  주문 상품 생성
         // 4) 장바구니 조회
-        Cart cart = cartRepository.findByMemberId(memberId)
-                .orElseThrow(() -> new IllegalArgumentException("장바구니가 비어있습니다."));
+        Cart cart = cartService.getCart(memberId);
 
         List<CartItem> cartItems = cart.getItems();
         if (cartItems.isEmpty()) {
@@ -163,7 +161,7 @@ public class OrderService {
     @Transactional(readOnly = true)
     public OrderResponse getOrderDetail(Long orderId) {
         Orders order = orderRepository.findById(orderId)
-                .orElseThrow(() -> new IllegalArgumentException("주문 없음"));
+                .orElseThrow(() -> new IllegalArgumentException("해당 주문이 존재하지 않습니다."));
         return orderMapper.toOrderResponse(order);
     }
 
@@ -171,9 +169,6 @@ public class OrderService {
 
     @Transactional(readOnly = true)
     public List<OrderListResponse> getAllOrdersForAdmin() {
-
-        List<Orders> orders = orderRepository.findAllByOrderByIdDesc();
-
         return orderRepository.findAllByOrderByIdDesc()
                 .stream()
                 .map(orderMapper::toOrderListResponse)
@@ -187,5 +182,15 @@ public class OrderService {
                 .orElseThrow(() -> new IllegalArgumentException("주문을 찾을 수 없습니다."));
         // 상태 변경
         order.changeStatus(status);
+    }
+
+    @Transactional(readOnly = true)
+    public void validateUserOrder(Long orderId, Long memberId) {
+        Orders order = orderRepository.findById(orderId)
+                .orElseThrow(() -> new IllegalArgumentException("주문을 찾을 수 없습니다."));
+
+        if (!order.getMember().getId().equals(memberId)) {
+            throw new AccessDeniedException("이 주문에 접근할 수 없습니다.");
+        }
     }
 }

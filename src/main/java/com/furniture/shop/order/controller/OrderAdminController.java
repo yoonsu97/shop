@@ -29,7 +29,7 @@ public class OrderAdminController {
         List<OrderListResponse> orders = orderService.getAllOrdersForAdmin(); // 서비스 메서드 만들면 됨
         model.addAttribute("orders", orders);
 
-        return "admin/order/order-list"; // templates/admin/order/order-list.html
+        return "order/admin/order-list"; // templates/admin/order/order-list.html
     }
 
     /* 관리자 주문 상세 */
@@ -39,7 +39,7 @@ public class OrderAdminController {
         OrderResponse response = orderService.getOrderDetail(orderId);
         model.addAttribute("order", response);
 
-        return "admin/order/order-detail";
+        return "order/admin/order-detail";
     }
 
     /* 배송/주문 상태 변경 */

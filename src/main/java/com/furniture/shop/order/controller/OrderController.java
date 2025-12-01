@@ -1,24 +1,22 @@
 package com.furniture.shop.order.controller;
 
 import com.furniture.shop.cart.entity.Cart;
-import com.furniture.shop.cart.repository.CartRepository;
 import com.furniture.shop.cart.service.CartService;
 import com.furniture.shop.order.dto.request.OrderCreateRequest;
 import com.furniture.shop.order.dto.response.OrderListResponse;
 import com.furniture.shop.order.dto.response.OrderResponse;
 import com.furniture.shop.order.service.OrderService;
 import com.furniture.shop.security.CustomUserDetails;
-import jakarta.persistence.criteria.From;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
 
-import java.security.Principal;
 import java.util.List;
 
 @Slf4j
@@ -41,14 +39,10 @@ public class OrderController {
         Cart cart = cartService.getCart(memberId);
 
         model.addAttribute("cartItems", cart.getItems());
-        model.addAttribute("totalPrice",
-                cart.getItems().stream()
-                        .mapToInt(i -> i.getPrice() * i.getQuantity())
-                        .sum()
-        );
+        model.addAttribute("totalPrice", cart.calculateTotalPrice());
         model.addAttribute("orderCreateRequest", new OrderCreateRequest());
 
-        return "order/order-form";
+        return "order/member/order-form";
     }
     /* ====== 바로구매 주문 ====== */
     @PostMapping("/direct")                                           //2차 리펙토링때 서비스 공통화하기
@@ -73,7 +67,6 @@ public class OrderController {
             @Valid @ModelAttribute OrderCreateRequest request,
             BindingResult bindingResult,
             @AuthenticationPrincipal CustomUserDetails user
-            /*Principal principal*/
     ) {
         if (bindingResult.hasErrors()) {
             return "order/order-form";
@@ -86,29 +79,48 @@ public class OrderController {
 
     /* ============= 주문 상세 페이지 ============= */
     @GetMapping("/{orderId}")
-    public String orderDetail(@PathVariable Long orderId, Model model) {
+    public String orderDetail(
+            @PathVariable Long orderId,
+            @AuthenticationPrincipal CustomUserDetails user,
+            Model model
+    ) {
+        try {
+            OrderResponse order = orderService.getOrderDetail(orderId);
 
-        OrderResponse response = orderService.getOrderDetail(orderId);
+            // 본인 주문인지 검사
+            if (!order.getMemberId().equals(user.getMember().getId())) {
+                throw new AccessDeniedException("내 주문만 조회할 수 있습니다.");
+            }
 
-        model.addAttribute("order", response);
+            model.addAttribute("order", order);
+            return "order/member/order-detail";
 
-        return "order/order-detail";  // templates/order/order-detail.html
+        } catch (IllegalArgumentException e) {
+            return "redirect:/orders/my";
+        }
     }
 
     /* ============= 내 주문 목록 페이지 ============= */
     @GetMapping("/my") //
-    public String myOrders(Model model, @AuthenticationPrincipal CustomUserDetails customUserDetails) {
+    public String myOrders(Model model, @AuthenticationPrincipal CustomUserDetails user) {
 
-        List<OrderListResponse> list = orderService.getMyOrders(customUserDetails.getMember().getId());
+        Long memberId = user.getMember().getId();
+        List<OrderListResponse> orders = orderService.getMyOrders(memberId);
 
-        model.addAttribute("orders", list);
+        model.addAttribute("orders", orders);
 
-        return "order/order-list";  // templates/order/order-list.html
+        return "order/member/order-list";  // templates/order/order-list.html
     }
 
     /* ============= 주문 취소 ============= */
     @PutMapping("/{orderId}/cancel")
-    public String cancelOrder(@PathVariable Long orderId) {
+    public String cancelOrder(
+            @PathVariable Long orderId,
+            @AuthenticationPrincipal CustomUserDetails user
+    ) {
+        Long memberId = user.getMember().getId();
+
+        orderService.validateUserOrder(orderId, memberId);
 
         orderService.cancelOrder(orderId);
 
