@@ -52,8 +52,12 @@ dependencies {
     implementation 'io.jsonwebtoken:jjwt-api:0.11.5'
 
     // redis
-//    implementation 'org.springframework.boot:spring-boot-starter-data-redis'
-//    implementation 'org.springframework.session:spring-session-data-redis'
+    implementation 'org.springframework.boot:spring-boot-starter-data-redis'
+    implementation 'org.springframework.session:spring-session-data-redis'
+
+    // jdbc 세션(개발용. 세션이 DB에 계속 쌓이는 단점이 있음. 개발용으로는 괜찮음)
+    //implementation 'org.springframework.session:spring-session-jdbc'
+
 
     runtimeOnly 'io.jsonwebtoken:jjwt-impl:0.11.5'
     runtimeOnly 'io.jsonwebtoken:jjwt-jackson:0.11.5'

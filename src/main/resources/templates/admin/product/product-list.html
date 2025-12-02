@@ -53,7 +53,7 @@
                             <tbody>
                                 <tr th:each="product : ${products}">
                                     <td th:text="${product.id}"></td>
-                                    <td th:text="${product.category.name}"></td>
+                                    <td th:text="${product.category?.id}"></td>
                                     <td >
                                         <a th:href="@{/admin/products/{id}(id=${product.id})}" th:text="${product.name}"></a>
                                     </td>

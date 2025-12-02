@@ -1,5 +1,8 @@
 package com.furniture.shop.product.controller;
 
+import com.furniture.shop.category.entity.Category;
+import com.furniture.shop.category.repository.CategoryRepository;
+import com.furniture.shop.category.service.CategoryService;
 import com.furniture.shop.product.dto.request.ProductCreateRequest;
 import com.furniture.shop.product.dto.response.ProductResponse;
 import com.furniture.shop.product.service.ProductService;
@@ -17,6 +20,9 @@ import java.util.List;
 public class ProductAdminController {
     //생성자 주입
     private final ProductService productService;
+    private final CategoryService categoryService;
+    private final CategoryRepository categoryRepository;
+
     /* ============= 상품관리 ============= */
     @GetMapping
     public String getAdminProducts(Model model) {
@@ -28,8 +34,13 @@ public class ProductAdminController {
     /* ============= 상품등록 폼 ============= */
     @GetMapping("/new")
     public String showCreateForm(Model model) {
+        //서비스에서 null 조회
+        List<Category> roots = categoryRepository.findAllByParentIsNull();
+
         model.addAttribute("productCreateRequest", new ProductCreateRequest());
         System.out.println("---------------11");
+        model.addAttribute("categories", categoryService.findAll());
+        model.addAttribute("roots", roots);
         return "admin/product/product-form";
     }
 

@@ -1,5 +1,6 @@
 package com.furniture.shop.product.dto.request;
 
+import com.furniture.shop.category.entity.Category;
 import jakarta.validation.constraints.*;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -18,12 +19,13 @@ public class ProductCreateRequest {
 
 //    @NotEmpty(message = "카테고리는 필수로 입력되어야 합니다.")
 //    private List<Long> categoryIds;
+//    private Category category;;
 
     @NotBlank(message = "대분류 카테고리는 필수로 입력되어야 합니다.")
-    private Long parentCategory;
+    private Category parentCategory;
 
     @NotBlank(message = "소분류 카테고리는 필수로 입력되어야 합니다.")
-    private Long category;
+    private Category category;
 
     private Boolean isVisible = true;
 

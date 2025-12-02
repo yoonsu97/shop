@@ -1,5 +1,6 @@
 package com.furniture.shop.security;
 
+import com.furniture.shop.global.security.dto.MemberContext;
 import com.furniture.shop.member.entity.Member;
 import com.furniture.shop.member.repository.MemberRepository;
 import lombok.RequiredArgsConstructor;
@@ -18,7 +19,7 @@ public class CustomUserDetailsService implements UserDetailsService {
     public UserDetails loadUserByUsername(String email) throws UsernameNotFoundException {
         Member member = memberRepository.findByEmail(email)
                 .orElseThrow(() -> new UsernameNotFoundException("이메일이 존재하지 않습니다: " + email));
-
-        return new CustomUserDetails(member);
+        MemberContext memberContext = new MemberContext(member);
+        return new CustomUserDetails(memberContext, member.getPassword());
     }
 }
