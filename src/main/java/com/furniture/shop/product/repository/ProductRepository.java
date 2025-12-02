@@ -1,6 +1,7 @@
 package com.furniture.shop.product.repository;
 
 import com.furniture.shop.product.entity.Product;
+import org.springframework.data.domain.Sort;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
@@ -10,6 +11,6 @@ import java.util.Optional;
 @Repository
 public interface ProductRepository extends JpaRepository<Product, Long> {
     //조회시 DB에서 (hard)삭제된 상품 제외
-    List<Product> findAllByDeletedAtIsNullAndIsVisibleTrue();
+    List<Product> findAllByDeletedAtIsNull(Sort sortByCreatedAtDesc);
     Optional<Product> findByIdAndDeletedAtIsNull(Long id);
 }

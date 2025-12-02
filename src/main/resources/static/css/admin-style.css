@@ -1,9 +1,9 @@
 /*관리자화면 css*/
 
 .content-container {
+    display: flex;
     width: 1200px;
     margin: 120px auto;
-    margin-top: 140px;
     min-height: 68vh;
 }
 
