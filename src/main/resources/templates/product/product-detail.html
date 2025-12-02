@@ -37,39 +37,79 @@
     <!-- 🔹 오른쪽 정보 -->
     <div class="right-box">
 
+        <!-- 상품명 -->
         <h2 th:text="${product.name}"></h2>
 
-        <div id="priceBox" class="price"
+        <!-- 가격 -->
+        <div id="priceBox"
+             class="price"
              th:data-baseprice="${product.price}"
              th:text="${#numbers.formatInteger(product.price,3,'COMMA')} + '원'">
         </div>
 
+        <!-- 상품 설명 -->
         <p class="desc" th:text="${product.description}"></p>
 
-        <!-- 옵션 -->
+
+        <!-- ===================== 옵션 선택 ===================== -->
         <div class="option-select">
             <label>옵션 선택</label>
+
             <select id="optionSelect">
                 <option disabled selected>옵션을 선택하세요</option>
+
                 <option th:each="opt : ${product.inventories}"
                         th:value="${opt.id}"
                         th:data-stock="${opt.optQuantity}"
-                        th:data-add="0"
                         th:text="|${opt.optionName} (재고 ${opt.optQuantity})|">
                 </option>
             </select>
+
             <div id="stockBox" class="stock-msg"></div>
         </div>
 
-        <!-- 수량 -->
+
+        <!-- ===================== 수량 선택 ===================== -->
         <div class="quantity-box">
             <label>수량</label>
             <input id="qtyInput" type="number" value="1" min="1">
         </div>
 
-        <button id="cartBtn" class="btn-cart">장바구니 담기</button>
 
+        <!-- ===================== 장바구니 폼 ===================== -->
+        <form id="cartForm" th:action="@{/cart/add}" method="post">
+
+            <!-- 선택된 옵션 ID -->
+            <input type="hidden" name="inventoryId" id="inventoryIdInput">
+
+            <!-- 수량 -->
+            <input type="hidden" name="quantity" id="quantityInput" value="1">
+
+            <!-- 장바구니 버튼 -->
+            <button type="submit" class="btn-cart">
+                장바구니 담기
+            </button>
+
+        </form>
     </div>
+
+
+    <!-- ===================== 옵션/수량 JS ===================== -->
+    <script>
+        const optionSelect = document.getElementById("optionSelect");
+        const inventoryInput = document.querySelector("input[name='inventoryId']");
+        const quantityInput = document.getElementById("quantityInput");
+
+        optionSelect.addEventListener("change", function () {
+            const selectedId = this.value;
+            inventoryInput.value = selectedId;  // ⬅ 여기서 반영됨
+        });
+
+        // 수량 변경 시 hidden input 업데이트
+        document.getElementById("qtyInput").addEventListener("change", function() {
+            quantityInput.value = this.value;
+        });
+    </script>
 
 </main>
 
