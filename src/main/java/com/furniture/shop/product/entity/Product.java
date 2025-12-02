@@ -62,6 +62,9 @@ public class Product extends SoftDeleteEntity {
     @OneToMany(mappedBy = "product", cascade = {CascadeType.PERSIST, CascadeType.MERGE})
     private List<Review> reviews = new ArrayList<>();
 
+    public void setCategory(Category category) {
+        this.category = category;
+    }
 
     //생성자(명시적 기본값)
     public Product(String name, String description, int price, int totalQuantity){

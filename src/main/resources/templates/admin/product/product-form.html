@@ -5,6 +5,8 @@
     <title>관리자 | 상품 관리</title>
     <link rel="stylesheet" th:href="@{/css/frag-style.css}">
     <link rel="stylesheet" th:href="@{/css/admin-style.css}">
+    <script th:src="@{/js/category.js}"></script>
+
 </head>
 <body>
     <div th:insert="fragments/header :: siteHeader"></div>
@@ -31,19 +33,21 @@
                         <div class="form-box">
                             <ul class="grid2-2">
                                 <li>
-                                    <label for="pCate">대분류</label>
-                                    <select id="pCate" th:field="*{parentCategory}">
+                                    <label for="mainCategory">대분류</label>
+                                    <select id="mainCategory" th:field="*{parentCategory}" onchange="loadSubCategories()"> <!--addeventlistener를 사용해서-->
                                         <option value="">선택</option>
-                                        <option th:value="대분류1">대분류1</option>
-                                        <option th:value="대분류2">대분류2</option>
+                                        <option th:each="root : ${roots}"
+                                                th:value="${root.id}"
+                                                th:text="${root.name}">
                                     </select>
                                 </li>
                                 <li>
-                                    <label for="cCate">소분류</label>
-                                    <select id="cCate" th:field="*{category}">
-                                        <option value="">선택</option>
-                                        <option th:value="소분류1">소분류1</option>
-                                        <option th:value="소분류2">소분류2</option>
+                                    <label for="subCategory">소분류</label>
+                                    <select id="subCategory" th:field="*{category}">
+<!--                                        <option value="">선택</option>-->
+<!--                                        <option th:each="cate : ${categories}"-->
+<!--                                                th:value="${cate.id}"-->
+<!--                                                th:text="${cate.name}">-->
                                     </select>
                                 </li>
                                 <li>
