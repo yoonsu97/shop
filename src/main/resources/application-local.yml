@@ -1,0 +1,74 @@
+spring:
+  profiles:
+    active: local
+
+  thymeleaf:
+    prefix: classpath:/templates/
+    suffix: .html
+    mode: HTML
+    encoding: UTF-8
+    cache: false
+
+  mvc:
+    hiddenmethod:
+      filter:
+        enabled: true  # PUT, DELETE 요청 hidden-method 지원
+
+  application:
+    name: shop
+
+
+  datasource:
+    url: jdbc:h2:~/shopdb; # JDBC 연결 (H2 테스트용) / MySQL 전환 가능
+    username: sa
+    password: #qkrdbstn12@
+
+  jpa:
+    hibernate:
+      ddl-auto: create         # 개발 단계: 매 실행마다 테이블 생성
+    show-sql: true
+    defer-datasource-initialization: true   # ⭐ data.sql 실행 시점 JPA 테이블 생성 후로 조정
+  #    format_sql: true          # SQL 포맷팅 (가독성)
+  #    highlight_sql: true       # SQL 하이라이트 색상 (Spring Boot 3.2+)
+
+  h2:
+    console:
+      enabled: true            # H2 웹 콘솔 활성화
+
+  # ================================
+  # 🔥 세션 저장 방식 선택
+  # ================================
+  data:
+    redis:
+      host: localhost
+      port: 6379
+    session:
+      store-type: redis        # 🔥 Redis 기반 세션 저장 (JWT 도입하면 활성화 예정)
+    #store-type: jdbc          # 🔥 JDBC 기반 세션 저장 → 서버 재실행해도 로그인 세션 유지됨
+    #jdbc:
+    #  initialize-schema: always   # 세션 테이블 자동 생성 (SPRING_SESSION, SPRING_SESSION_ATTRIBUTES)
+    # jdbc 사용시 ↑ 3줄 풀면 됨. 레디스는 주석해야함.
+
+  sql:
+    init:
+      mode: always             # ⭐ H2 기반에서 data.sql 항상 실행되도록 설정
+
+logging:
+  level:
+    com.furniture.shop: debug
+    org.hibernate.orm.jdbc.bind: trace  # Hibernate SQL 파라미터 출력
+
+# ==========================
+# 🔥 JWT 설정 (사용 시 적용)
+# ==========================
+#jwt:
+#  secret: "예시 ) 최소 32자 이상 시크릿키"
+#  access-token-validity-in-milliseconds: 1800000  # 30분
+
+# ==========================
+# 🔥 개발 단계: 세션이 풀리지 않도록 유지
+# ==========================
+server:
+  servlet:
+    session:
+      timeout: 24h   # 개발 단계에서 세션 유지 시간 (하루). 사실상 지속 유지됨.
