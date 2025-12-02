@@ -93,10 +93,9 @@ public class ProductService {
 
 
         // 카테고리 조회 (단일 카테고리 기준으로 수정)
-        Category category = categoryRepository.findByParentNameAndName(
-                        request.getParentCategory(),
-                        request.getCategory()
-                ).orElseThrow(() -> new RuntimeException("존재하지 않는 카테고리입니다."));
+        Category category = categoryRepository.findById(request.getCategory().getId())
+                .orElseThrow(() -> new RuntimeException("카테고리 없음"));
+        existingProduct.setCategory(category);
 
         // Inventory 변환
         List<Inventory> inventories = request.getOptions().stream()
