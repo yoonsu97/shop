@@ -20,45 +20,49 @@ public class ProductAdminController {
     /* ============= 상품관리 ============= */
     @GetMapping
     public String getAdminProducts(Model model) {
-        System.out.println("---------------11111");
         List<ProductResponse> products = productService.getAllProducts();
-        System.out.println("---------------444444444");
         model.addAttribute("products", products);
-        System.out.println("---------------444444444");
         return "admin/product/product-list";    // templates/admin/product/product-list.html
     }
 
     /* ============= 상품등록 폼 ============= */
     @GetMapping("/new")
     public String showCreateForm(Model model) {
-        model.addAttribute("products", new ProductCreateRequest());
+        model.addAttribute("productCreateRequest", new ProductCreateRequest());
+        System.out.println("---------------11");
         return "admin/product/product-form";
     }
 
     /* ============= 상품수정 폼 ============= */
     @GetMapping("/{productId}")
-    public String editProduct(){
+    public String editProduct(@PathVariable Long productId, Model model) {
+
+        ProductResponse dto = productService.getProduct(productId);
+        model.addAttribute("product", dto);
+        model.addAttribute("productId", productId);
+
         return "admin/product/product-form";
     }
 
     /* ============= 상품저장처리 ============= */
     @PostMapping
     public String createProduct(
-            @ModelAttribute("products") ProductCreateRequest request,
+            @ModelAttribute("productCreateRequest") ProductCreateRequest request,
             BindingResult bindingResult //서버규칙 준수 확인(@NotBlank 등)
     ) {
         if (bindingResult.hasErrors()) {
             // 유효성 검증 실패 시, 입력 폼으로 다시 이동
-            return "admin/product/products";
+            return "admin/product/product-form";
         }
         productService.createProduct(request);
-        return "redirect:admin/products"; // 등록 후 목록으로 리다이렉트
+        System.out.println("---------------33");
+        return "redirect:/admin/products"; // 등록 후 목록으로 리다이렉트
     }
 
     /* ============= 상품삭제처리 ============= */
     @PostMapping("/delete")
     public String deleteProduct(@PathVariable Long productId) {
         productService.deleteProduct(productId);
-        return "redirect:admin/products";
+        return "redirect:/admin/products";
     }
 }

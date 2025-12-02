@@ -47,10 +47,9 @@ public class ProductService {
     //상품등록
     @Transactional
     public ProductResponse createProduct(ProductCreateRequest request){
-        Category category = categoryRepository.findByParentNameAndName(
-                request.getParentCategory(),
-                request.getChildCategory()
-        ).orElseThrow(() -> new RuntimeException("존재하지 않는 카테고리입니다."));
+//        Category category = categoryRepository
+//                .findByParentNameAndName(request.getParentCategory(), request.getCategory())
+//                .orElseThrow(() -> new RuntimeException("존재하지 않는 카테고리입니다."));
 
         //Product 엔티티 객체 생성 - ProductCreateRequest DTO에서 받은 데이터를 기반
         Product product = Product.builder()
@@ -58,26 +57,27 @@ public class ProductService {
                 .description(request.getDescription())
                 .price(request.getPrice())
                 .totalQuantity(0)
-                .isVisible(true)
-                .category(category)
+                .isVisible(request.getIsVisible())
+//                .category(category)
                 .build();
 
         // 옵션 추가
-        request.getOptions().forEach(opt -> {
-            Inventory inventory = new Inventory(opt.getOptionName(), opt.getOptQuantity());
-            product.addInventory(inventory);
-        });
-
-        // 이미지 추가
-        List<String> urls = request.getImageUrls();
-        for (int i = 0; i < urls.size(); i++) {
-            String url = urls.get(i);
-            ProductImage img = new ProductImage(url, i);
-            img.setProduct(product);
-            product.addProductImage(img);
-        }
+//        request.getOptions().forEach(opt -> {
+//            Inventory inventory = new Inventory(opt.getOptionName(), opt.getOptQuantity());
+//            product.addInventory(inventory);
+//        });
+//
+//        // 이미지 추가
+//        List<String> urls = request.getImageUrls();
+//        for (int i = 0; i < urls.size(); i++) {
+//            String url = urls.get(i);
+//            ProductImage img = new ProductImage(url, i);
+////            img.setProduct(product);
+//            product.addProductImage(img);
+//        }
 
         Product savedProduct = productRepository.save(product);
+        System.out.println("------------22"+savedProduct);
         return productMapper.toProductResponse(savedProduct);
     }
 
@@ -95,7 +95,7 @@ public class ProductService {
         // 카테고리 조회 (단일 카테고리 기준으로 수정)
         Category category = categoryRepository.findByParentNameAndName(
                         request.getParentCategory(),
-                        request.getChildCategory()
+                        request.getCategory()
                 ).orElseThrow(() -> new RuntimeException("존재하지 않는 카테고리입니다."));
 
         // Inventory 변환
@@ -105,9 +105,13 @@ public class ProductService {
 
         // ProductImage 변환
         List<ProductImage> images = new ArrayList<>();
-        for (int i = 0; i < request.getImageUrls().size(); i++) {
-            images.add(new ProductImage(request.getImageUrls().get(i), i));
+        if (request.getImageUrls() != null && !request.getImageUrls().isEmpty()) {
+            // 첫 번째 이미지 URL만 사용
+            images.add(new ProductImage(request.getImageUrls().get(0), 0));
         }
+//        for (int i = 0; i < request.getImageUrls().size(); i++) {
+//            images.add(new ProductImage(request.getImageUrls().get(i), i));
+//        }
 
         existingProduct.updateProduct(
                 request.getName(),

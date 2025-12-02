@@ -1,6 +1,6 @@
 
 .admin-order-container {
-    max-width: 1300px;
+    max-width: 1200px;
     margin: 40px auto;
     display: flex;
     gap: 30px;
@@ -91,6 +91,7 @@
 .order-table {
     border-collapse: collapse;
     width: 100%;
+    min-height: 520px;
     font-size: 14px;
 }
 
