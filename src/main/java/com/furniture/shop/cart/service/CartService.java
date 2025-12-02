@@ -3,10 +3,15 @@ package com.furniture.shop.cart.service;
 import com.furniture.shop.cart.dto.CartItemResponse;
 import com.furniture.shop.cart.dto.CartResponse;
 import com.furniture.shop.cart.entity.Cart;
+import com.furniture.shop.cart.entity.CartItem;
 import com.furniture.shop.cart.mapper.CartMapper;
 import com.furniture.shop.cart.repository.CartRepository;
 import com.furniture.shop.member.entity.Member;
 import com.furniture.shop.member.repository.MemberRepository;
+import com.furniture.shop.product.entity.Inventory;
+import com.furniture.shop.product.entity.Product;
+import com.furniture.shop.product.repository.InventoryRepository;
+import com.furniture.shop.product.repository.ProductRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -20,6 +25,8 @@ public class CartService {
     private final CartRepository cartRepository;
     private final MemberRepository memberRepository;
     private final CartMapper cartMapper;
+    private final ProductRepository productRepository;
+    private final InventoryRepository inventoryRepository;
 
 
     @Transactional
@@ -76,5 +83,33 @@ public class CartService {
     public void removeSelectedItems(Long memberId, List<Long> itemIds) {
         Cart cart = getCart(memberId);
         cart.getItems().removeIf(item -> itemIds.contains(item.getId()));
+    }
+
+    @Transactional
+    public void addToCart(Long memberId, /*Long productId,*/ Long inventoryId, int quantity) {
+
+        Cart cart = getCart(memberId);
+
+        /*Product product = productRepository.findById(productId)
+                .orElseThrow(() -> new IllegalArgumentException("상품 없음"));*/
+
+        Inventory inventory = inventoryRepository.findById(inventoryId)
+                .orElseThrow(() -> new IllegalArgumentException("옵션 없음"));
+
+        Product product = inventory.getProduct();
+
+        // 이미 같은 옵션이 있는지
+        CartItem existing = cart.getItems().stream()
+                .filter(i -> i.getInventory().getId().equals(inventoryId))
+                .findFirst()
+                .orElse(null);
+
+        if (existing != null) {
+            existing.updateQuantity(existing.getQuantity() + quantity);
+        } else {
+            CartItem newItem = CartItem.createCartItem(product, inventory, quantity, product.getPrice());
+            cart.addCartItem(newItem);
+            cartRepository.save(cart);
+        }
     }
 }
