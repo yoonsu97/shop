@@ -1,10 +1,8 @@
 ######################################
 # 학습용으로 실제로는 다른 방식으로 할 것!
 ######################################
-
 variables:
   TARGET_BRANCH: "dev"
-  ACTIVE_PROFILE: "dev"
 stages:
   - build
   - test
@@ -43,10 +41,10 @@ deploy_job:
   tags:
     - deploy
   script:
-    - echo "서버 배포를 시작합니다... (Profile: $ACTIVE_PROFILE)"
+    - echo "운영 서버 배포를 시작합니다..."
     - sudo pkill -f 'java' || true
     - sleep 5
-    - nohup java -Dspring.profiles.active=$ACTIVE_PROFILE -jar build/libs/*SNAPSHOT.jar > app.log 2>&1 &
+    - nohup java -Dspring.profiles.active=dev -jar build/libs/*SNAPSHOT.jar > app.log 2>&1 &
     - echo "배포가 완료되었습니다!"
   rules:
     - if: $CI_COMMIT_BRANCH == $TARGET_BRANCH
