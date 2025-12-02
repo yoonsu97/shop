@@ -4,6 +4,10 @@
         <div class="prefix">
             <h1><a th:href="@{/}">🎅 MINIROOM</a></h1>
         </div>
+        <form th:action="@{/products/search}" method="get" class="header-search-box">
+            <input type="text" name="keyword" placeholder="검색어를 입력하세요" />
+            <button type="submit" class="search-button">검색</button>
+        </form>
 
         <div class="suffix">
             <ul>

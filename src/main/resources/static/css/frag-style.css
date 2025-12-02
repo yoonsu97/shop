@@ -9,7 +9,8 @@ body {
 }
 h1, h2, h4{margin: 0;}
 
-ul{list-style: none;
+ul{
+    list-style: none;
     padding: 0;
     margin: 0;
 }
@@ -95,7 +96,6 @@ header .suffix ul{
 /* -- //header -- */
 
 
-
 /* -- footer -- */
 footer{
     padding: 30px 40px;
@@ -133,3 +133,47 @@ footer h3{margin: 0;}
     color: #7c7c7c;
 }
 /* -- //footer -- */
+
+
+
+/* ==================================================================
+      🔍 검색창 스타일 (추가된 부분 - header 검색 입력 UI)
+   ================================================================== */
+
+.header-search-box {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-left: 40px;
+}
+
+.header-search-box input {
+    width: 240px;
+    height: 32px;
+    padding: 0 10px;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+    font-size: 14px;
+    outline: none;
+    transition: border-color .2s ease;
+}
+
+.header-search-box input:focus {
+    border-color: #ff7400;
+}
+
+.header-search-box button {
+    height: 34px;
+    padding: 0 14px;
+    background: #ff7400;
+    color: #fff;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: 600;
+    transition: background .2s ease;
+}
+
+.header-search-box button:hover {
+    background: #ff5a00;
+}
