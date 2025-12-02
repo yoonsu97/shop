@@ -10,6 +10,6 @@ import java.util.Optional;
 @Repository
 public interface ProductRepository extends JpaRepository<Product, Long> {
     //조회시 DB에서 (hard)삭제된 상품 제외
-    List<Product> findAllByDeletedAtIsNull();
+    List<Product> findAllByDeletedAtIsNullAndIsVisibleTrue();
     Optional<Product> findByIdAndDeletedAtIsNull(Long id);
 }

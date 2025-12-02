@@ -38,7 +38,7 @@ public class ProductService {
     @Transactional(readOnly = true)
     public List<ProductResponse> getAllProducts(){
         System.out.println("---------------2222222");
-        List<Product> products = productRepository.findAllByDeletedAtIsNull(); // Repository 호출(삭제된 상품 제외)
+        List<Product> products = productRepository.findAllByDeletedAtIsNullAndIsVisibleTrue(); // Repository 호출(삭제된 상품 제외)
 
         System.out.println("---------------33333333");
         System.out.println(products);

@@ -7,10 +7,12 @@ import lombok.NoArgsConstructor;
 @Getter
 @NoArgsConstructor
 public class InventoryResponse {
+    private Long id;
     private String optionName;
     private int optQuantity;
 
     public InventoryResponse(Inventory inventory) {
+        this.id = inventory.getId();
         this.optionName = inventory.getOptionName();
         this.optQuantity = inventory.getOptQuantity();
     }
