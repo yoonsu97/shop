@@ -31,7 +31,6 @@ test_job:
   script:
     - echo "코드 테스트를 수행합니다..."
     - chmod +x ./gradlew
-    - export SPRING_PROFILES_ACTIVE=$ACTIVE_PROFILE
     - ./gradlew test
   rules:
     - if: $CI_PIPELINE_SOURCE == 'merge_request_event'
@@ -51,7 +50,6 @@ deploy_job:
     - echo "배포가 완료되었습니다!"
   rules:
     - if: $CI_COMMIT_BRANCH == $TARGET_BRANCH
-
 ######################################
 # 학습용으로 실제로는 다른 방식으로 할 것!
 ######################################
