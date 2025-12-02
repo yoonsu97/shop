@@ -12,6 +12,8 @@ import org.mapstruct.Mapping;
 import org.mapstruct.Named;
 import org.mapstruct.ReportingPolicy;
 
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -27,6 +29,7 @@ public interface ProductMapper {
     // ProductImage → URL
     @Named("mapImagesToUrls")
     default List<String> mapImagesToUrls(List<ProductImage> images) {
+        if (images == null) return Collections.emptyList();
         return images.stream()
                 .map(ProductImage::getUrl)
                 .collect(Collectors.toList());

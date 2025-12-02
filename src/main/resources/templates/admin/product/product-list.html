@@ -4,8 +4,8 @@
     <meta charset="UTF-8">
     <title>관리자 | 상품 관리</title>
     <link rel="stylesheet" th:href="@{/css/frag-style.css}">
+    <link rel="stylesheet" th:href="@{/css/admin-order.css}">
     <link rel="stylesheet" th:href="@{/css/admin-style.css}">
-
 
     <!-- JS -->
 <!--    <script th:src="@{/js/product.js}" defer></script>-->
@@ -31,7 +31,7 @@
                 </form>
             </div>
             <div class="form-list-box">
-                <form id="deleteForm" th:action="@{/admin/products/delete}" method="post">
+<!--                <form id="deleteForm" th:action="@{/admin/products/delete}" method="post">-->
                     <div class="form-list-top">
                         <a th:href="@{/admin/products/new}" class="button primary">상품 등록</a>
         <!--                <button type="button" class="button danger" onclick="confirmDelete()">상품 삭제</button>-->
@@ -53,7 +53,7 @@
                             <tbody>
                                 <tr th:each="product : ${products}">
                                     <td th:text="${product.id}"></td>
-                                    <td th:text="${product.category.name}"></td>
+                                    <td th:text="${product.category.id}"></td>
                                     <td >
                                         <a th:href="@{/admin/products/{id}(id=${product.id})}" th:text="${product.name}"></a>
                                     </td>
@@ -69,7 +69,7 @@
                             </tbody>
                         </table>
                     </div>
-                </form>
+<!--                </form>-->
             </div>
             <div class="pagination">
                 페이지네이션
