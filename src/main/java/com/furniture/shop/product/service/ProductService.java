@@ -62,10 +62,10 @@ public class ProductService {
                 .build();
 
         // 옵션 추가
-//        request.getOptions().forEach(opt -> {
-//            Inventory inventory = new Inventory(opt.getOptionName(), opt.getOptQuantity());
-//            product.addInventory(inventory);
-//        });
+        request.getOptions().forEach(opt -> {
+            Inventory inventory = new Inventory(opt.getOptionName(), opt.getOptQuantity());
+           product.addInventory(inventory);
+        });
 //
 //        // 이미지 추가
 //        List<String> urls = request.getImageUrls();

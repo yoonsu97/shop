@@ -79,4 +79,18 @@ public class CartController {
         model.addAttribute("selectedIds", itemIds);
         return "redirect:/orders/cart";   // 👉 주문서 페이지로 이동시키는 너의 경로로 변경
     }
+    @PostMapping("/cart/add")
+    public String addToCart(
+            @RequestParam Long inventoryId,
+            @RequestParam int quantity,
+            @AuthenticationPrincipal CustomUserDetails user
+    ) {
+        if (user == null) {
+            return "redirect:/login";
+        }
+
+        cartService.addToCart(user.getMember().getId(), inventoryId, quantity);
+
+        return "redirect:/cart";
+    }
 }
