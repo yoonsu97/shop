@@ -61,4 +61,67 @@ document.addEventListener("DOMContentLoaded", () => {
             icon.textContent = "⌄";  // 닫힘
         }
     };
+
+
+    /* ------------------ 이미지 / 썸네일 ------------------ */
+    const mainImg = document.getElementById("mainImg");
+    const thumbs = document.querySelectorAll(".thumb");
+    const thumbArray = Array.from(thumbs);
+
+    let currentIndex = 0;
+
+    function changeImage(index) {
+        currentIndex = index;
+        mainImg.src = thumbArray[index].src;
+
+        thumbArray.forEach(t => t.classList.remove("active"));
+        thumbArray[index].classList.add("active");
+
+        // 썸네일 자동 스크롤
+        thumbArray[index].scrollIntoView({
+            behavior: "smooth",
+            inline: "center",
+            block: "nearest"
+        });
+    }
+
+    thumbs.forEach((t, i) => {
+        t.addEventListener("click", () => changeImage(i));
+        if (i === 0) t.classList.add("active");
+    });
+
+
+    /* ------------------ 방향키로 이미지 변경 ------------------ */
+    document.addEventListener("keydown", (e) => {
+        if (e.key === "ArrowRight") {
+            if (currentIndex < thumbArray.length - 1) {
+                changeImage(currentIndex + 1);
+            }
+        }
+
+        if (e.key === "ArrowLeft") {
+            if (currentIndex > 0) {
+                changeImage(currentIndex - 1);
+            }
+        }
+    });
+
+
+    /* ------------------ 대표 이미지 클릭 → 모달 ------------------ */
+    const modal = document.getElementById("imgModal");
+    const modalImg = document.getElementById("modalImg");
+    const modalClose = document.getElementById("modalClose");
+
+    mainImg.addEventListener("click", () => {
+        modal.style.display = "flex";
+        modalImg.src = mainImg.src;
+    });
+
+    modalClose.addEventListener("click", () => {
+        modal.style.display = "none";
+    });
+
+    modal.addEventListener("click", (e) => {
+        if (e.target === modal) modal.style.display = "none";
+    });
 });
