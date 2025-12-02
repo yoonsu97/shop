@@ -22,7 +22,7 @@ public class ProductAdminController {
     public String getAdminProducts(Model model) {
         List<ProductResponse> products = productService.getAllProducts();
         model.addAttribute("products", products);
-        return "admin/product/product-list";    // templates/admin/product/product-list.html
+            return "admin/product/product-list";    // templates/admin/product/product-list.html
     }
 
     /* ============= 상품등록 폼 ============= */
@@ -47,7 +47,7 @@ public class ProductAdminController {
     /* ============= 상품저장처리 ============= */
     @PostMapping
     public String createProduct(
-            @ModelAttribute("productCreateRequest") ProductCreateRequest request,
+            ProductCreateRequest request,
             BindingResult bindingResult //서버규칙 준수 확인(@NotBlank 등)
     ) {
         if (bindingResult.hasErrors()) {

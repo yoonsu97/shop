@@ -8,7 +8,7 @@ import java.util.Optional;
 
 @Repository
 public interface CategoryRepository extends JpaRepository<Category, Long> {
-    Optional<Category> findByParentNameAndName(String parentName, String name);
+    //Optional<Category> findByParentNameAndName(Long parentName, Long name);
     // 카테고리 이름으로 조회
     Optional<Category> findByName(String name);
 

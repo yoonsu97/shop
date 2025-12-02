@@ -47,9 +47,9 @@ public class ProductService {
     //상품등록
     @Transactional
     public ProductResponse createProduct(ProductCreateRequest request){
-//        Category category = categoryRepository
-//                .findByParentNameAndName(request.getParentCategory(), request.getCategory())
-//                .orElseThrow(() -> new RuntimeException("존재하지 않는 카테고리입니다."));
+        Category category = categoryRepository
+                .findById(request.getCategory())
+                .orElseThrow(() -> new RuntimeException("존재하지 않는 카테고리입니다."));
 
         //Product 엔티티 객체 생성 - ProductCreateRequest DTO에서 받은 데이터를 기반
         Product product = Product.builder()
@@ -58,7 +58,7 @@ public class ProductService {
                 .price(request.getPrice())
                 .totalQuantity(0)
                 .isVisible(request.getIsVisible())
-//                .category(category)
+                .category(category)
                 .build();
 
         // 옵션 추가
@@ -93,10 +93,10 @@ public class ProductService {
 
 
         // 카테고리 조회 (단일 카테고리 기준으로 수정)
-        Category category = categoryRepository.findByParentNameAndName(
-                        request.getParentCategory(),
-                        request.getCategory()
-                ).orElseThrow(() -> new RuntimeException("존재하지 않는 카테고리입니다."));
+       // Category category = categoryRepository.findByParentNameAndName(
+       //                 request.getParentCategory(),
+       //                 request.getCategory()
+       //         ).orElseThrow(() -> new RuntimeException("존재하지 않는 카테고리입니다."));
 
         // Inventory 변환
         List<Inventory> inventories = request.getOptions().stream()
@@ -113,17 +113,18 @@ public class ProductService {
 //            images.add(new ProductImage(request.getImageUrls().get(i), i));
 //        }
 
-        existingProduct.updateProduct(
-                request.getName(),
-                request.getDescription(),
-                request.getPrice(),
-                request.getIsVisible(),
-                category,
-                inventories,
-                images
-        );
-        existingProduct.recalculateTotalQuantity();
-        return productMapper.toProductResponse(existingProduct);
+        //existingProduct.updateProduct(
+        //        request.getName(),
+        //        request.getDescription(),
+        //        request.getPrice(),
+        //        request.getIsVisible(),
+        //        category,
+        //        inventories,
+        //        images
+        //);
+        //existingProduct.recalculateTotalQuantity();
+        //return productMapper.toProductResponse(existingProduct);
+        return null;
     }
 
 

@@ -20,10 +20,10 @@ public class ProductCreateRequest {
 //    private List<Long> categoryIds;
 
     @NotBlank(message = "대분류 카테고리는 필수로 입력되어야 합니다.")
-    private String parentCategory;
+    private Long parentCategory;
 
     @NotBlank(message = "소분류 카테고리는 필수로 입력되어야 합니다.")
-    private String category;
+    private Long category;
 
     private Boolean isVisible = true;
 
