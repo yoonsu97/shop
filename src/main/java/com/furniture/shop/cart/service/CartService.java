@@ -49,4 +49,32 @@ public class CartService {
         Cart cart = getCart(memberId);
         cart.clearItems();
     }
+
+    @Transactional
+    public void removeItem(Long memberId, Long cartItemId) {
+        Cart cart = getCart(memberId);
+
+        boolean removed = cart.getItems()
+                .removeIf(item -> item.getId().equals(cartItemId));
+
+        if (!removed) {
+            throw new IllegalArgumentException("장바구니 품목이 존재하지 않습니다.");
+        }
+    }
+
+    @Transactional
+    public void updateQuantity(Long memberId, Long cartItemId, int quantity) {
+        Cart cart = getCart(memberId);
+
+        cart.getItems().stream()
+                .filter(item -> item.getId().equals(cartItemId))
+                .findFirst()
+                .ifPresent(item -> item.updateQuantity(quantity));
+    }
+
+    @Transactional
+    public void removeSelectedItems(Long memberId, List<Long> itemIds) {
+        Cart cart = getCart(memberId);
+        cart.getItems().removeIf(item -> itemIds.contains(item.getId()));
+    }
 }
