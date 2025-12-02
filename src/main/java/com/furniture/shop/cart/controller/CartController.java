@@ -1,0 +1,82 @@
+package com.furniture.shop.cart.controller;
+
+import com.furniture.shop.cart.dto.CartResponse;
+import com.furniture.shop.cart.service.CartService;
+import com.furniture.shop.security.CustomUserDetails;
+import lombok.RequiredArgsConstructor;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+
+@Controller
+@RequiredArgsConstructor
+@RequestMapping("/cart")
+public class CartController {
+
+    private final CartService cartService;
+
+    /**
+     * 장바구니 페이지 조회 (GET)
+     * - 회원 장바구니 없으면 자동 생성됨
+     */
+    @GetMapping
+    public String cartPage(
+            @AuthenticationPrincipal CustomUserDetails user,
+            Model model
+    ) {
+        if (user == null) {
+            return "redirect:/login";
+        }
+        Long memberId = user.getMember().getId();
+        CartResponse cartResponse = cartService.getCartResponse(memberId);
+
+        model.addAttribute("cart", cartResponse);
+
+        // 장바구니 페이지 (너가 만들 파일 경로에 따라 수정)
+        return "cart/cart";
+    }
+
+    // 삭제
+    @DeleteMapping("/{cartItemId}")
+    public String deleteItem(
+            @AuthenticationPrincipal CustomUserDetails user,
+            @PathVariable Long cartItemId
+    ) {
+        cartService.removeItem(user.getMember().getId(), cartItemId);
+        return "redirect:/cart";
+    }
+
+    // 수량 변경
+    @PostMapping("/{cartItemId}/quantity")
+    public String updateQuantity(
+            @AuthenticationPrincipal CustomUserDetails user,
+            @PathVariable Long cartItemId,
+            @RequestParam int quantity
+    ) {
+        cartService.updateQuantity(user.getMember().getId(), cartItemId, quantity);
+        return "redirect:/cart";
+    }
+
+    // 선택 삭제
+    @PostMapping("/delete-selected")
+    public String deleteSelected(
+            @AuthenticationPrincipal CustomUserDetails user,
+            @RequestParam("itemIds") List<Long> itemIds
+    ) {
+        cartService.removeSelectedItems(user.getMember().getId(), itemIds);
+        return "redirect:/cart";
+    }
+
+    // 선택 주문하기
+    @PostMapping("/order")
+    public String orderSelected(
+            @RequestParam("itemIds") List<Long> itemIds,
+            Model model
+    ) {
+        model.addAttribute("selectedIds", itemIds);
+        return "redirect:/orders/cart";   // 👉 주문서 페이지로 이동시키는 너의 경로로 변경
+    }
+}
