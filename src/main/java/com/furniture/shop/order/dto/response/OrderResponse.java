@@ -2,7 +2,9 @@ package com.furniture.shop.order.dto.response;
 
 import com.furniture.shop.global.vo.Address;
 import com.furniture.shop.order.entity.DeliveryStatus;
+import com.furniture.shop.order.entity.OrderItem;
 import com.furniture.shop.order.entity.OrderStatus;
+import com.furniture.shop.order.entity.Orders;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -25,7 +27,7 @@ public class OrderResponse {
 
     private Address address;
 
-    private List<OrderItemResponse> orderItems;
+    private List<Orders> orderItems;
 
     private int totalItemPrice;
     private int finalPrice;
