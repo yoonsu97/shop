@@ -9,7 +9,7 @@ import java.util.List;
 import java.util.Optional;
 
 @Repository
-public interface ProductRepository extends JpaRepository<Product, Long> {
+public interface ProductRepository extends JpaRepository<Product, Long>, ProductRepositoryCustom {
     //조회시 DB에서 (hard)삭제된 상품 제외
     List<Product> findAllByDeletedAtIsNull(Sort sortByCreatedAtDesc);
     Optional<Product> findByIdAndDeletedAtIsNull(Long id);
