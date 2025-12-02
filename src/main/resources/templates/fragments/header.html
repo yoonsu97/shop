@@ -1,3 +1,4 @@
+<!-- 🔹 Header 포함 -->
 <header th:fragment="siteHeader">
     <div class="header-container">
 
@@ -8,21 +9,21 @@
 
         <div class="suffix">
             <ul>
-                <li th:if="${true}">
-                    <a th:href="@{/}">회원가입</a>
-                </li>
-                <li th:if="${true}">
-                    <a th:href="@{/login}">로그인</a>
+                <!-- 로그인 O -->
+                <li th:if="${#authorization.expr('isAuthenticated()')}">
+                    <a th:href="@{/members/mypage}">
+                        <span th:text="${#authentication.principal.member.name}"></span>
+                        (<span th:text="${#authentication.principal.member.email}"></span>)
+                        🧑‍💼
+                    </a>
                 </li>
 
-                <li>
-                    <a th:href="@{/}">홍길동</a>
+                <li th:if="${#authorization.expr('isAuthenticated()')}">
+                    <a th:href="@{/cart}">장바구니</a>
                 </li>
-                <li>
-                    <a th:href="@{/}">장바구니</a>
-                </li>
-                <li th:if="${true}">
-                    <form th:action="@{/}" method="post">
+
+                <li th:if="${#authorization.expr('isAuthenticated()')}">
+                    <form th:action="@{/logout}" method="post">
                         <button type="submit" class="logout-btn">로그아웃</button>
                     </form>
                 </li>

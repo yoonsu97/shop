@@ -1,0 +1,177 @@
+
+.admin-order-container {
+    max-width: 1300px;
+    margin: 40px auto;
+    display: flex;
+    gap: 30px;
+    font-family: "Noto Sans KR", sans-serif;
+}
+
+/* ------------ 사이드바 ------------ */
+
+.admin-sidebar {
+    width: 220px;
+    background-color: #fafafa;
+    border-radius: 12px;
+    border: 1px solid #e2e2e2;
+    padding: 20px 15px;
+    height: fit-content;
+}
+
+.admin-sidebar ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.admin-sidebar li {
+    margin-bottom: 8px;
+}
+
+.admin-sidebar li a {
+    display: block;
+    padding: 8px 10px;
+    border-radius: 8px;
+    text-decoration: none;
+    color: #444;
+    font-size: 14px;
+}
+
+.admin-sidebar li.active a,
+.admin-sidebar li a:hover {
+    background-color: #111;
+    color: #fff;
+}
+
+/* ------------ 관리자 메인 영역 ------------ */
+
+.admin-content {
+    flex: 1;
+}
+
+.admin-content h2 {
+    font-size: 22px;
+    margin-bottom: 18px;
+}
+
+/* ------------ 검색 필터 ------------ */
+
+.filter-box {
+    background: #fff;
+    padding: 15px 18px;
+    border-radius: 12px;
+    border: 1px solid #e5e5e5;
+    margin-bottom: 20px;
+}
+
+.filter-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.filter-row input,
+.filter-row select {
+    height: 36px;
+    border-radius: 8px;
+    border: 1px solid #ddd;
+    padding: 0 10px;
+    font-size: 13px;
+}
+
+/* ------------ 테이블 ------------ */
+
+.order-table-wrapper {
+    background: #fff;
+    border-radius: 12px;
+    border: 1px solid #e5e5e5;
+    padding: 10px 15px 20px;
+}
+
+.order-table {
+    border-collapse: collapse;
+    width: 100%;
+    font-size: 14px;
+}
+
+.order-table thead th {
+    background-color: #fafafa;
+    border-bottom: 1px solid #ddd;
+    padding: 10px 6px;
+}
+
+.order-table tbody td {
+    padding: 10px 6px;
+    border-bottom: 1px solid #f1f1f1;
+}
+
+/* ------------ 상태 선택 + 버튼 ------------ */
+
+.status-select {
+    height: 32px;
+    border-radius: 8px;
+    border: 1px solid #ccc;
+    padding: 0 6px;
+    font-size: 12px;
+    margin-right: 4px;
+}
+
+.btn-save {
+    height: 32px;
+    padding: 0 10px;
+    border-radius: 8px;
+    border: none;
+    background: #111;
+    color: #fff;
+    font-size: 12px;
+    cursor: pointer;
+}
+
+/* ------------ 상세 버튼 ------------ */
+
+.btn-detail {
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    padding: 6px 12px;
+    background: #fafafa;
+    text-decoration: none;
+    font-size: 12px;
+    color: #444;
+}
+
+.btn-detail:hover {
+    background: #eee;
+}
+
+/* ------------ 페이징 ------------ */
+
+.paging {
+    margin-top: 20px;
+    text-align: center;
+}
+
+.paging a {
+    padding: 6px 10px;
+    margin: 0 3px;
+    border-radius: 6px;
+    border: 1px solid #ddd;
+    text-decoration: none;
+    color: #555;
+}
+.admin-order-container,
+.admin-container {
+    margin-top: 100px;
+
+    .paging a.active {
+        background: #111;
+        color: #fff;
+    }
+
+    /* ------------ 반응형 ------------ */
+    @media (max-width: 1024px) {
+        .admin-order-container {
+            flex-direction: column;
+            padding: 0 15px;
+        }
+    }
+}
