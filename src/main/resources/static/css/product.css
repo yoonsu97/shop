@@ -1,10 +1,17 @@
+/* 헤더에 가려지는 것 방지 */
+body {
+    padding-top: 100px;   /* 헤더 높이만큼 아래로 내림 */
+}
+
 /* 페이지 전체 폭 고정 */
 .page-wrapper {
     width: 1200px;
     margin: 0 auto;
 }
 
-/* 카테고리 탭 */
+/* =============================
+   카테고리 탭
+============================= */
 .category-tabs,
 .sub-tabs {
     display: flex;
@@ -30,7 +37,10 @@
     color: white;
 }
 
-/* 상품 리스트 컨테이너 */
+/* =============================
+   상품 리스트 컨테이너
+============================= */
+
 .product-list-container {
     margin-top: 30px;
 }
@@ -55,37 +65,65 @@
     font-size: 14px;
 }
 
-/* 상품 5열 그리드 */
+/* =============================
+   상품 5열 그리드
+============================= */
+
 .product-grid {
     display: grid;
     grid-template-columns: repeat(5, 1fr);
     gap: 25px;
 }
 
-/* 상품 카드 */
+/* =============================
+   상품 카드
+============================= */
+
 .product-card {
     background: white;
     border-radius: 10px;
     padding: 10px;
     transition: 0.2s;
     position: relative;
+
+    /* 카드 전체 높이 균일화 → 아래쪽 줄 밀림 방지 */
+    display: flex;
+    flex-direction: column;
 }
 
+/* hover */
 .product-card:hover {
     transform: translateY(-5px);
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
 }
 
-/* 상품 이미지 */
-.thumbnail-box img {
+/* =============================
+   상품 이미지 (핵심 수정)
+============================= */
+
+/* 이미지 박스 크기 고정 → 모든 카드 동일하게 */
+.thumbnail-box {
     width: 100%;
     height: 180px;
-    object-fit: cover;
     border-radius: 8px;
-    background: #ddd;
+    overflow: hidden;
+    background: #eee;      /* 이미지 없는 경우도 같은 크기 유지 */
+    display: flex;
+    justify-content: center;
+    align-items: center;
 }
 
-/* 상품 기본 정보 */
+/* 실제 이미지 */
+.thumbnail-box img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+/* =============================
+   상품 카드 내부 텍스트
+============================= */
+
 .info {
     padding: 8px 2px;
 }
@@ -93,6 +131,9 @@
 .info h4 {
     font-size: 15px;
     margin: 6px 0;
+
+    /* 카드 높이 차이 최소화 */
+    min-height: 40px;      /* 제목 1~2줄 대응 */
 }
 
 .category-label {
@@ -156,7 +197,10 @@
     margin-top: 5px;
 }
 
-/* 페이지네이션 */
+/* =============================
+   페이지네이션
+============================= */
+
 .pagination {
     text-align: center;
     margin: 40px 0;
@@ -175,4 +219,42 @@
 .pagination .active {
     background: black;
     color: white;
+}
+
+/* 상세 정보 섹션 */
+.detail-info-section {
+    width: 100%;
+    max-width: 1200px;
+    margin: 50px auto;
+    padding: 0 20px;
+}
+
+.toggle-title {
+    font-size: 22px;
+    font-weight: bold;
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 15px 0;
+    border-top: 1px solid #eee;
+    border-bottom: 1px solid #eee;
+}
+
+#toggleIcon {
+    font-size: 18px;
+    transition: transform 0.3s;
+}
+
+/* 접힘 상태 */
+.detail-content {
+    display: none;
+    padding-top: 20px;
+}
+
+/* 상세 이미지 */
+.detail-images img {
+    width: 100%;
+    margin-top: 15px;
+    border-radius: 8px;
 }
