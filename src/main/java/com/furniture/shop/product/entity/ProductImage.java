@@ -20,7 +20,7 @@ public class ProductImage {
     @JoinColumn(name = "product_id", nullable = false)
     private Product product;
 
-    @Column(nullable = false, length = 2048)
+    @Column(length = 2048)
     private String url;
 
     @Column(nullable = false)

@@ -3,16 +3,15 @@ package com.furniture.shop.cart.entity;
 import com.furniture.shop.global.common.entity.BaseTimeEntity;
 import com.furniture.shop.member.entity.Member;
 import jakarta.persistence.*;
-import lombok.AccessLevel;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
+import lombok.*;
 
 import java.util.ArrayList;
 import java.util.List;
 
 @Entity
 @Getter
-@NoArgsConstructor(access = AccessLevel.PROTECTED)
+@Builder
+@AllArgsConstructor @NoArgsConstructor(access = AccessLevel.PROTECTED)
 public class Cart extends BaseTimeEntity {
 
     @Id
@@ -27,7 +26,6 @@ public class Cart extends BaseTimeEntity {
     @OneToMany(mappedBy = "cart", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<CartItem> items = new ArrayList<>();
 
-
     // 생성 메서드
     public Cart(Member member) {
         this.member = member;
@@ -41,7 +39,12 @@ public class Cart extends BaseTimeEntity {
 
     public int calculateTotalPrice() {
         return items.stream()
-                .mapToInt(i -> i.getPrice() * i.getQuantity())
+                .mapToInt(CartItem::getTotalPrice)
+                .sum();
+    }
+    public int calculateTotalCount() {
+        return items.stream()
+                .mapToInt(CartItem::getQuantity)
                 .sum();
     }
 
@@ -52,5 +55,4 @@ public class Cart extends BaseTimeEntity {
         }
         items.clear();
     }
-
 }
