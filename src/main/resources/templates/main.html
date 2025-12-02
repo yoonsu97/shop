@@ -1,10 +1,74 @@
 <!DOCTYPE html>
-<html lang="en">
+<html xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
-    <title>Title</title>
+    <title>MINIROOM | 메인</title>
+
+    <link rel="stylesheet" th:href="@{/css/frag-style.css}">
+    <link rel="stylesheet" th:href="@{/css/main.css}">
 </head>
 <body>
+
+<!-- Header -->
+<div th:insert="~{fragments/header :: siteHeader}"></div>
+
+<main class="main-container">
+
+    <!-- ======== 메인 대형 배너 ======== -->
+    <section class="main-banner">
+        <img src="/images/banner-main.jpg" alt="메인 배너" />
+    </section>
+
+    <!-- ======== 카테고리 탭 (정적) ======== -->
+    <section class="category-section">
+        <div class="category-box">
+            <a class="category">침대</a>
+            <a class="category">소파</a>
+            <a class="category">테이블</a>
+            <a class="category">의자</a>
+            <a class="category">수납장</a>
+        </div>
+    </section>
+
+    <!-- ======== 추천 상품 섹션 ======== -->
+    <section class="recommend-section">
+
+        <h2>추천 상품</h2>
+
+        <div class="product-grid">
+
+            <!-- ★ 더미 데이터 (나중에 실제 products 반복문으로 교체) -->
+            <div class="product-card">
+                <img src="/images/sample1.jpg" alt="상품 이미지"/>
+                <div class="p-name">샘플 상품명 1</div>
+                <div class="p-price">19,900원</div>
+            </div>
+
+            <div class="product-card">
+                <img src="/images/sample2.jpg" alt="상품 이미지"/>
+                <div class="p-name">샘플 상품명 2</div>
+                <div class="p-price">29,900원</div>
+            </div>
+
+            <div class="product-card">
+                <img src="/images/sample3.jpg" alt="상품 이미지"/>
+                <div class="p-name">샘플 상품명 3</div>
+                <div class="p-price">39,900원</div>
+            </div>
+
+            <div class="product-card">
+                <img src="/images/sample4.jpg" alt="상품 이미지"/>
+                <div class="p-name">샘플 상품명 4</div>
+                <div class="p-price">59,900원</div>
+            </div>
+
+        </div>
+    </section>
+
+</main>
+
+<!-- Footer -->
+<div th:insert="~{fragments/footer :: siteFooter}"></div>
 
 </body>
 </html>

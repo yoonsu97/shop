@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>장바구니</title>
+
+    <link rel="stylesheet" th:href="@{/css/frag-style.css}">
+    <style>
+
+        body {
+            font-family: "Noto Sans KR", sans-serif;
+            margin: 0;
+            background-color: #f6f6f6;
+        }
+
+        /* 메인 컨테이너 */
+        .cart-container {
+            width: 1100px;
+            margin: 30px auto 80px auto;
+        }
+
+        h2 {
+            font-size: 26px;
+            font-weight: 700;
+            margin-bottom: 25px;
+        }
+
+        /* 장바구니 상품 박스 */
+        .cart-item-box {
+            background: #fff;
+            padding: 20px;
+            display: flex;
+            border-bottom: 1px solid #eee;
+            align-items: center;
+        }
+
+        /* 체크박스 */
+        .cart-check {
+            width: 40px;
+        }
+
+        /* 썸네일 */
+        .cart-thumb {
+            width: 110px;
+        }
+
+        .cart-thumb img {
+            width: 100%;
+            height: 110px;
+            object-fit: cover;
+            border-radius: 8px;
+            border: 1px solid #ddd;
+        }
+
+        /* 정보섹션 */
+        .cart-info {
+            flex: 1;
+            padding-left: 20px;
+        }
+
+        .cart-info .name {
+            font-size: 17px;
+            font-weight: 600;
+        }
+
+        .cart-info .option {
+            color: #666;
+            margin-top: 6px;
+        }
+
+        /* 가격 */
+        .cart-price {
+            width: 180px;
+            text-align: right;
+            font-size: 18px;
+            font-weight: 600;
+        }
+
+        /* 수량 */
+        .qty-box {
+            margin-top: 10px;
+            display: flex;
+            gap: 6px;
+            align-items: center;
+        }
+
+        .qty-box select {
+            width: 70px;
+            padding: 6px;
+        }
+
+        /* 주문하기 버튼 */
+        .order-btn {
+            width: 180px;
+            height: 45px;
+            background: black;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 15px;
+            font-weight: 600;
+        }
+
+        /* 총 결제 영역 */
+        .cart-summary {
+            margin-top: 30px;
+            background: #fff;
+            padding: 25px;
+            border-radius: 10px;
+            text-align: right;
+            font-size: 19px;
+            font-weight: 600;
+            border: 1px solid #ddd;
+        }
+
+        .category-tabs, .sub-tabs {margin-top: 20px;}
+    </style>
+</head>
+
+<body>
+
+<!-- 공통 헤더 -->
+<div th:replace="~{fragments/header :: siteHeader}"></div>
+
+<!-- 카테고리 탭 영역 (공통) -->
+<nav class="category-tabs">
+    <a class="active">모든 제품</a>
+    <a>대분류1</a><a>대분류2</a><a>대분류3</a>
+    <a>대분류4</a><a>더보기</a>
+</nav>
+
+<nav class="sub-tabs">
+    <a class="active">소분류1</a><a>소분류2</a><a>소분류3</a>
+    <a>소분류4</a><a>소분류5</a><a>소분류6</a>
+</nav>
+
+<!-- 장바구니 메인 -->
+<div class="cart-container">
+
+    <h2>장바구니</h2>
+
+    <!-- ========================= -->
+    <!-- 장바구니 비었을 때 -->
+    <!-- ========================= -->
+    <div th:if="${cart.items.size() == 0}"
+         style="background:#fff;padding:40px;text-align:center;border-radius:10px;font-size:18px;">
+        장바구니에 담긴 상품이 없습니다.
+    </div>
+
+    <!-- ========================= -->
+    <!-- 장바구니 목록 -->
+    <!-- ========================= -->
+    <div th:each="item : ${cart.items}" class="cart-item-box">
+
+        <div class="cart-check">
+            <input type="checkbox">
+        </div>
+
+        <div class="cart-thumb">
+            <img th:src="${item.thumbnailUrl}" alt="상품 이미지"
+                 onerror="this.src='/images/no-image.png'">
+        </div>
+
+        <div class="cart-info">
+            <div class="name" th:text="${item.productName}">상품명</div>
+            <div class="option" th:text="'옵션: ' + ${item.optionName}">옵션명</div>
+
+            <!-- 수량 -->
+            <div class="qty-box">
+                <select>
+                    <option th:each="i : ${#numbers.sequence(1, 10)}"
+                            th:value="${i}"
+                            th:selected="${i == item.quantity}"
+                            th:text="${i}">
+                    </option>
+                </select>
+            </div>
+        </div>
+
+        <!-- 가격 -->
+        <div class="cart-price">
+            <span th:text="${#numbers.formatInteger(item.price, 3, 'COMMA')} + '원'"></span>
+        </div>
+
+        <!-- 주문하기 버튼 → 주문서로 이동 -->
+        <div style="width:200px; text-align:right;">
+            <form th:action="@{/orders/cart}" method="post">
+                <input type="hidden" name="directItemId" th:value="${item.inventoryId}">
+                <button class="order-btn">주문하기</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- 총 금액 -->
+    <div th:if="${cart.items.size() > 0}" class="cart-summary">
+        총 결제 예상 금액:
+        <span th:text="${#numbers.formatInteger(cart.totalPrice, 3, 'COMMA')} + '원'"></span>
+    </div>
+
+</div>
+
+<!-- 공통 푸터 -->
+<div th:replace="~{fragments/footer :: siteFooter}"></div>
+
+</body>
+</html>

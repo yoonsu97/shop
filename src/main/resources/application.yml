@@ -13,6 +13,9 @@ spring:
         enabled: true
   application:
     name: shop
+  session:
+    store-type: jdbc
+
 
     #<input type="hidden" name="_method" value="put"/>
   datasource:

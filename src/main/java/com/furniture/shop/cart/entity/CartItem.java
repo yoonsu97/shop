@@ -59,6 +59,10 @@ public class CartItem {
 
         return item;
     }
+    public int getTotalPrice() {
+        return price * quantity;
+    }
+
     // 수량 증가/감소
     public void updateQuantity(int quantity) {
         this.quantity = quantity;
