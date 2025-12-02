@@ -3,12 +3,12 @@ package com.furniture.shop.cart.entity;
 import com.furniture.shop.product.entity.Inventory;
 import com.furniture.shop.product.entity.Product;
 import jakarta.persistence.*;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
+import lombok.*;
 
 @Entity
 @Getter
-@NoArgsConstructor
+@Setter
+@NoArgsConstructor @AllArgsConstructor
 public class CartItem {
 
     @Id

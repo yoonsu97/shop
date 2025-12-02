@@ -28,7 +28,7 @@ public class Inventory {
     @Column(nullable = false)
     private String optionName;
 
-    @Setter
+//    @Setter
     @Column(nullable = false)
     private int optQuantity;
 

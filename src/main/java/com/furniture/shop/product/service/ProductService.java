@@ -30,9 +30,33 @@ public class ProductService {
     //상품개별조회
     @Transactional(readOnly = true)
     public ProductResponse getProduct(Long id) {
-        Product product = productRepository.findByIdAndDeletedAtIsNull(id)
+        Product product = productRepository.findDetailById(id)
                 .orElseThrow(() -> new RuntimeException("상품이 존재하지 않습니다."));
-        return productMapper.toProductResponse(product);
+        System.out.println("\n=== [ENTITY] INVENTORIES ===");
+        for (Inventory inv : product.getInventories()) {
+            System.out.println(
+                    "Inventory Entity => id=" + inv.getId() +
+                            ", name=" + inv.getOptionName() +
+                            ", qty=" + inv.getOptQuantity()
+            );
+        }
+
+        ProductResponse dto = productMapper.toProductResponse(product);
+
+        System.out.println("\n=== [DTO] INVENTORIES ===");
+        if (dto.getInventories() == null) {
+            System.out.println("DTO inventories = null");
+        } else {
+            dto.getInventories().forEach(inv ->
+                    System.out.println(
+                            "DTO Inventory => id=" + inv.getId() +
+                                    ", name=" + inv.getOptionName() +
+                                    ", qty=" + inv.getOptQuantity()
+                    )
+            );
+        }
+
+        return dto;
     }
 
     //상품리스트조회 - 필터/페이징/정렬/검색 기능 추가시 인자 추가

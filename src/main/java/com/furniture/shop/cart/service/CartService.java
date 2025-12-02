@@ -5,6 +5,7 @@ import com.furniture.shop.cart.dto.CartResponse;
 import com.furniture.shop.cart.entity.Cart;
 import com.furniture.shop.cart.entity.CartItem;
 import com.furniture.shop.cart.mapper.CartMapper;
+import com.furniture.shop.cart.repository.CartItemRepository;
 import com.furniture.shop.cart.repository.CartRepository;
 import com.furniture.shop.member.entity.Member;
 import com.furniture.shop.member.repository.MemberRepository;
@@ -17,12 +18,14 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import java.util.Optional;
 
 @Service
 @RequiredArgsConstructor
 public class CartService {
 
     private final CartRepository cartRepository;
+    private final CartItemRepository cartItemRepository;
     private final MemberRepository memberRepository;
     private final CartMapper cartMapper;
     private final ProductRepository productRepository;
@@ -86,30 +89,39 @@ public class CartService {
     }
 
     @Transactional
-    public void addToCart(Long memberId, /*Long productId,*/ Long inventoryId, int quantity) {
+    public void addToCart(Long memberId, Long inventoryId, int quantity) {
 
-        Cart cart = getCart(memberId);
+        // 0) Member 엔티티 조회
+        Member member = memberRepository.findById(memberId)
+                .orElseThrow(() -> new RuntimeException("회원 없음"));
 
-        /*Product product = productRepository.findById(productId)
-                .orElseThrow(() -> new IllegalArgumentException("상품 없음"));*/
+        // 1) 사용자 장바구니 조회 or 생성
+        Cart cart = cartRepository.findByMember(member)
+                .orElseGet(() -> cartRepository.save(new Cart(member)));
 
+        // 2) 재고 조회
         Inventory inventory = inventoryRepository.findById(inventoryId)
-                .orElseThrow(() -> new IllegalArgumentException("옵션 없음"));
+                .orElseThrow(() -> new RuntimeException("옵션 재고가 존재하지 않습니다."));
 
-        Product product = inventory.getProduct();
+        // 3) 기존 CartItem 유무 확인
+        Optional<CartItem> existing = cartItemRepository.findByCartIdAndInventoryId(
+                cart.getId(), inventoryId);
 
-        // 이미 같은 옵션이 있는지
-        CartItem existing = cart.getItems().stream()
-                .filter(i -> i.getInventory().getId().equals(inventoryId))
-                .findFirst()
-                .orElse(null);
-
-        if (existing != null) {
-            existing.updateQuantity(existing.getQuantity() + quantity);
-        } else {
-            CartItem newItem = CartItem.createCartItem(product, inventory, quantity, product.getPrice());
-            cart.addCartItem(newItem);
-            cartRepository.save(cart);
+        if (existing.isPresent()) {
+            CartItem ex = existing.get();
+            ex.setQuantity(ex.getQuantity() + quantity);
+            return;
         }
+
+        // 4) 신규 CartItem 생성
+        CartItem item = new CartItem();
+        item.setCart(cart);
+        item.setInventory(inventory);
+        item.setProduct(inventory.getProduct());
+        item.setOptionName(inventory.getOptionName());
+        item.setPrice(inventory.getProduct().getPrice());
+        item.setQuantity(quantity);
+
+        cartItemRepository.save(item);
     }
 }

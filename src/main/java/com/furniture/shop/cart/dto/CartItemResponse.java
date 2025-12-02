@@ -5,11 +5,13 @@ import com.furniture.shop.product.entity.Product;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
+import lombok.Setter;
 
 
 @Getter
 @Builder
 @AllArgsConstructor
+@Setter
 public class CartItemResponse {
 
     private Long cartItemId;

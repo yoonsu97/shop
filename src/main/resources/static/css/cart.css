@@ -1,148 +1,176 @@
-/* 전체 레이아웃 보정 */
+body {
+    background: #f8f9fa;
+}
+
+/* 헤더 높이만큼 아래에서 시작하도록 */
 .cart-wrapper {
-    width: 1200px;
-    margin: 140px auto 60px;   /* 헤더랑 간격 */
+    padding-top: 120px; /* 헤더 높이 보정 */
+}
+
+/* 전체 flex 구조 */
+.cart-container {
+    max-width: 1180px;
+    margin: 0 auto;
     display: flex;
-    justify-content: space-between;   /* 좌우로 벌리기 */
     gap: 40px;
     align-items: flex-start;
 }
 
-/* 왼쪽 영역 (상품 리스트) */
-/* 왼쪽 리스트 */
-.cart-items {
+/* 왼쪽 목록 영역 */
+.cart-left {
     flex: 1;
-    min-height: 200px;
 }
 
-/* 오른쪽 주문 요약 */
-.cart-summary-box {
-    width: 320px;
-    margin-left: auto;        /* 오른쪽 끝으로 밀기 */
-    border: 1px solid #ddd;
-    padding: 20px;
-    background: #fff;
-}
-
+/* 장바구니 제목 */
 .cart-title {
-    font-size: 28px;
+    font-size: 26px;
+    font-weight: 700;
+    margin-bottom: 30px;
+}
+
+/* 상품 카드 */
+.cart-card {
+    background: #fff;
+    padding: 24px;
+    border-radius: 12px;
+    box-shadow: 0 3px 10px rgba(0,0,0,0.06);
+    display: flex;
+    align-items: center;
+    gap: 18px;
     margin-bottom: 20px;
 }
 
-/* 아이템 카드 */
-.cart-item-card {
-    display: flex;
-    gap: 20px;
-    padding: 20px 0;
-    border-bottom: 1px solid #eee;
+.cart-checkbox input {
+    width: 20px;
+    height: 20px;
 }
 
-/* 체크박스 */
-.cart-check {
-    display: flex;
-    align-items: center;
-}
-
-/* 이미지 */
-.cart-thumb img {
-    width: 120px;
-    height: 120px;
-    border: 1px solid #ddd;
+.thumb img {
+    width: 90px;
+    height: 90px;
+    border-radius: 10px;
     object-fit: cover;
+    border: 1px solid #eee;
 }
 
-/* 상품 정보 영역 */
 .cart-info {
     flex: 1;
 }
 
-/* 수량 조절 */
-.qty-form {
+.product-name {
+    font-size: 17px;
+    font-weight: 600;
+    margin-bottom: 6px;
+}
+
+.product-option {
+    color: #777;
+    margin-bottom: 14px;
+}
+
+/* 수량 변경 */
+.qty-box form {
     display: flex;
     align-items: center;
     gap: 8px;
 }
 
 .qty-btn {
-    width: 30px;
-    height: 30px;
-    border: 1px solid #aaa;
-    background: white;
+    width: 28px;
+    height: 28px;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+    background: #fff;
     cursor: pointer;
 }
 
 .qty-number {
-    width: 25px;
+    width: 28px;
     text-align: center;
+    font-size: 15px;
 }
 
-/* 오른쪽 가격 */
 .cart-price {
-    display: flex;
-    align-items: center;
-    font-size: 18px;
-    font-weight: bold;
+    font-size: 17px;
+    font-weight: 600;
     width: 120px;
-}
-
-/* 삭제 버튼 */
-.cart-remove {
-    display: flex;
-    align-items: center;
+    text-align: right;
 }
 
 .remove-btn {
-    background: none;
     border: none;
+    background: none;
     font-size: 22px;
     cursor: pointer;
-    color: #777;
+    opacity: 0.6;
 }
 
-/* 선택 삭제 / 선택주문 */
+/* 버튼들 */
 .cart-actions {
-    margin-top: 30px;
-    display: flex;
-    gap: 15px;
+    margin-top: 25px;
 }
 
-.delete-selected, .order-selected {
-    padding: 10px 20px;
-    background: white;
-    border: 1px solid #000;
+.delete-selected-btn,
+.order-selected-btn {
+    padding: 10px 16px;
+    border-radius: 8px;
     cursor: pointer;
+    font-size: 14px;
+    margin-right: 10px;
 }
 
-/* 주문 내역 */
+.delete-selected-btn {
+    border: 1px solid #ddd;
+    background: #fff;
+}
+
+.order-selected-btn {
+    background: #000;
+    color: #fff;
+    border: none;
+}
+
+/* 오른쪽 요약 박스 */
+.summary-box {
+    width: 330px;
+    background: #fff;
+    padding: 24px;
+    border-radius: 12px;
+    box-shadow: 0 3px 10px rgba(0,0,0,0.08);
+    position: relative; /* sticky 제거 */
+}
+
+.summary-box h3 {
+    font-size: 20px;
+    font-weight: 700;
+    margin-bottom: 20px;
+}
+
 .summary-item {
     display: flex;
     justify-content: space-between;
-    margin: 5px 0;
+    margin-bottom: 12px;
+    font-size: 15px;
 }
 
 .summary-total {
+    border-top: 1px solid #ddd;
+    padding-top: 16px;
+    margin-top: 20px;
+    font-size: 17px;
+    font-weight: 700;
     display: flex;
     justify-content: space-between;
-    font-size: 18px;
-    margin-top: 20px;
-    padding-top: 10px;
-    border-top: 1px solid #ddd;
 }
 
 .order-all-btn {
     display: block;
-    margin-top: 30px;
     text-align: center;
-    padding: 12px 0;
     background: #000;
-    color: #fff;
+    color: white;
+    padding: 14px 0;
+    border-radius: 8px;
+    margin-top: 25px;
+    font-weight: 700;
     text-decoration: none;
-}
-
-/* 비어 있을 때 문구 */
-.cart-empty-box {
-    padding: 80px 0;
-    text-align: center;
-    font-size: 20px;
-    color: #888;
 }
