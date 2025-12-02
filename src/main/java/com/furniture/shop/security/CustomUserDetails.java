@@ -1,29 +1,37 @@
 package com.furniture.shop.security;
 
+import com.furniture.shop.global.security.dto.MemberContext;
 import com.furniture.shop.member.entity.Member;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
 
+import java.io.Serial;
+import java.io.Serializable;
 import java.util.Collection;
+import java.util.Collections;
 import java.util.List;
 
-public class CustomUserDetails implements UserDetails {
+public class CustomUserDetails implements UserDetails, Serializable {
 
-    private final Member member;
+    @Serial
+    private static final long serialVersionUID = 1L;
+    private final MemberContext member;
+    private final String password;
 
-    public CustomUserDetails(Member member) {
-        this.member = member;
+    public CustomUserDetails(MemberContext memberContext, String password) {
+        this.member = memberContext;
+        this.password = password;
     }
 
     @Override
     public Collection<? extends GrantedAuthority> getAuthorities() {
-        return List.of(new SimpleGrantedAuthority(member.getRole().name()));
+        return Collections.singletonList(new SimpleGrantedAuthority(member.getRole().name()));
     }
 
     @Override
     public String getPassword() {
-        return member.getPassword();
+        return this.password;
     }
 
     @Override
@@ -36,7 +44,7 @@ public class CustomUserDetails implements UserDetails {
     @Override public boolean isCredentialsNonExpired() { return true; }
     @Override public boolean isEnabled() { return true; }
 
-    public Member getMember() {
+    public MemberContext getMember() {
         return member;
     }
 }

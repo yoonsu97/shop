@@ -5,6 +5,7 @@ import com.furniture.shop.global.common.entity.SoftDeleteEntity;
 import jakarta.persistence.*;
 import lombok.*;
 
+import java.io.Serializable;
 import java.time.LocalDateTime;
 
 @Entity
@@ -21,6 +22,7 @@ import java.time.LocalDateTime;
         }
 )
 public class Member extends SoftDeleteEntity {
+    // Serializable 메모리저장 = db저장
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
