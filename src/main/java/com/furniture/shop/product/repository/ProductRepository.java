@@ -3,6 +3,8 @@ package com.furniture.shop.product.repository;
 import com.furniture.shop.product.entity.Product;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
@@ -13,4 +15,11 @@ public interface ProductRepository extends JpaRepository<Product, Long>, Product
     //조회시 DB에서 (hard)삭제된 상품 제외
     List<Product> findAllByDeletedAtIsNull(Sort sortByCreatedAtDesc);
     Optional<Product> findByIdAndDeletedAtIsNull(Long id);
+
+    @Query("""
+    SELECT p FROM Product p
+    LEFT JOIN FETCH p.inventories
+    WHERE p.id = :id AND p.deletedAt IS NULL
+    """)
+    Optional<Product> findDetailById(@Param("id") Long id);
 }

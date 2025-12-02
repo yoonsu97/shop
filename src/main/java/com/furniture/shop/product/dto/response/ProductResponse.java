@@ -3,7 +3,9 @@ package com.furniture.shop.product.dto.response;
 //import com.furniture.shop.category.dto.CategoryProductResponse;
 
 import com.furniture.shop.category.entity.Category;
+import lombok.*;
 
+import java.time.LocalDateTime;
 import java.util.List;
 
 /*
@@ -64,23 +66,40 @@ public class ProductResponse {
 //    }
 //}
 
-public record ProductResponse(
-        Long id,
-        String name,
-        Category category,
-        String description,
-        int price,
-        int totalQuantity,
-        boolean isVisible,
-        List<InventoryResponse> inventories,
-        List<String> imageUrls,
-        java.time.LocalDateTime createdAt
-)
-{
-    //매개변수 재선언x
-    public ProductResponse {
+//public record ProductResponse(
+//        Long id,
+//        String name,
+//        Category category,
+//        String description,
+//        int price,
+//        int totalQuantity,
+//        boolean isVisible,
+//        List<InventoryResponse> inventories,
+//        List<String> imageUrls,
+//        java.time.LocalDateTime createdAt
+//)
+//{
+//    //매개변수 재선언x
+//    public ProductResponse {
+//
+//        inventories = inventories != null ? inventories : java.util.List.of();
+//        imageUrls = imageUrls != null ? imageUrls : java.util.List.of();
+//    }
+//}
+@Getter
+@NoArgsConstructor
+@AllArgsConstructor
+@Builder
+public class ProductResponse {
 
-        inventories = inventories != null ? inventories : java.util.List.of();
-        imageUrls = imageUrls != null ? imageUrls : java.util.List.of();
-    }
+    private Long id;
+    private String name;
+    private Category category;
+    private String description;
+    private int price;
+    private int totalQuantity;
+    private boolean isVisible;
+    private List<InventoryResponse> inventories;
+    private List<String> imageUrls;
+    private LocalDateTime createdAt;
 }

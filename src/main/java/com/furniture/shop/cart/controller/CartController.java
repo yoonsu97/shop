@@ -79,7 +79,7 @@ public class CartController {
         model.addAttribute("selectedIds", itemIds);
         return "redirect:/orders/cart";   // 👉 주문서 페이지로 이동시키는 너의 경로로 변경
     }
-    @PostMapping("/cart/add")
+    @PostMapping("/add")
     public String addToCart(
             @RequestParam Long inventoryId,
             @RequestParam int quantity,

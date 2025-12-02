@@ -13,7 +13,7 @@ import java.util.List;
 
 @Mapper(componentModel = "spring")
 public interface CartMapper {
-
+    @Mapping(source = "id", target = "cartItemId")
     @Mapping(target = "productName", expression = "java(cartItem.getProduct().getName())")
     @Mapping(target = "totalPrice", expression = "java(cartItem.getPrice() * cartItem.getQuantity())")
     @Mapping(target = "thumbnailUrl", expression = "java(cartItem.getProduct().getProductImages().get(0).getUrl())")
