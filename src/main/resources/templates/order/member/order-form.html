@@ -115,39 +115,7 @@
 
 <body>
 
-<!-- 🔹 Header 포함 -->
-<header th:fragment="siteHeader">
-    <div class="header-container">
-
-        <div class="prefix">
-            <h1><a th:href="@{/}">🎅
-                MINIROOM</a></h1>
-        </div>
-
-        <div class="suffix">
-            <ul>
-                <!-- 로그인 O -->
-                <li th:if="${#authorization.expr('isAuthenticated()')}">
-                    <a th:href="@{/members/mypage}">
-                    <span th:text="${#authentication.principal.member.name}"></span>
-                    (<span th:text="${#authentication.principal.member.email}"></span>)
-                        🧑‍💼
-                    </a>
-                </li>
-
-                <li th:if="${#authorization.expr('isAuthenticated()')}">
-                    <a th:href="@{/cart}">장바구니</a>
-                </li>
-
-                <li th:if="${#authorization.expr('isAuthenticated()')}">
-                    <form th:action="@{/logout}" method="post">
-                        <button type="submit" class="logout-btn">로그아웃</button>
-                    </form>
-                </li>
-            </ul>
-        </div>
-    </div>
-</header>
+<div th:insert="~{fragments/header :: siteHeader}"></div>
 
 <div class="page-wrapper">
 
