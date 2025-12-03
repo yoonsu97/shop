@@ -63,9 +63,9 @@ public class ProductAdminController {
         temp.setId(product.getId());
         temp.setName(product.getName());
         temp.setDescription(product.getDescription());
-        temp.setPrice(product.getPrice());
+        temp.setPrice(product.getPrice());temp.setIsVisible(product.isVisible()); // 기존 엔티티 값으로 초기화
         temp.setCategory(product.getCategory());
-        temp.setParentCategory(product.getCategory());
+        temp.setParentCategory(product.getCategory().getParent());
 
 // Inventory 변환
         List<InventoryCreateRequest> options = new ArrayList<>();

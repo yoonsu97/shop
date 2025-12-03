@@ -17,7 +17,7 @@ public class ProductListResponse {
     //private List<CategoryProductResponse> categories;
     private int price;
     private int totalQuantity;
-    private boolean visible;    //Lombok getter isVisible() vs isIsVisible() 문제 방지
+    private boolean isVisible=true;    //Lombok getter isVisible() vs isIsVisible() 문제 방지
 
     private List<InventoryResponse> inventories;
     private List<String> imageUrls;
