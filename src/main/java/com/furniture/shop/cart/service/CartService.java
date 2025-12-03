@@ -44,6 +44,15 @@ public class CartService {
                 });
     }
 
+    public List<CartItem> getSelectedItems(Long memberId, List<Long> itemIds) {
+
+        Cart cart = getCart(memberId);
+
+        return cart.getItems().stream()
+                .filter(item -> itemIds.contains(item.getId()))
+                .toList();
+    }
+
     @Transactional(readOnly = true)
     public CartResponse getCartResponse(Long memberId) {
 

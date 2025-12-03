@@ -116,13 +116,23 @@
                 quantityInput.value = this.value;
             });
 
-            // 🟢 4) inventoryId 비어 있으면 submit 막기
-            document.getElementById("cartForm").addEventListener("submit", function (e) {
+            document.getElementById("cartForm").addEventListener("submit", function(e) {
+                e.preventDefault(); // 화면 이동 막기
+
+                // 옵션 체크
                 if (!inventoryInput.value) {
                     alert("옵션을 선택해주세요.");
-                    e.preventDefault();
-                    return false;
+                    return;   // 여기서 완전히 종료됨
                 }
+
+                const formData = new FormData(this);
+
+                fetch("/cart/add", {
+                    method: "POST",
+                    body: formData
+                })
+                    .then(() => alert("장바구니 담기 완료!"))
+                    .catch(() => alert("실패했습니다"));
             });
         });
     </script>

@@ -1,6 +1,7 @@
 package com.furniture.shop.order.controller;
 
 import com.furniture.shop.cart.entity.Cart;
+import com.furniture.shop.cart.entity.CartItem;
 import com.furniture.shop.cart.service.CartService;
 import com.furniture.shop.order.dto.request.OrderCreateRequest;
 import com.furniture.shop.order.dto.response.OrderListResponse;
@@ -31,15 +32,26 @@ public class OrderController {
     /* ============= 주문 생성 폼 페이지 ============= */
     @GetMapping("/new")
     public String orderForm(
-            Model model,
-            @AuthenticationPrincipal CustomUserDetails user
+            @RequestParam(value = "itemIds", required = false) List<Long> itemIds,
+            @AuthenticationPrincipal CustomUserDetails user,
+            Model model
     ) {
         Long memberId = user.getMember().getId();
 
-        Cart cart = cartService.getCart(memberId);
+        List<CartItem> items;
 
-        model.addAttribute("cartItems", cart.getItems());
-        model.addAttribute("totalPrice", cart.calculateTotalPrice());
+        if (itemIds != null && !itemIds.isEmpty()) {
+            items = cartService.getSelectedItems(memberId, itemIds);
+        } else {
+            items = cartService.getCart(memberId).getItems();
+        }
+
+        int total = items.stream()
+                .mapToInt(CartItem::getTotalPrice)
+                .sum();
+
+        model.addAttribute("cartItems", items);
+        model.addAttribute("totalPrice", total);
         model.addAttribute("orderCreateRequest", new OrderCreateRequest());
 
         return "order/member/order-form";
