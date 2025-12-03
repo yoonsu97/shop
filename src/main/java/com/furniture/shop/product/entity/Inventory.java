@@ -34,10 +34,12 @@ public class Inventory {
 
 
     // 생성자
-    public Inventory(String optionName, int optQuantity) {
+    public Inventory(Product product, String optionName, int optQuantity) {
+        this.product = product;
         this.optionName = optionName;
         this.optQuantity = optQuantity;
     }
+
 
 
     //도메인메서드

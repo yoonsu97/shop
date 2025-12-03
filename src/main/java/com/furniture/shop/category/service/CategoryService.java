@@ -26,4 +26,10 @@ public class CategoryService {
                 .collect(Collectors.toList());
         return dtos;
     }
+
+    public List<Category> firstCategory () {
+        return  categoryRepository.findAllByParentIsNull();
+    }
+
+
 }

@@ -1,10 +1,13 @@
 package com.furniture.shop.product.controller;
 
-import com.furniture.shop.category.entity.Category;
-import com.furniture.shop.category.repository.CategoryRepository;
 import com.furniture.shop.category.service.CategoryService;
+import com.furniture.shop.product.dto.request.InventoryCreateRequest;
 import com.furniture.shop.product.dto.request.ProductCreateRequest;
 import com.furniture.shop.product.dto.response.ProductResponse;
+import com.furniture.shop.product.entity.Inventory;
+import com.furniture.shop.product.entity.Product;
+import com.furniture.shop.product.repository.InventoryRepository;
+import com.furniture.shop.product.service.InventoryService;
 import com.furniture.shop.product.service.ProductService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Controller;
@@ -12,6 +15,7 @@ import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.ArrayList;
 import java.util.List;
 
 @Controller
@@ -20,8 +24,8 @@ import java.util.List;
 public class ProductAdminController {
     //생성자 주입
     private final ProductService productService;
-    private final CategoryService categoryService;
-    private final CategoryRepository categoryRepository;
+    private final CategoryService cs;
+    private final InventoryService inventoryService;
 
     /* ============= 상품관리 ============= */
     @GetMapping
@@ -34,26 +38,82 @@ public class ProductAdminController {
     /* ============= 상품등록 폼 ============= */
     @GetMapping("/new")
     public String showCreateForm(Model model) {
-        //서비스에서 null 조회
-        List<Category> roots = categoryRepository.findAllByParentIsNull();
+        ProductCreateRequest form = new ProductCreateRequest();
+        List<InventoryCreateRequest> inventoryForms = new ArrayList<>();
+        inventoryForms.add(new InventoryCreateRequest());
+        form.setOptions(inventoryForms);
 
-        model.addAttribute("productCreateRequest", new ProductCreateRequest());
+        //model.addAttribute("productCreateRequest", new ProductCreateRequest());
+        ProductCreateRequest request = new ProductCreateRequest();
+        request.getOptions().add(new InventoryCreateRequest()); // 최소 1행 추가
+        model.addAttribute("productCreateRequest", request);
+
+        model.addAttribute("firstCg", cs.firstCategory());
+//        model.addAttribute("inventoryName", inventoryService.getInventoryNames());
         System.out.println("---------------11");
-        model.addAttribute("categories", categoryService.findAll());
-        model.addAttribute("roots", roots);
         return "admin/product/product-form";
     }
 
     /* ============= 상품수정 폼 ============= */
     @GetMapping("/{productId}")
-    public String editProduct(@PathVariable Long productId, Model model) {
+    public String editProduct(@PathVariable("productId") Long productId, Model model) {
 
-        ProductResponse dto = productService.getProduct(productId);
-        model.addAttribute("product", dto);
+        Product product = productService.getProductEntity(productId); // 엔티티 가져오기
+        ProductCreateRequest temp = new ProductCreateRequest();
+        temp.setId(product.getId());
+        temp.setName(product.getName());
+        temp.setDescription(product.getDescription());
+        temp.setPrice(product.getPrice());
+        temp.setCategory(product.getCategory());
+        temp.setParentCategory(product.getCategory());
+
+// Inventory 변환
+        List<InventoryCreateRequest> options = new ArrayList<>();
+        for (Inventory inv : product.getInventories()) {
+            InventoryCreateRequest icr = new InventoryCreateRequest();
+            icr.setOptionName(inv.getOptionName());
+            icr.setOptQuantity(inv.getOptQuantity());
+            options.add(icr);
+        }
+        temp.setOptions(options);
+
+        model.addAttribute("productCreateRequest", temp);
         model.addAttribute("productId", productId);
+        model.addAttribute("firstCg", cs.firstCategory());
+        model.addAttribute("selectedCategory", product.getCategory().getId());
+        model.addAttribute("selectedParentCategory", product.getCategory().getParent().getId());
 
         return "admin/product/product-form";
     }
+
+//    @GetMapping("/{productId}")
+//    public String editProduct(@PathVariable("productId") Long productId, Model model) {
+//
+//        Product product = productService.updateProduct(productId); // Product 엔티티 가져오기
+//        ProductCreateRequest temp = new ProductCreateRequest();
+//        temp.setCategory(product.getCategory());
+//        temp.setName(product.getName());
+//        temp.setDescription(product.getDescription());
+//        temp.setPrice(product.getPrice());
+//        temp.setParentCategory(product.getCategory());
+//
+//        // ✅ Inventory 변환
+//        List<InventoryCreateRequest> options = new ArrayList<>();
+//        for (Inventory inv : product.getInventories()) {
+//            InventoryCreateRequest icr = new InventoryCreateRequest();
+//            icr.setOptionName(inv.getOptionName());
+//            icr.setOptQuantity(inv.getOptQuantity());
+//            options.add(icr);
+//        }
+//        temp.setOptions(options);
+//
+//        model.addAttribute("productCreateRequest", temp);
+//        model.addAttribute("productId", productId);
+//        model.addAttribute("firstCg", cs.firstCategory());
+//
+//        return "admin/product/product-form";
+//    }
+
 
     /* ============= 상품저장처리 ============= */
     @PostMapping
@@ -65,10 +125,16 @@ public class ProductAdminController {
             // 유효성 검증 실패 시, 입력 폼으로 다시 이동
             return "admin/product/product-form";
         }
-        productService.createProduct(request);
-        System.out.println("---------------33");
+        if (request.getId() != null) {
+            // 수정
+            productService.updateProduct(request.getId(), request);
+        } else {
+            // 신규 등록
+            productService.createProduct(request);
+        }
         return "redirect:/admin/products"; // 등록 후 목록으로 리다이렉트
     }
+
 
     /* ============= 상품삭제처리 ============= */
     @PostMapping("/delete")
