@@ -4,6 +4,7 @@ import com.furniture.shop.product.entity.Inventory;
 import lombok.*;
 
 @Getter
+@Setter
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
@@ -12,9 +13,9 @@ public class InventoryResponse {
     private String optionName;
     private int optQuantity;
 
-//    public InventoryResponse(Inventory inventory) {
-//        this.id = inventory.getId();
-//        this.optionName = inventory.getOptionName();
-//        this.optQuantity = inventory.getOptQuantity();
-//    }
+    public InventoryResponse(Inventory inventory) {
+        this.id = inventory.getId();
+        this.optionName = inventory.getOptionName();
+        this.optQuantity = inventory.getOptQuantity();
+    }
 }

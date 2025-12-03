@@ -71,9 +71,14 @@ public class ProductService {
     //상품등록
     @Transactional
     public ProductResponse createProduct(ProductCreateRequest request){
-//        Category category = categoryRepository
-//                .findByParentNameAndName(request.getParentCategory(), request.getCategory())
-//                .orElseThrow(() -> new RuntimeException("존재하지 않는 카테고리입니다."));
+        Category category = categoryRepository
+                .findByParentNameAndName(
+                        request.getParentCategory().getName(), // String으로 변환
+                        request.getCategory().getName()        // String으로 변환
+                )
+                .orElseThrow(() -> new RuntimeException("존재하지 않는 카테고리입니다."));
+        categoryRepository.findByName(category.getName());
+
 
         //Product 엔티티 객체 생성 - ProductCreateRequest DTO에서 받은 데이터를 기반
         Product product = Product.builder()
@@ -82,14 +87,16 @@ public class ProductService {
                 .price(request.getPrice())
                 .totalQuantity(0)
                 .isVisible(request.getIsVisible())
-//                .category(category)
+                .category(request.getCategory())
                 .build();
 
         // 옵션 추가
-        request.getOptions().forEach(opt -> {
-            Inventory inventory = new Inventory(opt.getOptionName(), opt.getOptQuantity());
-           product.addInventory(inventory);
-        });
+        if (request.getOptions() != null) {
+            request.getOptions().forEach(opt -> {
+                Inventory inventory = new Inventory(product, opt.getOptionName(), opt.getOptQuantity());
+                product.addInventory(inventory);  // ← 여기서 옵션(Inventory)을 Product에 추가
+            });
+        }
 //
 //        // 이미지 추가
 //        List<String> urls = request.getImageUrls();
@@ -105,6 +112,11 @@ public class ProductService {
         return productMapper.toProductResponse(savedProduct);
     }
 
+    @Transactional(readOnly = true)
+    public Product getProductEntity(Long id) {
+        return productRepository.findByIdAndDeletedAtIsNull(id)
+                .orElseThrow(() -> new RuntimeException("존재하지 않는 상품입니다."));
+    }
 
 
 
@@ -121,10 +133,18 @@ public class ProductService {
                 .orElseThrow(() -> new RuntimeException("카테고리 없음"));
         existingProduct.setCategory(category);
 
+//        Product product = new Product();
         // Inventory 변환
-        List<Inventory> inventories = request.getOptions().stream()
-                .map(opt -> new Inventory(opt.getOptionName(), opt.getOptQuantity()))
-                .toList();
+//        List<Inventory> inventories = request.getOptions().stream()
+//                .map(opt -> new Inventory(product, opt.getOptionName(), opt.getOptQuantity()))
+//                .toList();
+        if (request.getOptions() != null) {
+            request.getOptions().forEach(opt -> {
+                Inventory inventory = new Inventory(existingProduct, opt.getOptionName(), opt.getOptQuantity());
+                existingProduct.addInventory(inventory);
+            });
+        }
+
 
         // ProductImage 변환
         List<ProductImage> images = new ArrayList<>();
@@ -141,8 +161,8 @@ public class ProductService {
                 request.getDescription(),
                 request.getPrice(),
                 request.getIsVisible(),
-                category,
-                inventories,
+                request.getCategory(),
+                existingProduct.getInventories(),
                 images
         );
         existingProduct.recalculateTotalQuantity();

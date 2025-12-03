@@ -3,11 +3,13 @@ package com.furniture.shop.product.dto.response;
 //import com.furniture.shop.category.dto.CategoryProductResponse;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
+import lombok.Setter;
 
 import java.time.LocalDateTime;
 import java.util.List;
 
 @Getter
+@Setter
 @NoArgsConstructor
 public class ProductListResponse {
     private Long id;
