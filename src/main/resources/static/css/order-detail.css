@@ -1,0 +1,193 @@
+body {
+    background: #f8f8f8 !important;
+    font-family: "Noto Sans KR", sans-serif;
+}
+
+/* -----------------------------------
+   제목 + 목록 버튼
+----------------------------------- */
+.order-header-wrapper {
+    max-width: 900px;
+    margin: 40px auto 15px;
+    padding: 0 25px;
+}
+
+.order-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.detail-title {
+    font-size: 28px;
+    font-weight: 700;
+    color: #222 !important;
+}
+
+.btn-back {
+    padding: 10px 16px;
+    background: #ffffff;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 500;
+    color: #444 !important;
+    transition: 0.2s;
+}
+
+.btn-back:hover {
+    background: #f5f5f5;
+    border-color: #bbb;
+}
+
+/* -----------------------------------
+   전체 내용 컨테이너
+----------------------------------- */
+.order-container {
+
+    max-width: 900px;
+    margin: 120px auto 80px; /* 🔥 위쪽 여백 크게 추가 (중요) */
+    padding: 0 15px;
+}
+
+/* -----------------------------------
+   카드 공통
+----------------------------------- */
+.info-card {
+    background: #fff;
+    border-radius: 12px;
+    padding: 22px 25px;
+    box-shadow: 0 3px 12px rgba(0,0,0,0.05);
+    margin-bottom: 28px;
+}
+
+.info-row {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 22px;
+}
+
+.full-col {
+    grid-column: span 4;
+}
+
+.label {
+    font-size: 13px;
+    color: #888;
+    margin-bottom: 5px;
+}
+
+.value {
+    font-size: 15px;
+    font-weight: 600;
+}
+
+.badge {
+    display: inline-block;
+    padding: 6px 12px;
+    background: #6a5acd;
+    color: #fff;
+    border-radius: 8px;
+    font-size: 13px;
+}
+
+/* -----------------------------------
+   섹션 타이틀
+----------------------------------- */
+.section-title {
+    font-size: 20px;
+    font-weight: 700;
+    margin: 22px 0 12px;
+    color: #222;
+}
+
+/* -----------------------------------
+   상품 리스트
+----------------------------------- */
+.product-list {
+    background: #fff;
+    border-radius: 12px;
+    padding: 18px 22px;
+    box-shadow: 0 3px 12px rgba(0,0,0,0.05);
+    margin-bottom: 28px;
+}
+
+.product-item {
+    display: flex;
+    align-items: center;
+    padding: 18px 0;
+    border-bottom: 1px solid #eee;
+}
+
+.product-item:last-child {
+    border-bottom: none;
+}
+
+.product-thumb {
+    width: 75px;
+    height: 75px;
+    border-radius: 10px;
+    object-fit: cover;
+    border: 1px solid #ddd;
+}
+
+.product-info {
+    flex: 1;
+    padding-left: 18px;
+}
+
+.p-name {
+    font-size: 16px;
+    font-weight: 700;
+}
+
+.p-option,
+.p-count {
+    font-size: 14px;
+    color: #666;
+    margin-top: 3px;
+}
+
+/* -----------------------------------
+   가격 박스
+----------------------------------- */
+.price-box {
+    background: #fff;
+    border-radius: 12px;
+    padding: 22px 25px;
+    box-shadow: 0 3px 12px rgba(0,0,0,0.05);
+    margin-bottom: 30px;
+}
+
+.price-box div {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 10px;
+}
+
+.total {
+    font-size: 20px;
+    font-weight: 700;
+    margin-top: 15px;
+}
+
+/* -----------------------------------
+   취소 버튼
+----------------------------------- */
+.btn-cancel {
+    background: #555;
+    color: #fff;
+    width: 130px;
+    padding: 12px 0;
+    border-radius: 10px;
+    font-size: 15px;
+    border: none;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.btn-cancel:hover {
+    background: #333;
+}
+

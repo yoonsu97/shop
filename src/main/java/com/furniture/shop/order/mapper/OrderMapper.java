@@ -35,13 +35,35 @@ public interface OrderMapper {
 
     List<OrderItemResponse> toOrderItemResponseList(List<OrderItem> items);
 
+    Orders toOrders(OrderCreateRequest request);
+    @Mapping(target = "firstThumbnail", expression = "java(getFirstThumbnail(orders))")
+    @Mapping(target = "firstItemName", expression = "java(getFirstItemName(orders))")
     @Mapping(target = "orderDate", expression = "java( orders.getOrderDate().format( java.time.format.DateTimeFormatter.ofPattern(\"yyyy-MM-dd HH:mm\") ) )")
     @Mapping(target = "itemCount", expression = "java(orders.getOrderItems().size())")
-    //@Mapping(target = "firstThumbnail", qualifiedByName = "firstOrderThumbnailOrDefault")
+    @Mapping(target = "memberEmail", source = "member.email")
+    @Mapping(target = "totalPrice", source = "finalPrice")
     OrderListResponse toOrderListResponse(Orders orders);
 
-    Orders toOrders(OrderCreateRequest request);
+    // 첫번째 상품명 추출
+    default String getFirstItemName(Orders order) {
+        if (order.getOrderItems() == null || order.getOrderItems().isEmpty()) {
+            return "";
+        }
+        return order.getOrderItems().get(0).getInventory().getProduct().getName();
+    }
 
+    default String getFirstThumbnail(Orders order) {
+        if (order.getOrderItems().isEmpty()) return null;
+
+        var product = order.getOrderItems().get(0)
+                .getInventory()
+                .getProduct();
+
+        if (product.getProductImages() == null || product.getProductImages().isEmpty())
+            return null;
+
+        return product.getProductImages().get(0).getUrl();
+    }
     /* =========================================================
      * 헬퍼 메서드 1: 상품 이미지 추출 (기본 이미지 제공)
      * ========================================================= */

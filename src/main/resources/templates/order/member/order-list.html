@@ -1,156 +1,82 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
     <title>내 주문 목록</title>
+    <link rel="stylesheet" th:href="@{/css/order-list.css}">
     <link rel="stylesheet" th:href="@{/css/frag-style.css}">
-    <link rel="stylesheet" th:href="@{/css/product.css}">
-
-    <style>
-        body {
-            background:#f7f7f7;
-            font-family: "Noto Sans KR", sans-serif;
-            margin:0;
-            padding:0;
-        }
-
-        .wrapper {
-            width: 1100px;
-            margin: 40px auto 80px auto;
-        }
-
-        h2.page-title {
-            font-size: 22px;
-            margin-bottom: 25px;
-            font-weight: 600;
-        }
-
-        .order-table-wrapper {
-            background:#fff;
-            padding: 25px;
-            border-radius: 12px;
-            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
-        }
-
-        table.order-table {
-            width:100%;
-            border-collapse: collapse;
-            font-size: 15px;
-        }
-
-        table.order-table th {
-            background:#f0f0f0;
-            padding: 12px;
-            border-bottom: 1px solid #ddd;
-            font-weight: 600;
-        }
-
-        table.order-table td {
-            padding: 16px 12px;
-            border-bottom: 1px solid #eee;
-            text-align: center;
-            vertical-align: middle;
-        }
-
-        .product-name {
-            display:flex;
-            align-items:center;
-            gap:12px;
-            justify-content:center;
-        }
-        .product-name img {
-            width:60px;
-            height:60px;
-            background:#ddd;
-            border-radius:6px;
-        }
-
-        .arrow-link {
-            font-size:18px;
-            color:#777;
-            cursor:pointer;
-        }
-        .arrow-link:hover {
-            color:black;
-        }
-
-    </style>
 </head>
 
 <body>
+
 <div th:insert="~{fragments/header :: siteHeader}"></div>
-<!--&lt;!&ndash; 헤더 &ndash;&gt;-->
-<!--<div th:replace="fragments/header :: siteHeader"></div>-->
 
-<div class="wrapper">
-    <h2 class="page-title">내 주문 목록</h2>
+<section class="mypage-container">
 
-    <div class="order-table-wrapper">
+    <h2 class="section-title">내 주문 목록</h2>
+    <p class="desc-text">고객님이 주문하신 상품의 내역입니다.</p>
 
-        <table class="order-table">
+    <!-- 큰 메인 박스 -->
+    <div class="order-wrapper">
 
-            <thead>
-            <tr>
-                <th>주문번호</th>
-                <th>대표상품</th>
-                <th>주문상태</th>
-                <th>수량</th>
-                <th>주문일자</th>
-                <th>결제금액</th>
-                <th></th>
-            </tr>
-            </thead>
+        <!-- 헤더 -->
+        <div class="order-header">
+            <div>이미지</div>
+            <div>상품명</div>
+            <div>주문상태</div>
+            <div>주문일자</div>
+            <div>금액</div>
+        </div>
 
-            <tbody>
+        <!-- 주문 리스트 -->
+        <div class="order-list">
 
-            <!-- 주문 반복 -->
-            <tr th:each="order : ${orders}">
+            <div class="order-row"
+                 th:each="o : ${orders}"
+                 th:onclick="|location.href='/orders/${o.id}'|">
 
-                <!-- 주문번호 -->
-                <td th:text="${order.id}"></td>
+                <!-- 이미지 -->
+                <div class="img-area">
+                    <img th:src="${o.firstThumbnail != null ? o.firstThumbnail : '/images/no-image.png'}">
+                </div>
 
-                <!-- 대표상품명 -->
-                <td class="product-name">
-                    <img src="/images/no-image.jpg" alt="대표이미지">
-                    <span th:text="'상품명 외 ' + (order.itemCount - 1) + '개'"
-                          th:if="${order.itemCount > 1}"></span>
+                <!-- 상품명 + 외 몇 개 -->
+                <div class="product-area">
+                    <span class="title" th:text="${o.firstItemName}"></span>
+                    <span class="extra" th:if="${o.itemCount > 1}"
+                          th:text="|외 ${o.itemCount - 1}개|"></span>
+                </div>
 
-                    <span th:if="${order.itemCount == 1}">상품명</span>
-                </td>
+                <!-- 상태 -->
+                <div>
+                    <span class="status-label" th:classappend="${o.status}"
+                          th:text="${o.status}">
+                    </span>
+                </div>
 
-                <!-- 주문 상태 -->
-                <td th:text="${order.status}"></td>
+                <!-- 날짜 -->
+                <div class="price-area">
+                    <span th:text="${o.orderDate}"></span>
+                </div>
 
-                <!-- 수량 -->
-                <td th:text="${order.itemCount}"></td>
+                <!-- 금액 -->
+                <div class="price-area">
+                    <span th:text="${#numbers.formatInteger(o.totalPrice, 3, 'COMMA')} + '원'"></span>
+                </div>
 
-                <!-- 주문일자 -->
-                <td th:text="${order.orderDate}"></td>
+            </div>
 
-                <!-- 결제 금액 -->
-                <td th:text="${#numbers.formatInteger(order.totalPrice, 3, 'COMMA')} + '원'"></td>
+        </div>
 
-                <!-- 상세로 이동 -->
-                <td>
-                    <a th:href="@{'/orders/' + ${order.id}}" class="arrow-link">›</a>
-                </td>
+        <!-- 주문 없을 때 -->
+        <div class="empty-box" th:if="${#lists.isEmpty(orders)}">
+            아직 주문한 상품이 없습니다.
+        </div>
 
-            </tr>
-
-            <!-- 주문이 없을 때 -->
-            <tr th:if="${#lists.isEmpty(orders)}">
-                <td colspan="7" style="padding:40px; color:#777; font-size:16px;">
-                    주문 내역이 없습니다.
-                </td>
-            </tr>
-
-            </tbody>
-        </table>
     </div>
-</div>
+</section>
 
-<!-- 푸터 -->
-<div th:replace="fragments/footer :: siteFooter"></div>
+<div th:insert="~{fragments/footer :: siteFooter}"></div>
 
 </body>
 </html>

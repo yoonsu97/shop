@@ -2,7 +2,9 @@ package com.furniture.shop.product.mapper;
 
 //import com.furniture.shop.category.dto.CategoryProductResponse;
 //import com.furniture.shop.category.entity.CategoryProduct;
+import com.furniture.shop.product.dto.request.ProductCreateRequest;
 import com.furniture.shop.product.dto.response.InventoryResponse;
+import com.furniture.shop.product.dto.response.ProductListResponse;
 import com.furniture.shop.product.dto.response.ProductResponse;
 import com.furniture.shop.product.entity.Inventory;
 import com.furniture.shop.product.entity.Product;
@@ -38,6 +40,12 @@ public interface ProductMapper {
     @Mapping(source = "inventories", target = "inventories")
     @Mapping(source = "productImages", target = "imageUrls", qualifiedByName = "mapImagesToUrls")
     ProductResponse toProductResponse(Product product);
+
+    ProductCreateRequest toCreateRequest(Product product);
+    @Mapping(target = "categoryId", source = "category.id")
+    @Mapping(target = "categoryName", source = "category.name")
+    @Mapping(source = "productImages", target = "imageUrls", qualifiedByName = "mapImagesToUrls")
+    ProductListResponse toListResponse(Product product);
 
     @Mapping(source = "productImages", target = "imageUrls", qualifiedByName = "mapImagesToUrls")
     //@Mapping(source = "isVisible", target = "visible")
