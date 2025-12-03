@@ -4,9 +4,7 @@ import com.furniture.shop.global.common.entity.BaseTimeEntity;
 import com.furniture.shop.global.vo.Address;
 import com.furniture.shop.member.entity.Member;
 import jakarta.persistence.*;
-import lombok.AccessLevel;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
+import lombok.*;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
@@ -50,6 +48,11 @@ public class Orders extends BaseTimeEntity {
     @OneToOne(mappedBy = "order", fetch = FetchType.LAZY)
     private Delivery delivery;
 
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    private PaymentMethod paymentMethod;
+
+
     public Orders(Member member, Address address, String receiverName, String receiverPhone) {
         this.member = member;
         this.address = address;
@@ -83,6 +86,9 @@ public class Orders extends BaseTimeEntity {
                 .sum();
 
         this.finalPrice = this.totalItemPrice; // 쿠폰이 없다면 동일
+    }
+    public void setPaymentMethod(PaymentMethod paymentMethod) {
+        this.paymentMethod = paymentMethod;
     }
 //    // 총 상품 금액
 //    public int getTotalPrice() {

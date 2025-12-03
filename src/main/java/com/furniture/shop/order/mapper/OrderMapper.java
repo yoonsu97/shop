@@ -1,5 +1,6 @@
 package com.furniture.shop.order.mapper;
 
+import com.furniture.shop.order.dto.request.OrderCreateRequest;
 import com.furniture.shop.order.dto.response.OrderItemResponse;
 import com.furniture.shop.order.dto.response.OrderListResponse;
 import com.furniture.shop.order.dto.response.OrderResponse;
@@ -21,7 +22,7 @@ public interface OrderMapper {
     String FORMAT = "yyyy-MM-dd HH:mm";
     DateTimeFormatter DATE_FORMATTER = DateTimeFormatter.ofPattern(FORMAT);
 
-
+    @Mapping(target = "memberId", source = "member.id")
     @Mapping(target = "orderDate", expression = "java( orders.getOrderDate().format( java.time.format.DateTimeFormatter.ofPattern(\"yyyy-MM-dd HH:mm\")))")
     OrderResponse toOrderResponse(Orders orders);
 
@@ -29,12 +30,17 @@ public interface OrderMapper {
 //    @Mapping(target = "productName", expression = "java(item.getInventory().getProduct().getName())")
 //    @Mapping(target = "productImage", qualifiedByName = "thumbnailOrDefault")
 //    @Mapping(target = "optionName", expression = "java(String.valueOf(item.getInventory().getOptionName()))")
+    @Mapping(target = "optionName", source = "inventory.product.name")
     OrderItemResponse toOrderItemResponse(OrderItem orderItem);
+
+    List<OrderItemResponse> toOrderItemResponseList(List<OrderItem> items);
 
     @Mapping(target = "orderDate", expression = "java( orders.getOrderDate().format( java.time.format.DateTimeFormatter.ofPattern(\"yyyy-MM-dd HH:mm\") ) )")
     @Mapping(target = "itemCount", expression = "java(orders.getOrderItems().size())")
     //@Mapping(target = "firstThumbnail", qualifiedByName = "firstOrderThumbnailOrDefault")
     OrderListResponse toOrderListResponse(Orders orders);
+
+    Orders toOrders(OrderCreateRequest request);
 
     /* =========================================================
      * 헬퍼 메서드 1: 상품 이미지 추출 (기본 이미지 제공)
