@@ -3,7 +3,6 @@
 <head>
     <meta charset="UTF-8">
     <title>장바구니</title>
-
     <link rel="stylesheet" th:href="@{/css/frag-style.css}">
     <link rel="stylesheet" th:href="@{/css/cart.css}">
 </head>
@@ -14,34 +13,43 @@
 <div class="cart-wrapper">
     <div class="cart-container">
 
-        <!-- 왼쪽 상품 리스트 -->
+        <!-- ===========================
+             LEFT: CART ITEMS
+        ============================ -->
         <div class="cart-left">
-            <h2 class="cart-title">장바구니</h2>
+            <div class="cart-left-header">
+                <h2 class="cart-title">장바구니</h2>
+                <a href="/products" class="continue-btn">계속 쇼핑하기</a>
+            </div>
 
-            <!-- ✔ OUTER FORM (선택 삭제 / 선택 주문) -->
+            <!-- OUTER FORM (선택 삭제) -->
             <form th:action="@{/cart/delete-selected}" method="post">
+                <div class="cart-actions">
+                    <button type="submit" class="delete-selected-btn">선택 삭제</button>
+                </div>
 
                 <div th:each="item, iter : ${cart.items}" class="cart-card">
 
-                    <!-- 이 아이템의 index 별 form ID -->
-                    <input type="hidden" th:id="'item-id-' + ${iter.index}"
-                           th:value="${item.cartItemId}"/>
 
+                    <!-- 체크 박스 -->
                     <div class="cart-checkbox">
-                        <input type="checkbox" name="itemIds" th:value="${item.cartItemId}">
+                        <input type="checkbox" class="item-check" name="itemIds"
+                               th:value="${item.cartItemId}">
                     </div>
 
+                    <!-- 이미지 -->
                     <div class="thumb">
                         <img th:src="${item.thumbnailUrl}">
                     </div>
 
+                    <!-- 상품 정보 -->
                     <div class="cart-info">
                         <div class="product-name" th:text="${item.productName}"></div>
-                        <div class="product-option" th:text="'옵션: ' + ${item.optionName}"></div>
+                        <div class="product-option"
+                             th:text="'옵션: ' + ${item.optionName}"></div>
 
-                        <!-- 수량 박스 -->
+                        <!-- 수량 변경 버튼 -->
                         <div class="qty-box">
-                            <!-- 버튼은 form을 지정해서 단독 SUBMIT -->
                             <button type="submit"
                                     class="qty-btn"
                                     th:form="'qtyMinus-' + ${iter.index}">
@@ -58,55 +66,65 @@
                         </div>
                     </div>
 
+                    <!-- 금액 -->
                     <div class="cart-price"
-                         th:text="'₩ ' + ${#numbers.formatInteger(item.totalPrice, 3, 'COMMA')}">
-                    </div>
+                         th:text="'₩ ' + ${#numbers.formatInteger(item.totalPrice, 3, 'COMMA')}"></div>
 
                     <!-- 개별 삭제 -->
-                    <form th:action="@{'/cart/' + ${item.cartItemId}}" method="post">
-                        <input type="hidden" name="_method" value="delete">
-                        <button class="remove-btn">×</button>
-                    </form>
-                </div>
-
-                <div class="cart-actions">
-                    <button type="submit" class="delete-selected-btn">선택 삭제</button>
-
-                    <button class="order-selected-btn"
-                            formaction="/cart/order"
-                            formmethod="post">
-                        선택 상품 주문하기
+                    <button type="submit"
+                            class="remove-btn"
+                            th:form="'deleteOne-' + ${iter.index}">
+                        ×
                     </button>
+
                 </div>
 
-            </form><!-- OUTER 끝 -->
-
+<!--                &lt;!&ndash; 선택 삭제 / 주문 버튼들 &ndash;&gt;-->
+<!--                <div class="cart-actions">-->
+<!--                    <button type="submit" class="delete-selected-btn">선택 삭제</button>-->
+<!--                </div>-->
+            </form>
         </div>
 
-        <!-- 오른쪽 요약 -->
-        <aside class="summary-box">
+        <!-- ===========================
+             RIGHT: SUMMARY (주문 요약)
+        ============================ -->
+        <aside class="summary-box" id="summaryBox">
             <h3>주문 요약</h3>
 
-            <div class="summary-item" th:each="item : ${cart.items}">
+            <div class="summary-item"
+                 th:each="item : ${cart.items}"
+                 th:data-id="${item.cartItemId}"
+                 th:data-price="${item.totalPrice}">
                 <span th:text="${item.productName}"></span>
                 <span th:text="'₩ ' + ${#numbers.formatInteger(item.totalPrice, 3, 'COMMA')}"></span>
             </div>
 
             <div class="summary-total">
                 <span>총 금액</span>
-                <span th:text="'₩ ' + ${#numbers.formatInteger(cart.totalPrice, 3, 'COMMA')}"></span>
+                <span id="summaryTotal"
+                      th:text="'₩ ' + ${#numbers.formatInteger(cart.totalPrice, 3, 'COMMA')}">
+                </span>
             </div>
 
-            <a class="order-all-btn" th:href="@{/orders/new}">
-                전체 주문하기
-            </a>
+            <!-- 선택된 상품 주문하기(=전체 주문하기 역할) -->
+            <form id="orderSelectedForm" action="/cart/order" method="post">
+                <input type="hidden" name="itemIds" id="orderItemIds">
+                <button type="submit" class="order-all-btn">
+                    🛒 주문하기
+                </button>
+            </form>
+
         </aside>
 
     </div>
 </div>
 
-<!-- ✔ OUTER FORM *밖*에 qty-form 2개씩 생성 -->
+<!-- ===========================
+     밖에 위치하는 QTY/DELETE Form
+=========================== -->
 <div th:each="item, iter : ${cart.items}">
+
     <!-- 수량 감소 -->
     <form th:id="'qtyMinus-' + ${iter.index}"
           th:action="@{'/cart/' + ${item.cartItemId} + '/quantity'}"
@@ -120,7 +138,71 @@
           method="post">
         <input type="hidden" name="quantity" th:value="${item.quantity + 1}">
     </form>
+
+    <!-- 개별 삭제 -->
+    <form th:id="'deleteOne-' + ${iter.index}"
+          th:action="@{'/cart/' + ${item.cartItemId}}"
+          method="post">
+        <input type="hidden" name="_method" value="delete">
+    </form>
 </div>
+
+<!-- ===========================
+          JS (요약 업데이트 + 주문데이터)
+=========================== -->
+<script>
+    document.addEventListener("DOMContentLoaded", function() {
+
+        const checkboxes = document.querySelectorAll(".item-check");
+        const summaryItems = document.querySelectorAll(".summary-item");
+        const summaryTotal = document.getElementById("summaryTotal");
+        const orderForm = document.getElementById("orderSelectedForm");
+        const orderItemIdsInput = document.getElementById("orderItemIds");
+
+        function updateSummary() {
+            const selectedIds = Array.from(checkboxes)
+                .filter(cb => cb.checked)
+                .map(cb => cb.value);
+
+            let total = 0;
+
+            summaryItems.forEach(item => {
+                const id = item.dataset.id;
+                const price = Number(item.dataset.price);
+
+                if (selectedIds.length === 0 || selectedIds.includes(id)) {
+                    item.style.display = "flex";
+                    total += price;
+                } else {
+                    item.style.display = "none";
+                }
+            });
+
+            summaryTotal.textContent = "₩ " + total.toLocaleString();
+        }
+
+        checkboxes.forEach(cb =>
+            cb.addEventListener("change", updateSummary)
+        );
+
+        updateSummary();
+
+        /* 주문하기 버튼 클릭 시 선택된 itemIds 전달 */
+        orderForm.addEventListener("submit", () => {
+            const selectedIds = Array.from(checkboxes)
+                .filter(cb => cb.checked)
+                .map(cb => cb.value);
+
+            if (selectedIds.length === 0) {
+                // 체크 없으면 전체 주문
+                const allIds = Array.from(checkboxes).map(cb => cb.value);
+                orderItemIdsInput.value = allIds.join(",");
+            } else {
+                orderItemIdsInput.value = selectedIds.join(",");
+            }
+        });
+    });
+</script>
 
 <div th:replace="~{fragments/footer :: siteFooter}"></div>
 

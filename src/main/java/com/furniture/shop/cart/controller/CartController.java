@@ -10,6 +10,7 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.stream.Collectors;
 
 @Controller
 @RequiredArgsConstructor
@@ -32,13 +33,16 @@ public class CartController {
         }
         Long memberId = user.getMember().getId();
         CartResponse cartResponse = cartService.getCartResponse(memberId);
-
         model.addAttribute("cart", cartResponse);
-
         // 장바구니 페이지 (너가 만들 파일 경로에 따라 수정)
         return "cart/cart";
     }
+    @PostMapping("/order")
+    public String orderSelected(@RequestParam("itemIds") String itemIds) {
 
+        // itemIds = "3,5,9"
+        return "redirect:/orders/new?itemIds=" + itemIds;
+    }
     // 삭제
     @DeleteMapping("/{cartItemId}")
     public String deleteItem(
@@ -71,7 +75,7 @@ public class CartController {
     }
 
     // 선택 주문하기
-    @PostMapping("/order")
+    @PostMapping("/order2")
     public String orderSelected(
             @RequestParam("itemIds") List<Long> itemIds,
             Model model
@@ -88,7 +92,6 @@ public class CartController {
         if (user == null) {
             return "redirect:/login";
         }
-
         cartService.addToCart(user.getMember().getId(), inventoryId, quantity);
 
         return "redirect:/cart";
