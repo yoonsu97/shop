@@ -17,18 +17,14 @@ public class OrderResponse {
     private Long memberId;
     private String orderDate;
     private OrderStatus status;
-
+    private String paymentMethod;
     private String receiverName;
     private String receiverPhone;
-
     private DeliveryStatus deliveryStatus;
     private String trackingNumber;
     private String carrier;
-
     private Address address;
-
-    private List<Orders> orderItems;
-
+    private List<OrderItemResponse> orderItems;
     private int totalItemPrice;
     private int finalPrice;
 }
