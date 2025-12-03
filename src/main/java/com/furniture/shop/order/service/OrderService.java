@@ -91,6 +91,51 @@ public class OrderService {
     }
 
     @Transactional
+    public Long createOrderFromSelectedItems(Long memberId, OrderCreateRequest request, List<Long> itemIds) {
+
+        Member member = memberRepository.findById(memberId)
+                .orElseThrow(() -> new IllegalArgumentException("회원 정보를 찾을 수 없습니다."));
+
+        Orders order = new Orders(
+                member,
+                request.getAddress(),
+                request.getReceiverName(),
+                request.getReceiverPhone()
+        );
+
+        List<CartItem> selectedItems = cartService.getSelectedItems(memberId, itemIds);
+
+        if (selectedItems.isEmpty()) {
+            throw new IllegalArgumentException("선택된 상품이 없습니다.");
+        }
+
+        for (CartItem item : selectedItems) {
+            Inventory inventory = item.getInventory();
+            inventory.decreaseStock(item.getQuantity());
+
+            OrderItem orderItem = new OrderItem(
+                    inventory,
+                    item.getQuantity(),
+                    item.getPrice()
+            );
+
+            order.addOrderItem(orderItem);
+        }
+
+        order.updatePrice();
+
+        Delivery delivery = new Delivery(order);
+        deliveryRepository.save(delivery);
+
+        orderRepository.save(order);
+
+        // 선택된 항목만 카트에서 제거
+        cartService.removeSelectedItems(memberId, itemIds);
+
+        return order.getId();
+    }
+
+    @Transactional
     public Long createOrderDirect(Long memberId, OrderCreateRequest request) { //장바구니 안보내고 단건 바로 오더하기
 
         Member member = memberRepository.findById(memberId)
