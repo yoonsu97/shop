@@ -33,6 +33,7 @@
 .form-box .grid2-2 li label,
 .form-box .grid2-2 li h4{
     flex:1;
+    font-weight: normal;
 }
 
 .form-box form{
@@ -56,6 +57,7 @@
 /*.form-list-box .list-box{min-height: 520px;}*/
 .form-list-top{
     display: flex;
+    gap:10px;
     margin-bottom: 10px;
     justify-content: flex-end;
 }
@@ -63,3 +65,4 @@
     justify-content: space-between;
 }
 .form-list-top button{padding: 8px 20px;}
+.form-list-top button a{text-decoration: none}

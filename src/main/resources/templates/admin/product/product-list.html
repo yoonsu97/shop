@@ -52,7 +52,7 @@
                                 </tr>
                             </thead>
                             <tbody>
-                                <tr th:each="product : ${products}">
+                                <tr th:each="product : ${products.content}">
                                     <td>
                                         <input type="checkbox" name="productIds" th:value="${product.id}" class="row-check">
                                     </td>
@@ -75,9 +75,7 @@
                     </div>
                 </form>
             </div>
-            <div class="pagination">
-                페이지네이션
-            </div>
+            <div th:replace="~{fragments/pagination :: pagenation(page=${products}, pageUrl='/admin/products')}"></div>
         </div>
     </section>
     <div th:insert="fragments/footer :: siteFooter"></div>
