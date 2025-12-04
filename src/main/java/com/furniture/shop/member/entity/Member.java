@@ -31,7 +31,7 @@ public class Member extends SoftDeleteEntity {
     // @Column(nullable = true, unique = true, length = 50)
     // private String username; // 로그인 ID // 이메일 로그인으로 변경 주석처리.
 
-    @Column(unique = true, length = 50)
+    @Column(nullable = false, unique = true, length = 50)
     private String nickname; // 닉네임
 
     @Column(nullable = false, length = 255)

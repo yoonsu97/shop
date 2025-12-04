@@ -4,46 +4,44 @@
     <meta charset="UTF-8">
     <title>로그인</title>
 
-    <style>
-        body { font-family: 'Arial'; background: #f5f5f5; margin: 0; padding: 0; }
-        .container { width: 1100px; margin: 40px auto; background: white; padding: 30px; box-shadow: 0 0 10px #e0e0e0; }
-        .layout { display: flex; gap: 40px; }
-        h2 { font-size: 32px; font-weight: 900; }
-        .preview-box { width: 450px; height: 450px; background: #ddd; border: 1px solid #ccc;
-            display: flex; align-items: center; justify-content: center; color: #666; }
-        .form-box { width: 350px; }
-        input { width: 100%; padding: 12px; border-radius: 6px; border: 1px solid #ccc; margin-top: 8px; }
-        .btn-login { width: 100%; padding: 14px; margin-top: 15px; background: black; color: white;
-            border: none; border-radius: 6px; cursor: pointer; }
-        .btn-outline { width: 100%; padding: 12px; margin-top: 10px; border: 1px solid #ccc; border-radius: 6px; }
-        .error-msg { font-size: 12px; color: #e63946; margin-top: 3px; }
-        .link-row { display: flex; justify-content: flex-end; margin-top: 10px; }
-        .link-row a { font-size: 12px; color: #555; }
-    </style>
-
+    <link rel="stylesheet" th:href="@{/css/login.css}">
 </head>
+
 <body>
 
-<div class="container">
-    <h2>로그인</h2>
+<!-- 🔥 깔끔한 기본 스타일 토스트 -->
+<div id="error-toast"
+     th:if="${param.error}"
+     class="error-toast show">
+    <span>이메일 또는 비밀번호가 일치하지 않습니다.</span>
+    <button class="toast-close" onclick="closeToast()">×</button>
+</div>
 
-    <div class="layout">
+<div class="login-wrapper">
 
-        <div class="preview-box">
-            가구 쇼핑몰<br>로그인 이미지
+    <div class="login-left">
+        <div class="left-text">
+            가구 쇼핑몰<br>로그인
         </div>
+    </div>
 
-        <form class="form-box" method="post" action="/login">
+    <div class="login-right">
+
+        <form class="form-box" method="post" th:action="@{/auth/login}">
+
+            <h2>로그인</h2>
 
             <label>이메일</label>
-            <input type="email" name="email">
-
-            <div class="error-msg">이메일이 일치하지 않습니다.</div>
+            <input type="email" name="email"
+                   th:classappend="${param.error} ? 'input-error'">
 
             <label>비밀번호</label>
-            <input type="password" name="password">
+            <input type="password" name="password"
+                   th:classappend="${param.error} ? 'input-error'">
 
-            <div class="error-msg">비밀번호가 맞지 않습니다.</div>
+            <div class="field-error" th:if="${param.error}">
+                이메일 또는 비밀번호가 일치하지 않습니다.
+            </div>
 
             <div class="link-row">
                 <a href="/members/find-password">비밀번호 찾기</a>
@@ -51,11 +49,13 @@
 
             <button type="submit" class="btn-login">로그인</button>
 
-            <button type="button" class="btn-outline">
-                Continue with Google
+            <button type="button" class="btn-google">
+                <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg"
+                     class="google-icon">
+                <span>Google 계정으로 계속하기</span>
             </button>
 
-            <button type="button" class="btn-outline" onclick="location.href='/members/signup'">
+            <button type="button" class="btn-outline" onclick="location.href='/auth/signup'">
                 회원가입
             </button>
 
@@ -63,6 +63,8 @@
 
     </div>
 </div>
+
+<script src="/js/login.js"></script>
 
 </body>
 </html>

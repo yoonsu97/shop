@@ -1,6 +1,5 @@
 package com.furniture.shop.member.controller;
 
-import com.furniture.shop.global.common.exception.CustomException;
 import com.furniture.shop.member.dto.request.LoginRequestDto;
 import com.furniture.shop.member.dto.request.SignupRequestDto;
 import com.furniture.shop.member.service.MemberService;
@@ -13,9 +12,9 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 
 @Controller
-@RequestMapping("/members")
+@RequestMapping("/auth")
 @RequiredArgsConstructor
-public class MemberWebController {
+public class MemberViewController {
 
     private final MemberService memberService;
     // 회원가입 폼
@@ -31,7 +30,7 @@ public class MemberWebController {
 
         memberService.signup(requestDto);
 
-        return "redirect:/members/login";
+        return "redirect:/auth/login";
     }
 
     // 로그인 폼

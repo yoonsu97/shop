@@ -1,4 +1,3 @@
-<!-- 🔹 Header 포함 -->
 <header th:fragment="siteHeader">
     <div class="header-container">
         <div class="prefix">
@@ -11,36 +10,31 @@
 
         <div class="suffix">
             <ul>
-
                 <!-- 로그인 X -->
-                <li th:if="${!#authorization.expression('isAuthenticated()')}">
-                    <a th:href="@{/login}">로그인</a>
+                <li th:if="${#authentication.principal == null}">
+                    <a th:href="@{/auth/login}">로그인</a>
                 </li>
-                <li th:if="${!#authorization.expression('isAuthenticated()')}">
+                <li th:if="${#authentication.principal == null}">
                     <a th:href="@{/cart}">장바구니</a>
                 </li>
 
                 <!-- 로그인 O -->
-                <li th:if="${#authorization.expression('isAuthenticated()')}">
+                <li th:if="${#authentication.principal != null}">
                     <a th:href="@{/members/mypage}">
-                        <span th:text="${#authentication.principal.member.name}"></span>
-                        (<span th:text="${#authentication.principal.member.email}"></span>)
-                        🧑‍💼
+                        <span th:text="${#authentication.name}"></span> 님
                     </a>
                 </li>
 
-                <li th:if="${#authorization.expression('isAuthenticated()')}">
+                <li th:if="${#authentication.principal != null}">
                     <a th:href="@{/cart}">장바구니</a>
                 </li>
 
-                <li th:if="${#authorization.expression('isAuthenticated()')}">
+                <li th:if="${#authentication.principal != null}">
                     <form th:action="@{/logout}" method="post">
                         <button type="submit">로그아웃</button>
                     </form>
                 </li>
-
             </ul>
         </div>
     </div>
 </header>
-
