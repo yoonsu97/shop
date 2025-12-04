@@ -7,6 +7,7 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
+import java.util.ArrayList;
 import java.util.List;
 
 @Getter
@@ -14,6 +15,9 @@ import java.util.List;
 @NoArgsConstructor
 @AllArgsConstructor
 public class ProductCreateRequest {
+
+    private Long id;  // ★ 등록/수정 구분용
+
     @NotBlank(message = "상품명은 필수입니다.")
     private String name;
 
@@ -37,7 +41,7 @@ public class ProductCreateRequest {
     private int price;
 
     @NotEmpty(message = "옵션은 최소 1개 이상이어야 합니다.")
-    private List<InventoryCreateRequest> options;
+    private List<InventoryCreateRequest> options = new ArrayList<>();
 
     @NotEmpty(message = "상품 이미지는 필수로 등록해야 합니다.")
     private List<String> imageUrls;

@@ -44,12 +44,12 @@ public class OrderAdminController {
 
     /* 배송/주문 상태 변경 */
     @PutMapping("/{orderId}/status")
+    @ResponseBody
     public String updateOrderStatus(
             @PathVariable Long orderId,
-            @RequestParam("status") OrderStatus status
-    ) {
-        orderService.updateStatus(orderId, status);  // 서비스에서 이 메서드 구현 필요
+            @RequestParam("status") OrderStatus status) {
 
-        return "redirect:/admin/orders/" + orderId;
+        orderService.updateStatus(orderId, status);
+        return "OK";
     }
 }

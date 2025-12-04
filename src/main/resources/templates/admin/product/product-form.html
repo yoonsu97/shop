@@ -4,112 +4,130 @@
     <meta charset="UTF-8">
     <title>관리자 | 상품 관리</title>
     <link rel="stylesheet" th:href="@{/css/frag-style.css}">
+    <link rel="stylesheet" th:href="@{/css/admin-order.css}">
     <link rel="stylesheet" th:href="@{/css/admin-style.css}">
     <script th:src="@{/js/category.js}"></script>
 
 </head>
 <body>
-    <div th:insert="fragments/header :: siteHeader"></div>
-    <section class="content-container">
-        <div th:insert="fragments/aside :: siteAside"></div>
-        <div class="form-wrap">
-            <h1>상품 등록</h1>
-<!--            <form th:action="@{${productId != null ? '/admin/products/'+productId : '/admin/products'}}" method="post" th:object="${product}">-->
-            <form th:action="@{/admin/products}" th:object="${productCreateRequest}" method="post">
+<div th:insert="fragments/header :: siteHeader"></div>
+<section class="content-container">
+    <div th:insert="fragments/aside :: siteAside"></div>
+    <div class="form-wrap">
+        <h1>상품 등록</h1>
 
-            <div th:if="${productId != null}">
-                    <input type="hidden" name="_method" value="put" />
+        <form th:action="@{/admin/products}" th:object="${productCreateRequest}" method="post">
+            <input type="hidden" th:field="*{id}" />
+
+            <!-- ⭐ 수정모드에서 기존 소분류 값을 읽기 위해 필요 -->
+            <input type="hidden" id="selectedCategory" th:value="${selectedCategory}">
+
+            <div class="form-box flex">
+                <div class="prefix">
+                    <h4>상품이미지</h4>
+                    <img src="" alt="상품대표 이미지">
+                    <button>이미지 추가</button>
                 </div>
 
-                <div class="form-box flex">
-                    <div class="prefix">
-                        <h4>상품이미지</h4>
-                        <img src="" alt="상품대표 이미지">
-<!--                        <input type="text" th:field="*{imageUrls[0]}" placeholder="대표 이미지 URL"/>-->
-                        <button>이미지 추가</button>
-<!--                        <div th:if="${#fields.hasErrors('imageUrls')}" th:errors="*{imageUrls}" class="error-message"></div>-->
+                <div class="suffix">
+                    <div class="form-box">
+                        <ul class="grid2-2">
+
+                            <!-- ==================== 대분류 ==================== -->
+                            <li>
+                                <label for="mainCategory">대분류</label>
+                                <select id="mainCategory" th:field="*{parentCategory}" onchange="loadSubCategories()">
+                                    <option value="">선택</option>
+
+                                    <!-- ⭐ 대분류 목록 -->
+                                    <option th:each="root : ${firstCg}"
+                                            th:value="${root.id}"
+                                            th:text="${root.name}"
+                                            th:selected="${root.id == selectedParentCategory}">
+                                    </option>
+                                </select>
+                            </li>
+
+                            <!-- ==================== 소분류 ==================== -->
+                            <li>
+                                <label for="subCategory">소분류</label>
+                                <select id="subCategory" th:field="*{category}">
+                                    <!-- 소분류 옵션은 JS(loadSubCategories)로 자동 채움 -->
+                                </select>
+                            </li>
+
+                            <!-- ==================== 상품명 ==================== -->
+                            <li>
+                                <label for="name">상품명</label>
+                                <input type="text" id="name" th:field="*{name}">
+                            </li>
+
+                            <!-- ==================== 판매상태 ==================== -->
+                            <li>
+                                <h4>판매상태 (isVisible)</h4>
+                                <div class="radio-box">
+                                    <input type="radio" id="visible" th:field="*{isVisible}" th:value="true"/>
+                                    <label for="visible">판매중</label>
+
+                                    <input type="radio" id="invisible" th:field="*{isVisible}" th:value="false" />
+                                    <label for="invisible">미판매중</label>
+                                </div>
+                            </li>
+
+                            <!-- ==================== 가격 ==================== -->
+                            <li>
+                                <label for="price">가격</label>
+                                <input type="number" id="price" th:field="*{price}">
+                            </li>
+
+                            <!-- ==================== 설명 ==================== -->
+                            <li>
+                                <label for="description">상품 설명</label>
+                                <textarea id="description" th:field="*{description}"></textarea>
+                            </li>
+
+                        </ul>
                     </div>
-                    <div class="suffix">
-                        <div class="form-box">
-                            <ul class="grid2-2">
-                                <li>
-                                    <label for="mainCategory">대분류</label>
-                                    <select id="mainCategory" th:field="*{parentCategory}" onchange="loadSubCategories()"> <!--addeventlistener를 사용해서-->
-                                        <option value="">선택</option>
-                                        <option th:each="root : ${roots}"
-                                                th:value="${root.id}"
-                                                th:text="${root.name}">
-                                    </select>
-                                </li>
-                                <li>
-                                    <label for="subCategory">소분류</label>
-                                    <select id="subCategory" th:field="*{category}">
-<!--                                        <option value="">선택</option>-->
-<!--                                        <option th:each="cate : ${categories}"-->
-<!--                                                th:value="${cate.id}"-->
-<!--                                                th:text="${cate.name}">-->
-                                    </select>
-                                </li>
-                                <li>
-                                    <label for="name">상품명</label>
-                                    <input type="text" id="name" th:field="*{name}">
-                                </li>
-                                <li>
-                                    <h4>판매상태 (isVisible)</h4>
-                                    <div class="radio-box">
-                                        <input type="radio" id="visible" th:field="*{isVisible}" th:value="true"/>
-                                        <label for="visible">판매중</label>
 
-                                        <input type="radio" id="invisible" th:field="*{isVisible}" th:value="false" />
-                                        <label for="invisible">미판매중</label>
-                                    </div>
-                                </li>
-                                <li>
-                                    <label for="price">가격</label>
-                                    <input type="number" id="price" th:field="*{price}">
-                                </li>
-                                <li>
-                                    <label for="description">상품 설명</label>
-                                    <textarea id="description" th:field="*{description}"></textarea>
-                                </li>
-                            </ul>
+                    <!-- ==================== 옵션 재고 ==================== -->
+                    <div class="form-list-box">
+                        <div class="form-list-top title">
+                            <h4>항목별 재고</h4>
+                            <button type="button" class="button danger" onclick="addOptionField()">옵션추가</button>
                         </div>
 
-                        <div class="form-list-box">
-                            <div class="form-list-top title">
-                                <h4>항목별 재고</h4>
-                                <button type="button" class="button danger" onclick="addOptionField()">옵션추가</button>
-                            </div>
-                            <div class="list-box">
-                                <table>
-                                    <thead>
-                                    <tr><th>크기/색상</th><th>재고</th><th>변경재고</th><th></th></tr>
-                                    </thead>
-                                    <tbody>
-<!--                                    <tr th:each="option, stat : *{options}">-->
-<!--                                        <td><input type="text" th:field="*{options[__${stat.index}__].name}"></td>-->
-<!--                                        <td><input type="number" th:field="*{options[__${stat.index}__].stock}"></td>-->
-<!--                                        <td><input type="number" th:field="*{options[__${stat.index}__].changeStock}"></td>-->
-<!--                                        <td><button type="button" class="button danger" onclick="removeOptionField(this)">삭제</button></td>-->
-<!--                                    </tr>-->
-                                    </tbody>
-                                </table>
-<!--                                <div th:if="${#fields.hasErrors('options')}" th:errors="*{options}" class="error-message"></div>-->
-                            </div>
+                        <div class="list-box">
+                            <table>
+                                <thead>
+                                <tr><th>크기/색상</th><th>재고</th><th>변경재고</th><th></th></tr>
+                                </thead>
+                                <tbody>
+                                <tr th:each="opt, iter : *{options}">
+                                    <td>
+                                        <input type="text" th:field="*{options[__${iter.index}__].optionName}" />
+                                    </td>
+                                    <td>
+                                        <input type="text" th:field="*{options[__${iter.index}__].optQuantity}" />
+                                    </td>
+                                </tr>
+                                </tbody>
+                            </table>
                         </div>
-                        <div class="form-footer">
-                            <a href="/admin/products" class="button sub">취소</a>
-                            <button type="submit" th:href="@{/admin/products}">등록</button>
-                        </div>
+                    </div>
+
+                    <div class="form-footer">
+                        <a href="/admin/products" class="button sub">취소</a>
+                        <button type="submit" th:href="@{/admin/products}">등록</button>
                     </div>
                 </div>
-            </form>
-
-            <div class="pagination">
-                페이지네이션
             </div>
+        </form>
+
+        <div class="pagination">
+            페이지네이션
         </div>
-    </section>
-    <div th:insert="fragments/footer :: siteFooter"></div>
+    </div>
+</section>
+<div th:insert="fragments/footer :: siteFooter"></div>
 </body>
 </html>

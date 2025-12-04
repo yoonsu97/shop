@@ -4,199 +4,122 @@
     <meta charset="UTF-8">
     <title>주문 상세</title>
 
-    <!-- 공통 CSS -->
     <link rel="stylesheet" th:href="@{/css/frag-style.css}">
-    <link rel="stylesheet" th:href="@{/css/product.css}">
-
-    <style>
-        body {
-            background: #f5f5f5;
-            font-family: "Noto Sans KR", sans-serif;
-            margin: 0;
-        }
-
-        .page-wrapper {
-            max-width: 1200px;
-            margin: 40px auto;
-            padding: 0 20px;
-        }
-
-        .section-box {
-            background: #fff;
-            padding: 25px 30px;
-            border-radius: 12px;
-            box-shadow: 0 3px 8px rgba(0,0,0,0.08);
-            margin-bottom: 25px;
-        }
-
-        .section-title {
-            font-size: 20px;
-            font-weight: 600;
-            margin-bottom: 18px;
-        }
-
-        .order-info-grid {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 12px 30px;
-            font-size: 15px;
-        }
-
-        .order-row {
-            margin-bottom: 15px;
-            font-size: 15px;
-        }
-
-        .product-item {
-            display: flex;
-            gap: 15px;
-            padding: 15px 0;
-            border-bottom: 1px solid #eee;
-        }
-
-        .product-item img {
-            width: 85px;
-            height: 85px;
-            background: #ddd;
-            border-radius: 8px;
-        }
-
-        .summary-box {
-            margin-top: 15px;
-            text-align: right;
-            font-size: 17px;
-        }
-
-        .big-price {
-            font-size: 22px;
-            font-weight: 700;
-        }
-
-        .btn-cancel {
-            display: inline-block;
-            margin-top: 20px;
-            padding: 12px 18px;
-            background: #777;
-            color: #fff;
-            border-radius: 8px;
-            font-size: 15px;
-            text-align: center;
-        }
-
-        .btn-cancel:hover {
-            background: #555;
-        }
-    </style>
+    <link rel="stylesheet" th:href="@{/css/order-detail.css}">
 </head>
 
 <body>
 
-<!-- ================= 헤더 ================= -->
 <div th:insert="~{fragments/header :: siteHeader}"></div>
 
+<div class="order-container">
 
-<!-- ================= 페이지 본문 ================= -->
-<div class="page-wrapper">
-
-    <!-- 주문 번호 + 날짜 -->
-    <div class="section-box">
-        <div class="section-title">주문 상태</div>
-
-        <div class="order-row">
-            <strong>주문 번호:</strong>
-            <span th:text="${order.id}"></span>
-        </div>
-
-        <div class="order-row">
-            <strong>주문 일자:</strong>
-            <span th:text="${order.orderDate}"></span>
-        </div>
-
-        <div class="order-row">
-            <strong>주문 상태:</strong>
-            <span th:text="${order.status}"></span>
-        </div>
-
-        <!-- 배송 상태 -->
-        <div class="order-row">
-            <strong>배송 상태:</strong>
-            <span th:text="${order.deliveryStatus}"></span>
-        </div>
-
-        <div class="order-row" th:if="${order.trackingNumber != null}">
-            <strong>운송장 번호:</strong>
-            <span th:text="${order.trackingNumber}"></span>
-        </div>
-
-        <div class="order-row" th:if="${order.carrier != null}">
-            <strong>택배사:</strong>
-            <span th:text="${order.carrier}"></span>
+    <div class="order-header-wrapper">
+        <div class="order-header">
+            <h2 class="detail-title">주문 상세 정보</h2>
+            <a th:href="@{/orders/my}" class="btn-back">← 주문 목록으로</a>
         </div>
     </div>
 
 
-    <!-- 배송지 정보 -->
-    <div class="section-box">
-        <div class="section-title">배송지 정보</div>
+<!-- 🔥 실제 상세 내용 전체 -->
+<div class="order-container">
 
-        <div class="order-info-grid">
-            <div><strong>수령인:</strong> <span th:text="${order.receiverName}"></span></div>
-            <div><strong>연락처:</strong> <span th:text="${order.receiverPhone}"></span></div>
+    <!-- 주문 상품 -->
+    <div class="section-title">주문 상품</div>
 
-            <div><strong>주소:</strong></div>
-            <div>
-                <span th:text="${order.address.address1}"></span>
-                <br>
-                <span th:text="${order.address.address2}"></span>
-            </div>
-        </div>
-    </div>
-
-
-    <!-- 상품 목록 -->
-    <div class="section-box">
-        <div class="section-title">주문 상품</div>
+    <div class="product-list">
 
         <div th:each="item : ${order.orderItems}" class="product-item">
+            <img th:src="${item.productImage}" class="product-thumb">
 
-            <img th:src="${item.productImage}" alt="상품 이미지">
-
-            <div style="flex:1;">
-                <div style="font-weight:600;" th:text="${item.productName}"></div>
-                <div>옵션: <span th:text="${item.optionName}"></span></div>
-                <div>수량: <span th:text="${item.count}"></span></div>
+            <div class="product-info">
+                <div class="p-name" th:text="${item.productName}"></div>
+                <div class="p-option">옵션: <span th:text="${item.optionName}"></span></div>
+                <div class="p-count">수량: <span th:text="${item.count}"></span></div>
             </div>
 
-            <div style="text-align:right;">
-                <span th:text="${#numbers.formatInteger(item.orderPrice,3,'COMMA')} + '원'"></span>
+            <div class="product-price">
+                <span th:text="|${#numbers.formatInteger(item.orderPrice,3,'COMMA')}원|"></span>
             </div>
-
         </div>
-
-        <div class="summary-box">
-            상품 합계:
-            <span th:text="${#numbers.formatInteger(order.totalItemPrice,3,'COMMA')}"></span>원
-            <br>
-            배송비: +3,000원
-            <br><br>
-            <span class="big-price">
-                총 결제 금액:
-                <span th:text="${#numbers.formatInteger(order.finalPrice,3,'COMMA')}"></span>원
-            </span>
-        </div>
-
-        <!-- 주문 취소 버튼 -->
-        <form th:action="@{'/orders/' + ${order.id} + '/cancel'}" method="post">
-            <input type="hidden" name="_method" value="put">
-            <button class="btn-cancel">주문 취소</button>
-        </form>
 
     </div>
+    <!-- 주문 요약 -->
+    <div class="info-card">
+        <div class="info-row">
+            <div>
+                <div class="label">주문 번호</div>
+                <div class="value" th:text="${order.id}"></div>
+            </div>
+
+            <div>
+                <div class="label">주문 일자</div>
+                <div class="value" th:text="${order.orderDate}"></div>
+            </div>
+
+            <div>
+                <div class="label">결제 수단</div>
+                <div class="value" th:text="${order.paymentMethod}"></div>
+            </div>
+
+            <div>
+                <div class="label">주문 상태</div>
+                <div class="badge" th:text="${order.status}"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 배송지 정보 -->
+    <div class="section-title">배송지 정보</div>
+    <div class="info-card">
+        <div class="info-row">
+            <div>
+                <div class="label">수령인</div>
+                <div class="value" th:text="${order.receiverName}"></div>
+            </div>
+
+            <div>
+                <div class="label">연락처</div>
+                <div class="value" th:text="${order.receiverPhone}"></div>
+            </div>
+
+            <div class="full-col">
+                <div class="label">주소</div>
+                <div class="value">
+                    <span th:text="${order.address.address1}"></span><br>
+                    <span th:text="${order.address.address2}"></span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 금액 요약 -->
+    <div class="price-box">
+        <div>
+            <span>상품 합계</span>
+            <span th:text="|${#numbers.formatInteger(order.totalItemPrice,3,'COMMA')}원|"></span>
+        </div>
+
+        <div>
+            <span>배송비</span>
+            <span>+3,000원</span>
+        </div>
+
+        <div class="total">
+            <span>총 결제 금액</span>
+            <span th:text="|${#numbers.formatInteger(order.finalPrice,3,'COMMA')}원|"></span>
+        </div>
+    </div>
+
+    <!-- 취소 버튼 -->
+    <form th:action="@{'/orders/' + ${order.id} + '/cancel'}" method="post">
+        <input type="hidden" name="_method" value="put">
+        <button class="btn-cancel">주문 취소</button>
+    </form>
 
 </div>
 
-
-<!-- ================= 푸터 ================= -->
 <div th:insert="~{fragments/footer :: siteFooter}"></div>
 
 </body>

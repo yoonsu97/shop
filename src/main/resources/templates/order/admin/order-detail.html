@@ -1,10 +1,66 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
-    <title>Title</title>
+    <title>내 주문 목록</title>
+    <link rel="stylesheet" th:href="@{/css/order-list.css}">
+    <link rel="stylesheet" th:href="@{/css/frag-style.css}">
 </head>
 <body>
+
+<div th:insert="~{fragments/header :: siteHeader}"></div>
+
+<section class="mypage-container">
+
+    <h2 class="section-title">내 주문 목록</h2>
+
+    <!-- 주문 리스트 -->
+    <div class="order-list">
+
+        <div th:each="o : ${orders}" class="order-card">
+
+            <!-- 좌측 상품 이미지 -->
+            <div class="order-img">
+                <img th:src="${o.firstImageUrl != null ? o.firstImageUrl : '/images/no-image.png'}">
+            </div>
+
+            <!-- 가운데 정보 -->
+            <div class="order-info">
+                <!-- 상품명(첫 번째) + 외 N개 -->
+                <div class="order-product">
+                    <span class="name" th:text="${o.firstItemName}"></span>
+                    <span th:if="${o.itemCount > 1}" class="extra" th:text="|외 ${o.itemCount - 1}개|"></span>
+                </div>
+
+                <!-- 주문 상태 -->
+                <div class="order-status" th:text="${o.status}"></div>
+
+                <!-- 주문일 -->
+                <div class="order-date">
+                    <span th:text="${#temporals.format(o.orderDate, 'yyyy.MM.dd')}"></span>
+                </div>
+
+                <!-- 금액 -->
+                <div class="order-price">
+                    <span th:text="${#numbers.formatInteger(o.totalPrice, 3, 'COMMA')} + '원'"></span>
+                </div>
+            </div>
+
+            <!-- 우측 화살표 -->
+            <div class="order-arrow">
+                <a th:href="@{'/orders/' + ${o.id}}">❯</a>
+            </div>
+        </div>
+
+        <!-- 주문이 없을 때 -->
+        <div class="empty" th:if="${#lists.isEmpty(orders)}">
+            아직 주문한 상품이 없습니다.
+        </div>
+
+    </div>
+</section>
+
+<div th:insert="~{fragments/footer :: siteFooter}"></div>
 
 </body>
 </html>

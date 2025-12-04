@@ -1,5 +1,6 @@
 package com.furniture.shop.order.mapper;
 
+import com.furniture.shop.order.dto.request.OrderCreateRequest;
 import com.furniture.shop.order.dto.response.OrderItemResponse;
 import com.furniture.shop.order.dto.response.OrderListResponse;
 import com.furniture.shop.order.dto.response.OrderResponse;
@@ -21,7 +22,7 @@ public interface OrderMapper {
     String FORMAT = "yyyy-MM-dd HH:mm";
     DateTimeFormatter DATE_FORMATTER = DateTimeFormatter.ofPattern(FORMAT);
 
-
+    @Mapping(target = "memberId", source = "member.id")
     @Mapping(target = "orderDate", expression = "java( orders.getOrderDate().format( java.time.format.DateTimeFormatter.ofPattern(\"yyyy-MM-dd HH:mm\")))")
     OrderResponse toOrderResponse(Orders orders);
 
@@ -29,13 +30,40 @@ public interface OrderMapper {
 //    @Mapping(target = "productName", expression = "java(item.getInventory().getProduct().getName())")
 //    @Mapping(target = "productImage", qualifiedByName = "thumbnailOrDefault")
 //    @Mapping(target = "optionName", expression = "java(String.valueOf(item.getInventory().getOptionName()))")
+    @Mapping(target = "optionName", source = "inventory.product.name")
     OrderItemResponse toOrderItemResponse(OrderItem orderItem);
 
+    List<OrderItemResponse> toOrderItemResponseList(List<OrderItem> items);
+
+    Orders toOrders(OrderCreateRequest request);
+    @Mapping(target = "firstThumbnail", expression = "java(getFirstThumbnail(orders))")
+    @Mapping(target = "firstItemName", expression = "java(getFirstItemName(orders))")
     @Mapping(target = "orderDate", expression = "java( orders.getOrderDate().format( java.time.format.DateTimeFormatter.ofPattern(\"yyyy-MM-dd HH:mm\") ) )")
     @Mapping(target = "itemCount", expression = "java(orders.getOrderItems().size())")
-    //@Mapping(target = "firstThumbnail", qualifiedByName = "firstOrderThumbnailOrDefault")
+    @Mapping(target = "memberEmail", source = "member.email")
+    @Mapping(target = "totalPrice", source = "finalPrice")
     OrderListResponse toOrderListResponse(Orders orders);
 
+    // 첫번째 상품명 추출
+    default String getFirstItemName(Orders order) {
+        if (order.getOrderItems() == null || order.getOrderItems().isEmpty()) {
+            return "";
+        }
+        return order.getOrderItems().get(0).getInventory().getProduct().getName();
+    }
+
+    default String getFirstThumbnail(Orders order) {
+        if (order.getOrderItems().isEmpty()) return null;
+
+        var product = order.getOrderItems().get(0)
+                .getInventory()
+                .getProduct();
+
+        if (product.getProductImages() == null || product.getProductImages().isEmpty())
+            return null;
+
+        return product.getProductImages().get(0).getUrl();
+    }
     /* =========================================================
      * 헬퍼 메서드 1: 상품 이미지 추출 (기본 이미지 제공)
      * ========================================================= */

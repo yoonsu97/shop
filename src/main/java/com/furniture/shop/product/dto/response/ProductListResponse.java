@@ -3,11 +3,13 @@ package com.furniture.shop.product.dto.response;
 //import com.furniture.shop.category.dto.CategoryProductResponse;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
+import lombok.Setter;
 
 import java.time.LocalDateTime;
 import java.util.List;
 
 @Getter
+@Setter
 @NoArgsConstructor
 public class ProductListResponse {
     private Long id;
@@ -15,8 +17,9 @@ public class ProductListResponse {
     //private List<CategoryProductResponse> categories;
     private int price;
     private int totalQuantity;
-    private boolean visible;    //Lombok getter isVisible() vs isIsVisible() 문제 방지
-
+    private boolean isVisible=true;    //Lombok getter isVisible() vs isIsVisible() 문제 방지
+    private Long categoryId;
+    private String categoryName;
     private List<InventoryResponse> inventories;
     private List<String> imageUrls;
     //후순위

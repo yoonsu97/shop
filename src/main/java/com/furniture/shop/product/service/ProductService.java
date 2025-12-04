@@ -5,6 +5,7 @@ import com.furniture.shop.category.entity.Category;
 import com.furniture.shop.category.repository.CategoryRepository;
 import com.furniture.shop.product.dto.request.InventoryCreateRequest;
 import com.furniture.shop.product.dto.request.ProductCreateRequest;
+import com.furniture.shop.product.dto.response.ProductListResponse;
 import com.furniture.shop.product.dto.response.ProductResponse;
 import com.furniture.shop.product.entity.Inventory;
 import com.furniture.shop.product.entity.Product;
@@ -61,19 +62,24 @@ public class ProductService {
 
     //상품리스트조회 - 필터/페이징/정렬/검색 기능 추가시 인자 추가
     @Transactional(readOnly = true)
-    public List<ProductResponse> getAllProducts(){
+    public List<ProductListResponse> getAllProducts(){
         Sort sortByCreatedAtDesc = Sort.by(Sort.Direction.DESC, "createdAt"); //등록일 역순
         List<Product> products = productRepository.findAllByDeletedAtIsNull(sortByCreatedAtDesc); // Repository 호출(삭제된 상품 제외)
-        return productMapper.toProductListResponse(products);
+        return products.stream().map(productMapper::toListResponse).toList();
     }
 
 
     //상품등록
     @Transactional
     public ProductResponse createProduct(ProductCreateRequest request){
-//        Category category = categoryRepository
-//                .findByParentNameAndName(request.getParentCategory(), request.getCategory())
-//                .orElseThrow(() -> new RuntimeException("존재하지 않는 카테고리입니다."));
+        Category category = categoryRepository
+                .findByParentNameAndName(
+                        request.getParentCategory().getName(), // String으로 변환
+                        request.getCategory().getName()        // String으로 변환
+                )
+                .orElseThrow(() -> new RuntimeException("존재하지 않는 카테고리입니다."));
+        categoryRepository.findByName(category.getName());
+
 
         //Product 엔티티 객체 생성 - ProductCreateRequest DTO에서 받은 데이터를 기반
         Product product = Product.builder()
@@ -82,14 +88,16 @@ public class ProductService {
                 .price(request.getPrice())
                 .totalQuantity(0)
                 .isVisible(request.getIsVisible())
-//                .category(category)
+                .category(request.getCategory())
                 .build();
 
         // 옵션 추가
-        request.getOptions().forEach(opt -> {
-            Inventory inventory = new Inventory(opt.getOptionName(), opt.getOptQuantity());
-           product.addInventory(inventory);
-        });
+        if (request.getOptions() != null) {
+            request.getOptions().forEach(opt -> {
+                Inventory inventory = new Inventory(product, opt.getOptionName(), opt.getOptQuantity());
+                product.addInventory(inventory);  // ← 여기서 옵션(Inventory)을 Product에 추가
+            });
+        }
 //
 //        // 이미지 추가
 //        List<String> urls = request.getImageUrls();
@@ -105,6 +113,11 @@ public class ProductService {
         return productMapper.toProductResponse(savedProduct);
     }
 
+    @Transactional(readOnly = true)
+    public Product getProductEntity(Long id) {
+        return productRepository.findByIdAndDeletedAtIsNull(id)
+                .orElseThrow(() -> new RuntimeException("존재하지 않는 상품입니다."));
+    }
 
 
 
@@ -121,10 +134,18 @@ public class ProductService {
                 .orElseThrow(() -> new RuntimeException("카테고리 없음"));
         existingProduct.setCategory(category);
 
+//        Product product = new Product();
         // Inventory 변환
-        List<Inventory> inventories = request.getOptions().stream()
-                .map(opt -> new Inventory(opt.getOptionName(), opt.getOptQuantity()))
-                .toList();
+//        List<Inventory> inventories = request.getOptions().stream()
+//                .map(opt -> new Inventory(product, opt.getOptionName(), opt.getOptQuantity()))
+//                .toList();
+        if (request.getOptions() != null) {
+            request.getOptions().forEach(opt -> {
+                Inventory inventory = new Inventory(existingProduct, opt.getOptionName(), opt.getOptQuantity());
+                existingProduct.addInventory(inventory);
+            });
+        }
+
 
         // ProductImage 변환
         List<ProductImage> images = new ArrayList<>();
@@ -141,17 +162,13 @@ public class ProductService {
                 request.getDescription(),
                 request.getPrice(),
                 request.getIsVisible(),
-                category,
-                inventories,
+                request.getCategory(),
+                existingProduct.getInventories(),
                 images
         );
         existingProduct.recalculateTotalQuantity();
         return productMapper.toProductResponse(existingProduct);
     }
-
-
-
-
     //상품삭제
     @Transactional  //-- 질문 : 등록처럼 여러단계가 아닌데 transaction 필요??
     public void deleteProduct(Long productId) {

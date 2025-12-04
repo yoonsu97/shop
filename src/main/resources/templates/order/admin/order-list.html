@@ -70,6 +70,7 @@
                     <th>주문번호</th>
                     <th>주문일</th>
                     <th>회원</th>
+                    <th>상품명</th>
                     <th>상품수</th>
                     <th>주문금액</th>
                     <th>상태</th>
@@ -81,26 +82,28 @@
                 <tr th:each="o : ${orders}">
                     <td th:text="${o.id}"></td>
                     <td th:text="${o.orderDate}"></td>
-                    <td th:text="${o.memberId}"></td>
+                    <td th:text="${o.memberEmail}"></td>
+                    <td>
+                        <span th:if="${o.itemCount == 1}"
+                              th:text="${o.firstItemName}"></span>
+
+                        <span th:if="${o.itemCount > 1}"
+                              th:text="${o.firstItemName + ' 외 ' + (o.itemCount - 1) + '개'}"></span>
+                    </td>
                     <td th:text="${o.itemCount} + '개'"></td>
                     <td th:text="${#numbers.formatInteger(o.totalPrice, 3, 'COMMA')} + '원'"></td>
 
                     <!-- 상태 변경 -->
                     <td>
-                        <form th:action="@{'/admin/orders/' + ${o.id} + '/status'}"
-                              method="post">
-                            <input type="hidden" name="_method" value="put">
-
-                            <select name="status" class="status-select">
-                                <option th:each="s : ${T(com.furniture.shop.order.entity.OrderStatus).values()}"
-                                        th:value="${s}"
-                                        th:text="${s}"
-                                        th:selected="${s == o.status}">
-                                </option>
-                            </select>
-
-                            <button class="btn-save">변경</button>
-                        </form>
+                        <select class="status-select"
+                                th:data-id="${o.id}"
+                                onchange="updateStatus(this)">
+                            <option th:each="s : ${T(com.furniture.shop.order.entity.OrderStatus).values()}"
+                                    th:value="${s}"
+                                    th:text="${s}"
+                                    th:selected="${o.status != null} ? ${s.equals(o.status)} : false">
+                            </option>
+                        </select>
                     </td>
 
                     <td>
@@ -130,6 +133,6 @@
 
 <!-- FOOTER -->
 <div th:insert="~{fragments/footer :: siteFooter}"></div>
-
+<script th:src="@{/js/order-admin.js}"></script>
 </body>
 </html>

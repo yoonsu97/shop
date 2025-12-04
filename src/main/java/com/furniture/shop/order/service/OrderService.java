@@ -15,6 +15,7 @@ import com.furniture.shop.order.entity.Delivery;
 import com.furniture.shop.order.entity.OrderItem;
 import com.furniture.shop.order.entity.OrderStatus;
 import com.furniture.shop.order.entity.Orders;
+import com.furniture.shop.order.entity.PaymentMethod;
 import com.furniture.shop.order.mapper.OrderMapper;
 import com.furniture.shop.order.repository.DeliveryRepository;
 import com.furniture.shop.product.repository.InventoryRepository;
@@ -50,10 +51,11 @@ public class OrderService {
         Address address = request.getAddress();
         Orders order = new Orders(
                 member,
-                address,
+                request.getAddress(),
                 request.getReceiverName(),
                 request.getReceiverPhone()
         );
+        order.setPaymentMethod(request.getPaymentMethod());
 //        order.setOrderDate(LocalDateTime.now());
 
         //  주문 상품 생성
@@ -79,12 +81,12 @@ public class OrderService {
             order.addOrderItem(orderItem);
         }
         order.updatePrice();
-
+        orderRepository.save(order);
         // 8) 배송 엔티티 생성 (status=PREPARING)
         Delivery delivery = new Delivery(order);
         deliveryRepository.save(delivery);
 
-        orderRepository.save(order);
+        //orderRepository.save(order);
         cart.clearItems();
 
         return order.getId();
@@ -102,7 +104,7 @@ public class OrderService {
                 request.getReceiverName(),
                 request.getReceiverPhone()
         );
-
+        order.setPaymentMethod(request.getPaymentMethod());
         List<CartItem> selectedItems = cartService.getSelectedItems(memberId, itemIds);
 
         if (selectedItems.isEmpty()) {
@@ -123,11 +125,11 @@ public class OrderService {
         }
 
         order.updatePrice();
-
+        orderRepository.save(order);
         Delivery delivery = new Delivery(order);
         deliveryRepository.save(delivery);
 
-        orderRepository.save(order);
+        //orderRepository.save(order);
 
         // 선택된 항목만 카트에서 제거
         cartService.removeSelectedItems(memberId, itemIds);
@@ -145,10 +147,12 @@ public class OrderService {
         Orders order = new Orders(
                 member,
                 address,
+
                 request.getReceiverName(),
                 request.getReceiverPhone()
         );
 //        order.setOrderDate(LocalDateTime.now());
+        order.setPaymentMethod(request.getPaymentMethod());
 
         if (request.getItems() == null || request.getItems().isEmpty()) {
             throw new IllegalArgumentException("주문 상품이 없습니다.");
@@ -172,9 +176,10 @@ public class OrderService {
         }
 
         order.updatePrice();
+        orderRepository.save(order);
         Delivery delivery = new Delivery(order);
         deliveryRepository.save(delivery);
-        orderRepository.save(order);
+        //orderRepository.save(order);
 
         return order.getId();
     }
@@ -196,6 +201,7 @@ public class OrderService {
     //마이페이지 - 주문 목록 조회
     @Transactional(readOnly = true)
     public List<OrderListResponse> getMyOrders(Long memberId) {
+
         return orderRepository.findByMemberIdOrderByIdDesc(memberId)
                 .stream()
                 .map(orderMapper::toOrderListResponse)
@@ -203,11 +209,18 @@ public class OrderService {
     }
 
     //주문 상세 정보 조회
-    @Transactional(readOnly = true)
     public OrderResponse getOrderDetail(Long orderId) {
+
         Orders order = orderRepository.findById(orderId)
-                .orElseThrow(() -> new IllegalArgumentException("해당 주문이 존재하지 않습니다."));
-        return orderMapper.toOrderResponse(order);
+                .orElseThrow(() -> new IllegalArgumentException("주문을 찾을 수 없습니다."));
+
+        // 1) Orders → OrderResponse 기본 매핑
+        OrderResponse response = orderMapper.toOrderResponse(order);
+
+        // 2) OrderItems → OrderItemResponse list 매핑
+        response.setOrderItems(orderMapper.toOrderItemResponseList(order.getOrderItems()));
+
+        return response;
     }
 
     // ----------------------관리자 ---------------------------------------------------------------//
@@ -228,6 +241,7 @@ public class OrderService {
         // 상태 변경
         order.changeStatus(status);
     }
+
 
     @Transactional(readOnly = true)
     public void validateUserOrder(Long orderId, Long memberId) {

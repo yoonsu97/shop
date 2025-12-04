@@ -1,15 +1,26 @@
 package com.furniture.shop.product.service;
 
+import com.furniture.shop.category.entity.Category;
 import com.furniture.shop.product.entity.Inventory;
 import com.furniture.shop.product.repository.InventoryRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.List;
+
 @Service
 @RequiredArgsConstructor
 public class InventoryService {
     private final InventoryRepository inventoryRepository;
+
+    public List<Inventory> getInventoryNames () {
+        return  inventoryRepository.findAll();
+    }
+    //상품id 조건이 걸림
+    public List<Inventory> getInventoryNamesByProductId(Long productId) {
+        return inventoryRepository.findByProductId(productId);
+    }
 
     @Transactional
     public Inventory decreaseStock(Long inventoryId, int orderQuantity) {

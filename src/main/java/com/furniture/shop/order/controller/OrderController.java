@@ -3,6 +3,7 @@ package com.furniture.shop.order.controller;
 import com.furniture.shop.cart.entity.Cart;
 import com.furniture.shop.cart.entity.CartItem;
 import com.furniture.shop.cart.service.CartService;
+import com.furniture.shop.global.vo.Address;
 import com.furniture.shop.order.dto.request.OrderCreateRequest;
 import com.furniture.shop.order.dto.response.OrderListResponse;
 import com.furniture.shop.order.dto.response.OrderResponse;
@@ -80,10 +81,15 @@ public class OrderController {
             BindingResult bindingResult,
             @AuthenticationPrincipal CustomUserDetails user
     ) {
-        if (bindingResult.hasErrors()) {
-            return "order/order-form";
-        }
         Long memberId = user.getMember().getId();
+
+        // 여기서 바로 꺼내 쓸 수 있음
+        Address address = request.getAddress();
+        System.out.println("📌 배송지 ZIPCODE = " + request.getAddress().getZipcode());
+        System.out.println(address.getZipcode());
+        System.out.println(address.getAddress1());
+        System.out.println(address.getAddress2());
+
         Long orderId = orderService.createOrderFromCart(memberId, request);
 
         return "redirect:/orders/" + orderId;

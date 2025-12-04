@@ -42,7 +42,7 @@ public class Product extends SoftDeleteEntity {
     private int totalQuantity;
 
     @Column(nullable = false)
-    private boolean isVisible = true;
+    private boolean isVisible;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "category_id")
@@ -50,6 +50,7 @@ public class Product extends SoftDeleteEntity {
 
     //1:N
     @OneToMany(mappedBy = "product", cascade = CascadeType.ALL, orphanRemoval = true)
+    @Builder.Default
     private List<Inventory> inventories = new ArrayList<>();
 
     @OneToMany(mappedBy = "product", cascade = CascadeType.ALL, orphanRemoval = true)
