@@ -1,5 +1,6 @@
 package com.furniture.shop.product.service;
 
+import com.furniture.shop.product.dto.request.ProductSearchCondition;
 import com.furniture.shop.product.dto.response.ProductSearchResponse;
 import com.furniture.shop.product.entity.Product;
 import com.furniture.shop.product.repository.ProductRepository;
@@ -18,9 +19,9 @@ public class ProductSearchService {
 
     private final ProductRepository productRepository;
 
-    public Page<ProductSearchResponse> searchProducts(String keyword, Pageable pageable) {
+    public Page<ProductSearchResponse> searchProducts(ProductSearchCondition condition, Pageable pageable) {
 
-        Page<Product> products = productRepository.search(keyword, pageable);
+        Page<Product> products = productRepository.search(condition, pageable);
 
         List<ProductSearchResponse> dtoList = products.getContent()
                 .stream()

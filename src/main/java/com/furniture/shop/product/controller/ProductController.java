@@ -1,10 +1,14 @@
 package com.furniture.shop.product.controller;
 
 import com.furniture.shop.product.dto.request.ProductCreateRequest;
+import com.furniture.shop.product.dto.request.ProductSearchCondition;
 import com.furniture.shop.product.dto.response.ProductListResponse;
 import com.furniture.shop.product.dto.response.ProductResponse;
 import com.furniture.shop.product.service.ProductService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.web.PageableDefault;
 import org.springframework.stereotype.Controller;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
@@ -22,11 +26,10 @@ public class ProductController {
     /* ============= 상품전체보기 ============= */
     @GetMapping
     public String getAllProducts(
-            //@RequestParam(defaultValue = "0") int page,
-            //@RequestParam(required = false) String keyword,
-            //Pageable pageable,
+            ProductSearchCondition condition,
+            @PageableDefault(size = 20) Pageable pageable,
             Model model) {
-        List<ProductListResponse> products = productService.getAllProducts();
+        Page<ProductListResponse> products = productService.getAllProducts(condition, pageable);
         model.addAttribute("products", products);
         return "product/product-list"; // thymeleaf 뷰 경로
     }

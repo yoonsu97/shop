@@ -1,5 +1,6 @@
 package com.furniture.shop.product.controller;
 
+import com.furniture.shop.product.dto.request.ProductSearchCondition;
 import com.furniture.shop.product.dto.response.ProductSearchResponse;
 import com.furniture.shop.product.service.ProductSearchService;
 import lombok.RequiredArgsConstructor;
@@ -20,16 +21,16 @@ public class ProductSearchController {
     private final ProductSearchService productSearchService;
 
     @GetMapping
-    public String search(@RequestParam(required = false) String keyword,
+    public String search(ProductSearchCondition condition,
                          @PageableDefault(size = 20) Pageable pageable,
                          Model model) {
 
         Page<ProductSearchResponse> products =
-                productSearchService.searchProducts(keyword, pageable);
+                productSearchService.searchProducts(condition, pageable);
 
         model.addAttribute("products", products.getContent()); // 리스트만 넣기!
         model.addAttribute("page", products); // 페이징 정보 별도로 넣기
-        model.addAttribute("keyword", keyword);
+//        model.addAttribute("keyword", keyword);
 
         return "product/search";
     }

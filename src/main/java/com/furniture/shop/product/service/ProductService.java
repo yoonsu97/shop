@@ -5,6 +5,7 @@ import com.furniture.shop.category.entity.Category;
 import com.furniture.shop.category.repository.CategoryRepository;
 import com.furniture.shop.product.dto.request.InventoryCreateRequest;
 import com.furniture.shop.product.dto.request.ProductCreateRequest;
+import com.furniture.shop.product.dto.request.ProductSearchCondition;
 import com.furniture.shop.product.dto.response.ProductListResponse;
 import com.furniture.shop.product.dto.response.ProductResponse;
 import com.furniture.shop.product.entity.Inventory;
@@ -13,6 +14,8 @@ import com.furniture.shop.product.entity.ProductImage;
 import com.furniture.shop.product.mapper.ProductMapper;
 import com.furniture.shop.product.repository.ProductRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -62,10 +65,11 @@ public class ProductService {
 
     //상품리스트조회 - 필터/페이징/정렬/검색 기능 추가시 인자 추가
     @Transactional(readOnly = true)
-    public List<ProductListResponse> getAllProducts(){
+    public Page<ProductListResponse> getAllProducts(ProductSearchCondition condition, Pageable pageable){
         Sort sortByCreatedAtDesc = Sort.by(Sort.Direction.DESC, "createdAt"); //등록일 역순
-        List<Product> products = productRepository.findAllByDeletedAtIsNull(sortByCreatedAtDesc); // Repository 호출(삭제된 상품 제외)
-        return products.stream().map(productMapper::toListResponse).toList();
+        Page<Product> products = productRepository.search(condition, pageable); // Repository 호출(삭제된 상품 제외)
+//        List<Product> products = productRepository.findAllByDeletedAtIsNull(sortByCreatedAtDesc); // Repository 호출(삭제된 상품 제외)
+        return products.map(productMapper::toListResponse);
     }
 
 

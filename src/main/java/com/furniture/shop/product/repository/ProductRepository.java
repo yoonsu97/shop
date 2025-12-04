@@ -1,6 +1,9 @@
 package com.furniture.shop.product.repository;
 
+import com.furniture.shop.product.dto.request.ProductSearchCondition;
 import com.furniture.shop.product.entity.Product;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
@@ -12,8 +15,9 @@ import java.util.Optional;
 
 @Repository
 public interface ProductRepository extends JpaRepository<Product, Long>, ProductRepositoryCustom {
+    //Page<Product> search(ProductSearchCondition condition, Pageable pageable);
     //조회시 DB에서 (hard)삭제된 상품 제외
-    List<Product> findAllByDeletedAtIsNull(Sort sortByCreatedAtDesc);
+    //List<Product> findAllByDeletedAtIsNull(Sort sortByCreatedAtDesc);
     Optional<Product> findByIdAndDeletedAtIsNull(Long id);
 
     @Query("""
