@@ -1,84 +1,72 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
-
 <head>
-    <meta charset="UTF-8">
+    <meta charset="UTF-8"/>
     <title>회원가입</title>
 
-    <link rel="stylesheet" th:href="@{/css/login.css}">
-    <link rel="stylesheet" th:href="@{/css/signup.css}">
+    <link rel="stylesheet" th:href="@{/css/signup.css}"/>
 </head>
+<body>
 
-<body oncontextmenu="return false;">
+<div class="signup-container">
 
-<div id="error-toast"
-     th:if="${param.error}"
-     class="show">
-    <span th:text="${param.error}"></span>
-    <button class="toast-close" onclick="closeToast()">×</button>
-</div>
-
-<div class="signup-wrapper">
-
-    <!-- 왼쪽 이미지 -->
-    <div class="signup-left no-select">
-        <button class="back-btn" onclick="history.back()">←</button>
+    <!-- 왼쪽 이미지 영역 -->
+    <div class="signup-left">
+        <img src="/images/no-image.png" class="signup-image" alt="signup-image">
     </div>
 
-    <!-- 오른쪽 -->
+    <!-- 오른쪽 입력폼 영역 -->
     <div class="signup-right">
 
-        <form class="form-box" method="post" th:action="@{/auth/signup}" id="signupForm">
+        <h2 class="title">회원가입</h2>
 
-            <h2>회원가입</h2>
+        <form id="signupForm" action="/auth/signup" method="post">
 
             <!-- 이메일 -->
             <label>이메일</label>
-            <input type="email" id="email" name="email">
-            <div id="emailMsg" class="field-msg"></div>
+            <input type="email" id="email" name="email" placeholder="email@example.com" required>
+            <div class="msg" id="emailMsg"></div>
 
             <!-- 비밀번호 -->
             <label>비밀번호</label>
-            <input type="password" id="password" name="password">
-            <div id="pwMsg" class="field-msg"></div>
+            <input type="password" id="password" name="password" required>
+            <div class="msg" id="passwordMsg"></div>
 
             <!-- 비밀번호 확인 -->
             <label>비밀번호 확인</label>
-            <input type="password" id="passwordConfirm">
-            <div id="pwConfirmMsg" class="field-msg"></div>
+            <input type="password" id="passwordCheck" required>
+            <div class="msg" id="passwordCheckMsg"></div>
 
             <!-- 이름 -->
             <label>이름</label>
-            <input type="text" id="name" name="name">
-            <div id="nameMsg" class="field-msg"></div>
+            <input type="text" id="name" name="name" required>
+            <div class="msg" id="nameMsg"></div>
 
             <!-- 닉네임 -->
             <label>닉네임</label>
-            <input type="text" id="nickname" name="nickname">
-            <div id="nicknameMsg" class="field-msg"></div>
+            <input type="text" id="nickname" name="nickname" required>
+            <div class="msg" id="nicknameMsg"></div>
 
             <!-- 전화번호 -->
             <label>전화번호</label>
-            <input type="text" id="phone" name="phone" maxlength="13" placeholder="010-1234-5678">
-            <div id="phoneMsg" class="field-msg"></div>
+            <input type="text" id="phone" name="phone" placeholder="010-0000-0000" required>
+            <div class="msg" id="phoneMsg"></div>
 
-            <!-- 약관 -->
-            <div class="terms-row">
-                <input type="checkbox" id="termsChk">
-                <label for="termsChk">개인정보 이용에 동의합니다.</label>
+            <!-- 개인정보 동의 -->
+            <div class="agree-row">
+                <input type="checkbox" id="agree">
+                <label for="agree">개인정보 이용에 동의합니다.</label>
             </div>
-            <div id="termsMsg" class="field-msg"></div>
+            <div class="msg" id="agreeMsg"></div>
 
             <!-- 버튼 -->
-            <button type="submit" class="btn-login">회원가입</button>
+            <button type="submit" class="submit-btn">회원가입</button>
 
         </form>
 
     </div>
-
 </div>
 
-<script src="/js/login.js"></script>
 <script src="/js/signup.js"></script>
 
 </body>

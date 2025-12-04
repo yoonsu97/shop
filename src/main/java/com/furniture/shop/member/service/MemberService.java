@@ -73,6 +73,18 @@ public class MemberService {
         }
 
     }
+    public boolean isEmailAvailable(String email) {
+        return !memberRepository.existsByEmail(email);
+    }
+
+    public boolean isNicknameAvailable(String nickname) {
+        return !memberRepository.existsByNickname(nickname);
+    }
+
+    public boolean isPhoneAvailable(String phone) {
+        return !memberRepository.existsByPhone(phone);
+    }
+
     // TODO: [로그인 기능 구현 예정]
     // - email 기반 조회
     // - password matches()
