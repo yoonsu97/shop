@@ -7,6 +7,11 @@ body {
 .page-wrapper {
     width: 1200px;
     margin: 0 auto;
+    min-height: calc(100vh - 280px);
+}
+.page-wrapper .no-data{
+    line-height: 300px;
+    text-align: center;
 }
 
 /* =============================

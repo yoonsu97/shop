@@ -1,6 +1,7 @@
 .main-container {
-    width: 1300px;
-    margin: 30px auto;
+    width: 1200px;
+    margin: 120px auto;
+    min-height: 68vh;
 }
 
 .main-banner img {
