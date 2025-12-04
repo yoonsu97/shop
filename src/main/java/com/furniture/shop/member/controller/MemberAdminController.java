@@ -1,0 +1,39 @@
+package com.furniture.shop.member.controller;
+
+import com.furniture.shop.member.entity.Member;
+import com.furniture.shop.member.service.MemberService;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+
+import java.util.List;
+
+@Controller
+@RequestMapping("/admin/members")
+@RequiredArgsConstructor
+public class MemberAdminController {
+
+    private final MemberService memberService;
+
+    @GetMapping
+    public String memberList(@RequestParam(required = false) String keyword,
+                             @RequestParam(required = false) String role,
+                             Model model) {
+        List<Member> members = memberService.getAdminMemberList(keyword, role);
+
+        model.addAttribute("members", members);
+        model.addAttribute("keyword", keyword);  // 검색 유지
+        model.addAttribute("role", role);        // 필터 유지
+        return "member/admin-list";
+    }
+
+    @GetMapping("/{id}")
+    public String memberDetail(@PathVariable Long id, Model model) {
+        model.addAttribute("member", memberService.getMemberDetail(id));
+        return "member/admin-detail";
+    }
+}
