@@ -5,6 +5,7 @@ import com.furniture.shop.category.entity.Category;
 import com.furniture.shop.category.repository.CategoryRepository;
 import com.furniture.shop.product.dto.request.InventoryCreateRequest;
 import com.furniture.shop.product.dto.request.ProductCreateRequest;
+import com.furniture.shop.product.dto.response.ProductListResponse;
 import com.furniture.shop.product.dto.response.ProductResponse;
 import com.furniture.shop.product.entity.Inventory;
 import com.furniture.shop.product.entity.Product;
@@ -61,10 +62,10 @@ public class ProductService {
 
     //상품리스트조회 - 필터/페이징/정렬/검색 기능 추가시 인자 추가
     @Transactional(readOnly = true)
-    public List<ProductResponse> getAllProducts(){
+    public List<ProductListResponse> getAllProducts(){
         Sort sortByCreatedAtDesc = Sort.by(Sort.Direction.DESC, "createdAt"); //등록일 역순
         List<Product> products = productRepository.findAllByDeletedAtIsNull(sortByCreatedAtDesc); // Repository 호출(삭제된 상품 제외)
-        return productMapper.toProductListResponse(products);
+        return products.stream().map(productMapper::toListResponse).toList();
     }
 
 
@@ -168,10 +169,6 @@ public class ProductService {
         existingProduct.recalculateTotalQuantity();
         return productMapper.toProductResponse(existingProduct);
     }
-
-
-
-
     //상품삭제
     @Transactional  //-- 질문 : 등록처럼 여러단계가 아닌데 transaction 필요??
     public void deleteProduct(Long productId) {

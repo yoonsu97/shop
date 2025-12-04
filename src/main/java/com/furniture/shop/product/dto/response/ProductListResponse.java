@@ -18,7 +18,8 @@ public class ProductListResponse {
     private int price;
     private int totalQuantity;
     private boolean isVisible=true;    //Lombok getter isVisible() vs isIsVisible() 문제 방지
-
+    private Long categoryId;
+    private String categoryName;
     private List<InventoryResponse> inventories;
     private List<String> imageUrls;
     //후순위

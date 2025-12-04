@@ -1,6 +1,7 @@
 package com.furniture.shop.product.controller;
 
 import com.furniture.shop.product.dto.request.ProductCreateRequest;
+import com.furniture.shop.product.dto.response.ProductListResponse;
 import com.furniture.shop.product.dto.response.ProductResponse;
 import com.furniture.shop.product.service.ProductService;
 import lombok.RequiredArgsConstructor;
@@ -25,7 +26,7 @@ public class ProductController {
             //@RequestParam(required = false) String keyword,
             //Pageable pageable,
             Model model) {
-        List<ProductResponse> products = productService.getAllProducts();
+        List<ProductListResponse> products = productService.getAllProducts();
         model.addAttribute("products", products);
         return "product/product-list"; // thymeleaf 뷰 경로
     }

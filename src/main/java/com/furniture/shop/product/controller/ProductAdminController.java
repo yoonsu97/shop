@@ -3,6 +3,7 @@ package com.furniture.shop.product.controller;
 import com.furniture.shop.category.service.CategoryService;
 import com.furniture.shop.product.dto.request.InventoryCreateRequest;
 import com.furniture.shop.product.dto.request.ProductCreateRequest;
+import com.furniture.shop.product.dto.response.ProductListResponse;
 import com.furniture.shop.product.dto.response.ProductResponse;
 import com.furniture.shop.product.entity.Inventory;
 import com.furniture.shop.product.entity.Product;
@@ -30,7 +31,7 @@ public class ProductAdminController {
     /* ============= 상품관리 ============= */
     @GetMapping
     public String getAdminProducts(Model model) {
-        List<ProductResponse> products = productService.getAllProducts();
+        List<ProductListResponse> products = productService.getAllProducts();
         model.addAttribute("products", products);
             return "admin/product/product-list";    // templates/admin/product/product-list.html
     }
@@ -66,6 +67,7 @@ public class ProductAdminController {
         temp.setPrice(product.getPrice());temp.setIsVisible(product.isVisible()); // 기존 엔티티 값으로 초기화
         temp.setCategory(product.getCategory());
         temp.setParentCategory(product.getCategory().getParent());
+        temp.setIsVisible(product.isVisible());
 
 // Inventory 변환
         List<InventoryCreateRequest> options = new ArrayList<>();
@@ -138,8 +140,10 @@ public class ProductAdminController {
 
     /* ============= 상품삭제처리 ============= */
     @PostMapping("/delete")
-    public String deleteProduct(@PathVariable Long productId) {
-        productService.deleteProduct(productId);
+    public String deleteProduct(@RequestParam("productIds") List<Long> productIds) {
+
+        productIds.forEach(productService::deleteProduct);
+
         return "redirect:/admin/products";
     }
 }

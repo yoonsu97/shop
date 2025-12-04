@@ -201,6 +201,7 @@ public class OrderService {
     //마이페이지 - 주문 목록 조회
     @Transactional(readOnly = true)
     public List<OrderListResponse> getMyOrders(Long memberId) {
+
         return orderRepository.findByMemberIdOrderByIdDesc(memberId)
                 .stream()
                 .map(orderMapper::toOrderListResponse)
