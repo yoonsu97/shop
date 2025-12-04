@@ -4,9 +4,11 @@ import com.furniture.shop.order.dto.response.OrderListResponse;
 import com.furniture.shop.order.dto.response.OrderResponse;
 import com.furniture.shop.order.entity.OrderStatus;
 import com.furniture.shop.order.service.OrderService;
+import com.furniture.shop.security.CustomUserDetails;
 import jakarta.persistence.criteria.From;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
@@ -34,9 +36,11 @@ public class OrderAdminController {
 
     /* 관리자 주문 상세 */
     @GetMapping("/{orderId}")
-    public String adminOrderDetail(@PathVariable Long orderId, Model model) {
+    public String adminOrderDetail(@PathVariable Long orderId,
+                                   @AuthenticationPrincipal CustomUserDetails user,
+                                   Model model) {
 
-        OrderResponse response = orderService.getOrderDetail(orderId);
+        OrderResponse response = orderService.getOrderDetail(orderId, user.getMember().getId(), user.getAuthorities());
         model.addAttribute("order", response);
 
         return "order/admin/order-detail";

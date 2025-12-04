@@ -101,7 +101,7 @@
                             <option th:each="s : ${T(com.furniture.shop.order.entity.OrderStatus).values()}"
                                     th:value="${s}"
                                     th:text="${s}"
-                                    th:selected="${o.status != null} ? ${s.equals(o.status)} : false">
+                                    th:selected="${s.name()} == ${o.status.name()}">
                             </option>
                         </select>
                     </td>
@@ -117,16 +117,6 @@
 
             </table>
         </div>
-
-        <!-- 페이징 -->
-        <div class="paging">
-            <a>&laquo;</a>
-            <a class="active">1</a>
-            <a>2</a>
-            <a>3</a>
-            <a>&raquo;</a>
-        </div>
-
     </section>
 
 </div>
