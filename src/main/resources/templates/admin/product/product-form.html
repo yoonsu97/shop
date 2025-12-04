@@ -7,6 +7,7 @@
     <link rel="stylesheet" th:href="@{/css/admin-order.css}">
     <link rel="stylesheet" th:href="@{/css/admin-style.css}">
     <script th:src="@{/js/category.js}"></script>
+    <script th:src="@{/js/product.js}"></script>
 
 </head>
 <body>
@@ -99,10 +100,15 @@
                         <div class="list-box">
                             <table>
                                 <thead>
-                                <tr><th>크기/색상</th><th>재고</th><th>변경재고</th><th></th></tr>
+                                <tr>
+                                    <th></th>
+                                    <th>크기/색상</th>
+                                    <th>재고</th>
+                                </tr>
                                 </thead>
                                 <tbody>
                                 <tr th:each="opt, iter : *{options}">
+                                    <td><button type="button">X</button></td>
                                     <td>
                                         <input type="text" th:field="*{options[__${iter.index}__].optionName}" />
                                     </td>
