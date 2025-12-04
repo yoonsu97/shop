@@ -113,14 +113,16 @@
     </div>
 
     <!-- 취소 버튼 -->
-    <form th:action="@{'/orders/' + ${order.id} + '/cancel'}" method="post">
-        <input type="hidden" name="_method" value="put">
-        <button class="btn-cancel">주문 취소</button>
-    </form>
+    <!-- 상태가 PENDING일 때 정상 취소 버튼 -->
+    <button class="btn-cancel"
+            th:attr="data-status=${order.status}, data-id=${order.id}"
+            onclick="handleCancel(this)">
+        주문 취소
+    </button>
 
 </div>
 
 <div th:insert="~{fragments/footer :: siteFooter}"></div>
-
+    <script th:src="@{/js/order-detail.js}"></script>
 </body>
 </html>

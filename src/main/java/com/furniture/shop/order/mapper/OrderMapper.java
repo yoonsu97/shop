@@ -27,10 +27,11 @@ public interface OrderMapper {
     OrderResponse toOrderResponse(Orders orders);
 
 //    @Mapping(target = "productId", expression = "java(item.getInventory().getProduct().getId())")
-//    @Mapping(target = "productName", expression = "java(item.getInventory().getProduct().getName())")
 //    @Mapping(target = "productImage", qualifiedByName = "thumbnailOrDefault")
 //    @Mapping(target = "optionName", expression = "java(String.valueOf(item.getInventory().getOptionName()))")
-    @Mapping(target = "optionName", source = "inventory.product.name")
+    @Mapping(target = "productName", expression = "java(orderItem.getInventory().getProduct().getName())")
+    @Mapping(target = "optionName",
+            expression = "java(orderItem.getInventory().getOptionName())")
     OrderItemResponse toOrderItemResponse(OrderItem orderItem);
 
     List<OrderItemResponse> toOrderItemResponseList(List<OrderItem> items);
@@ -42,6 +43,7 @@ public interface OrderMapper {
     @Mapping(target = "itemCount", expression = "java(orders.getOrderItems().size())")
     @Mapping(target = "memberEmail", source = "member.email")
     @Mapping(target = "totalPrice", source = "finalPrice")
+    @Mapping(target = "status", source = "status")
     OrderListResponse toOrderListResponse(Orders orders);
 
     // 첫번째 상품명 추출

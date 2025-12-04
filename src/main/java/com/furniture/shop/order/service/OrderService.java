@@ -4,6 +4,7 @@ import com.furniture.shop.cart.entity.Cart;
 import com.furniture.shop.cart.entity.CartItem;
 import com.furniture.shop.cart.repository.CartRepository;
 import com.furniture.shop.cart.service.CartService;
+import com.furniture.shop.global.security.utill.SecurityUtil;
 import com.furniture.shop.global.vo.Address;
 import com.furniture.shop.member.entity.Member;
 import com.furniture.shop.member.repository.MemberRepository;
@@ -21,13 +22,16 @@ import com.furniture.shop.order.repository.DeliveryRepository;
 import com.furniture.shop.product.repository.InventoryRepository;
 import com.furniture.shop.order.repository.OrderRepository;
 import com.furniture.shop.product.entity.Inventory;
+import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.core.GrantedAuthority;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.security.Principal;
 import java.time.LocalDateTime;
+import java.util.Collection;
 import java.util.List;
 
 @Service
@@ -41,6 +45,7 @@ public class OrderService {
     private final DeliveryRepository deliveryRepository;
     private final OrderMapper orderMapper;
     private final CartService cartService;
+    private final SecurityUtil securityUtil;
 
     @Transactional
     public Long createOrderFromCart(Long memberId, OrderCreateRequest request) { //장바구니에서 오더하기
@@ -209,16 +214,31 @@ public class OrderService {
     }
 
     //주문 상세 정보 조회
-    public OrderResponse getOrderDetail(Long orderId) {
+    @Transactional(readOnly = true)
+    public OrderResponse getOrderDetail(
+            Long orderId,
+            Long currentUserId,
+            Collection<? extends GrantedAuthority> authorities
+    ) {
 
         Orders order = orderRepository.findById(orderId)
                 .orElseThrow(() -> new IllegalArgumentException("주문을 찾을 수 없습니다."));
 
-        // 1) Orders → OrderResponse 기본 매핑
+        boolean isOwner = order.getMember().getId().equals(currentUserId);
+        boolean isAdmin = authorities.stream()
+                .anyMatch(auth -> auth.getAuthority().equals("ROLE_ADMIN"));
+
+        if (!isOwner && !isAdmin) {
+            throw new AccessDeniedException("이 주문에 접근할 수 없습니다.");
+        }
+
+        // 1) 기본 매핑
         OrderResponse response = orderMapper.toOrderResponse(order);
 
-        // 2) OrderItems → OrderItemResponse list 매핑
-        response.setOrderItems(orderMapper.toOrderItemResponseList(order.getOrderItems()));
+        // 2) 주문 아이템 매핑
+        response.setOrderItems(
+                orderMapper.toOrderItemResponseList(order.getOrderItems())
+        );
 
         return response;
     }
@@ -240,6 +260,7 @@ public class OrderService {
                 .orElseThrow(() -> new IllegalArgumentException("주문을 찾을 수 없습니다."));
         // 상태 변경
         order.changeStatus(status);
+        orderRepository.save(order);
     }
 
 
@@ -253,3 +274,76 @@ public class OrderService {
         }
     }
 }
+
+//@Transactional(readOnly = true)         //예시
+//public void validateUserOrder(Long orderId, Long memberId, authorities) {
+//    Orders order = orderRepository.findById(orderId)
+//            .orElseThrow(() -> new IllegalArgumentException("주문을 찾을 수 없습니다."));
+//    boolean isAdmin = authorities.stream()
+//            .anyMatch(auth -> auth.getAuthority().equals("ROLE_ADMIN"));
+//
+//    boolean isOwner = order.getAuthor().getId().equals(memberId);
+//    if (!isOwner && !isAdmin) {
+//        throw new AccessDeniedException("이 주문에 접근할 수 없습니다.");
+//    }
+//}
+//
+//
+//
+//
+//@Transactional
+//public void deletePost(Long postId, Long userId, Collection<? extends GrantedAuthority> authorities) {
+//
+//    Post post = postRepository.findById(postId)
+//            .orElseThrow(() -> new PostNotFoundException());
+//
+//    boolean isAdmin = authorities.stream()
+//            .anyMatch(auth -> auth.getAuthority().equals("ROLE_ADMIN"));
+//
+//    boolean isOwner = post.getAuthor().getId().equals(userId);
+//
+//    if (!isOwner && !isAdmin) {
+//        throw new AccessDeniedException("작성자 또는 관리자만 삭제할 수 있습니다.");
+//    }
+//
+//    postRepository.delete(post);
+//}
+//--------
+//@Service
+//@RequiredArgsConstructor
+//@Transactional(readOnly = true) // 기본은 읽기 전용으로 성능 최적화
+//public class BoardService {
+//
+//    private final BoardRepository boardRepository;
+//
+//    @Transactional // 삭제 작업이므로 쓰기 트랜잭션 필요
+//    public void deleteBoard(Long boardId, Member currentMember) {
+//
+//        // 1. 게시글 조회 (없으면 예외 발생)
+//        Board board = boardRepository.findById(boardId)
+//                .orElseThrow(() -> new EntityNotFoundException("해당 게시글이 존재하지 않습니다. ID=" + boardId));
+//
+//        // 2. 권한 검증 로직 (실무 표준)
+//        // 로직: "작성자가 아니면서" AND "관리자도 아니라면" -> 예외 던짐
+//        if (!isWriter(board, currentMember) && !isAdmin(currentMember)) {
+//            throw new AccessDeniedException("삭제 권한이 없습니다."); // 403 Forbidden
+//        }
+//
+//        // 3. 삭제 수행
+//        boardRepository.delete(board);
+//    }
+//
+//    // --- 가독성을 위한 검증 헬퍼 메소드 분리 ---
+//
+//    // 작성자 본인 확인
+//    private boolean isWriter(Board board, Member currentMember) {
+//        // 객체끼리 비교보다는 안전하게 ID(PK) 값으로 비교하는 것이 좋습니다.
+//        return board.getMember().getId().equals(currentMember.getId());
+//    }
+//
+//    // 관리자 여부 확인
+//    private boolean isAdmin(Member currentMember) {
+//        // Role이 ENUM 타입(ROLE_ADMIN)이라고 가정
+//        return currentMember.getRole() == UserRole.ADMIN;
+//    }
+//}
