@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>관리자 회원 관리</title>
+
+    <link rel="stylesheet" th:href="@{/css/frag-style.css}">
+    <link rel="stylesheet" th:href="@{/css/admin-order.css}"> <!-- 주문관리 CSS를 재활용 -->
+</head>
+
+<body>
+<div th:insert="~{fragments/header :: siteHeader}"></div>
+
+<div class="admin-order-container">
+
+    <!-- ==================== LEFT : ADMIN SIDEBAR ==================== -->
+    <aside class="admin-sidebar">
+        <ul>
+            <li><a th:href="@{/admin}">메인 대시보드</a></li>
+
+            <!-- 현재 페이지 -->
+            <li class="active"><a th:href="@{/admin/members}">사용자(회원)관리</a></li>
+
+            <li><a th:href="@{/admin/categories}">카테고리관리</a></li>
+            <li><a th:href="@{/admin/products}">상품관리</a></li>
+            <li><a th:href="@{/admin/orders}">주문관리</a></li>
+        </ul>
+    </aside>
+
+    <!-- ==================== RIGHT : CONTENT ==================== -->
+    <section class="admin-content">
+        <h2>회원 관리</h2>
+
+        <!-- 검색 필터 -->
+        <form method="get" class="filter-box">
+            <div class="filter-row">
+
+                <!-- 키워드 검색 -->
+                <input type="text"
+                       name="keyword"
+                       placeholder="이름 / 이메일 / 닉네임 검색"
+                       th:value="${keyword}">
+
+                <!-- 권한 필터 -->
+                <select name="role">
+                    <option value="">전체 권한</option>
+                    <option value="ROLE_USER" th:selected="${role == 'USER'}">일반회원</option>
+                    <option value="ROLE_ADMIN" th:selected="${role == 'ADMIN'}">관리자</option>
+                </select>
+
+                <button type="submit" class="btn-detail" style="margin-left:10px;">
+                    검색
+                </button>
+            </div>
+        </form>
+
+        <!-- ==================== MEMBER TABLE ==================== -->
+        <div class="order-table-wrapper">
+            <table class="order-table">
+
+                <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>이메일</th>
+                    <th>이름</th>
+                    <th>닉네임</th>
+                    <th>전화번호</th>
+                    <th>권한</th>
+                    <th>회원등급</th>
+                    <th>가입일</th>
+                    <th>관리</th>
+                </tr>
+                </thead>
+
+                <tbody>
+                <tr th:each="m : ${members}">
+                    <td th:text="${m.id}"></td>
+                    <td th:text="${m.email}"></td>
+                    <td th:text="${m.name}"></td>
+                    <td th:text="${m.nickname}"></td>
+                    <td th:text="${m.phone}"></td>
+                    <td th:text="${m.role}"></td>
+                    <td th:text="${m.grade}"></td>
+
+                    <td th:text="${#temporals.format(m.createdAt, 'yyyy-MM-dd')}"></td>
+
+                    <td>
+                        <a class="btn-detail"
+                           th:href="@{'/admin/members/' + ${m.id}}">
+                            상세보기
+                        </a>
+                    </td>
+                </tr>
+                </tbody>
+
+            </table>
+        </div>
+
+        <!-- 페이징 (추후 필요하면 구현) -->
+        <div class="paging">
+            <a>&laquo;</a>
+            <a class="active">1</a>
+            <a>2</a>
+            <a>3</a>
+            <a>&raquo;</a>
+        </div>
+
+    </section>
+
+</div>
+
+<div th:insert="~{fragments/footer :: siteFooter}"></div>
+
+</body>
+</html>
