@@ -29,8 +29,11 @@ public class ProductRepositoryImpl implements ProductRepositoryCustom {
             keyword = "";
         }
 
-        var condition = product.name.containsIgnoreCase(keyword)
-                .or(product.category.name.containsIgnoreCase(keyword));
+        var condition = product.deletedAt.isNull()
+                .and(
+                        product.name.containsIgnoreCase(keyword)
+                                .or(product.category.name.containsIgnoreCase(keyword))
+                );
 
         List<Product> content = queryFactory
                 .selectFrom(product)
