@@ -1,8 +1,10 @@
 package com.furniture.shop.member.service;
 
 import com.furniture.shop.global.auth.entity.RefreshToken;
+//import com.furniture.shop.global.auth.jwt.JwtProvider;
 import com.furniture.shop.global.auth.repository.RefreshTokenRepository;
 //import com.furniture.shop.global.common.exception.CustomException;
+//import com.furniture.shop.global.auth.util.RefreshTokenHashUtil;
 import com.furniture.shop.global.common.exception.*;
 import com.furniture.shop.member.dto.request.LoginRequestDto;
 import com.furniture.shop.member.dto.request.SignupRequestDto;
@@ -18,6 +20,8 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDateTime;
+
 import static com.furniture.shop.global.common.exception.ErrorCode.*; // 코드 간결성 및 가독성 향상 위한 errorcode. 을 생략 가능하다.
 
 @Service
@@ -28,6 +32,9 @@ public class MemberService {
     private final MemberRepository memberRepository;
     private final PasswordEncoder passwordEncoder;
     private final MemberMapper memberMapper;
+//    private final RefreshTokenRepository refreshTokenRepository;
+//    private final JwtProvider jwtProvider;
+
 
     //회원가입.
     public SignupResponseDto signup(SignupRequestDto requestDto) {
@@ -72,19 +79,37 @@ public class MemberService {
     // - SoftDelete 검사
     // - JWT 발급(추가 예정)
 
-    public LoginResponseDto login(LoginRequestDto requestDto) {
-        // 회원조회
-        Member member = memberRepository.findByEmail(requestDto.getEmail())
-                .orElseThrow(() -> new CustomException(MEMBER_NOT_FOUND));
-        // 탈퇴회원인지 확인
-        if (member.isDeleted()) {
-            throw new CustomException(DELETED_MEMBER);
-        }
-        // 비밀번호 검증
-        if (!passwordEncoder.matches(requestDto.getPassword(),member.getPassword())) {
-            throw new CustomException(INVALID_PASSWORD);
-        }
-        // 로그인
-        return new LoginResponseDto(member);
-    }
+//    // JWT 로그인
+//    public LoginResponseDto login(LoginRequestDto requestDto) {
+//        // 회원조회
+//        Member member = memberRepository.findByEmail(requestDto.getEmail())
+//                .orElseThrow(() -> new CustomException(MEMBER_NOT_FOUND));
+//        // 탈퇴회원인지 확인
+//        if (member.isDeleted()) {
+//            throw new CustomException(DELETED_MEMBER);
+//        }
+//        // 비밀번호 검증
+//        if (!passwordEncoder.matches(requestDto.getPassword(),member.getPassword())) {
+//            throw new CustomException(INVALID_PASSWORD);
+//        }
+//        // JWT 발급
+//        String access = jwtProvider.createAccessToken(member.getEmail(), member.getRole().name());
+//        String refresh = jwtProvider.createRefreshToken(member.getEmail());
+//
+//        // Refresh Token은 해싱하여 저장
+//        String refreshHash = RefreshTokenHashUtil.sha256(refresh);
+//
+//        RefreshToken refreshTokenEntity = RefreshToken.builder()
+//                .member(member)
+//                .refreshTokenHash(refreshHash)
+//                // .deviceInfo(null)   // 기기 정보
+//                // .ipAddress(null)    // ip주소
+//                .expiresAt(LocalDateTime.now().plusDays(14))
+//                .build();
+//
+//        refreshTokenRepository.save(refreshTokenEntity);
+//
+//        // 3. 로그인 응답 Dto 반환 (refreshToken 원본은 클라이언트에 전달)
+//        return LoginResponseDto.of(member, access, refresh);
+//    }
 }
