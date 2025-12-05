@@ -1,0 +1,25 @@
+<!-- pagination.html -->
+<div class="pagination" th:fragment="pagenation(page, pageUrl)">
+    <!-- 첫 페이지 -->
+    <a class="first" th:href="@{${pageUrl}(page=0, size=${page.size})}"
+       th:classappend="${page.number == 0} ? 'disabled' : ''"><<</a>
+
+    <!-- 이전 페이지 -->
+    <a th:href="@{${pageUrl}(page=${page.number - 1 < 0 ? 0 : page.number - 1}, size=${page.size})}"
+       th:classappend="${!page.hasPrevious()} ? 'disabled' : ''"><</a>
+
+    <!-- 페이지 번호 -->
+    <span th:each="i : ${#numbers.sequence(0, page.totalPages - 1)}">
+        <a th:href="@{${pageUrl}(page=${i}, size=${page.size})}"
+           th:text="${i + 1}"
+           th:classappend="${i == page.number} ? 'current' : ''"></a>
+    </span>
+
+    <!-- 다음 페이지 -->
+    <a th:href="@{${pageUrl}(page=${page.number + 1 >= page.totalPages ? page.totalPages - 1 : page.number + 1}, size=${page.size})}"
+       th:classappend="${!page.hasNext()} ? 'disabled' : ''">></a>
+
+    <!-- 마지막 페이지 -->
+    <a class="last" th:href="@{${pageUrl}(page=${page.totalPages - 1}, size=${page.size})}"
+       th:classappend="${page.number == page.totalPages - 1} ? 'disabled' : ''">>></a>
+</div>

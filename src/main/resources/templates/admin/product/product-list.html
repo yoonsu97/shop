@@ -21,11 +21,11 @@
                 <form th:action="@{/admin/products}" th:object="${products}" method="get">
                     <select name="searchType">
                         <option value="">전체</option>
-                        <option value="categoryName" th:selected="${searchType == 'category.name'}">카테고리명</option>
+                        <option value="categoryName" th:selected="${searchType == 'categoryName'}">카테고리명</option>
                         <option value="name" th:selected="${searchType == 'name'}">상품명</option>
-                        <option value="isVisible" th:selected="${searchType == isVisible}">사용유무</option>
+<!--                        <option value="isVisible" th:selected="${searchType == isVisible}">사용유무</option>-->
                     </select>
-                    <input type="text" name="keyword" th:value="${keyword}" placeholder="검색어를 입력하세요">
+                    <input type="text" name="keyword" th:value="${param.keyword}" placeholder="검색어를 입력하세요">
 
                     <button type="submit" class="primary">검색</button>
                 </form>
@@ -33,7 +33,7 @@
             <div class="form-list-box">
                 <form id="deleteForm" th:action="@{/admin/products/delete}" method="post">
                     <div class="form-list-top">
-                        <a th:href="@{/admin/products/new}" class="button primary">상품 등록</a>
+                        <button type="button"><a th:href="@{/admin/products/new}" class="button primary">상품 등록</a></button>
                         <button type="button" class="button danger" onclick="deleteSelected()">상품 삭제</button>
                     </div>
                     <div class="list-box">
@@ -52,7 +52,7 @@
                                 </tr>
                             </thead>
                             <tbody>
-                                <tr th:each="product : ${products}">
+                                <tr th:each="product : ${products.content}">
                                     <td>
                                         <input type="checkbox" name="productIds" th:value="${product.id}" class="row-check">
                                     </td>
@@ -75,9 +75,7 @@
                     </div>
                 </form>
             </div>
-            <div class="pagination">
-                페이지네이션
-            </div>
+            <div th:replace="~{fragments/pagination :: pagenation(page=${products}, pageUrl='/admin/products')}"></div>
         </div>
     </section>
     <div th:insert="fragments/footer :: siteFooter"></div>

@@ -3,6 +3,7 @@ package com.furniture.shop.product.controller;
 import com.furniture.shop.category.service.CategoryService;
 import com.furniture.shop.product.dto.request.InventoryCreateRequest;
 import com.furniture.shop.product.dto.request.ProductCreateRequest;
+import com.furniture.shop.product.dto.request.ProductSearchCondition;
 import com.furniture.shop.product.dto.response.ProductListResponse;
 import com.furniture.shop.product.dto.response.ProductResponse;
 import com.furniture.shop.product.entity.Inventory;
@@ -11,6 +12,10 @@ import com.furniture.shop.product.repository.InventoryRepository;
 import com.furniture.shop.product.service.InventoryService;
 import com.furniture.shop.product.service.ProductService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.web.PageableDefault;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
@@ -30,10 +35,15 @@ public class ProductAdminController {
 
     /* ============= 상품관리 ============= */
     @GetMapping
-    public String getAdminProducts(Model model) {
-        List<ProductListResponse> products = productService.getAllProducts();
+    public String getAdminProducts(
+            ProductSearchCondition condition,
+            @PageableDefault(size = 10, sort = "id", direction = Sort.Direction.DESC) Pageable pageable,
+            Model model
+    ) {
+        Page<ProductListResponse> products = productService.getAllProducts(condition, pageable);
         model.addAttribute("products", products);
-            return "admin/product/product-list";    // templates/admin/product/product-list.html
+        model.addAttribute("page", pageable);
+        return "admin/product/product-list";    // templates/admin/product/product-list.html
     }
 
     /* ============= 상품등록 폼 ============= */
