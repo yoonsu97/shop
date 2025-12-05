@@ -108,7 +108,7 @@
                                 </thead>
                                 <tbody>
                                 <tr th:each="opt, iter : *{options}">
-                                    <td><button type="button">X</button></td>
+                                    <td><button type="button" class="remove-btn" onclick="addOptionField()">X</button></td>
                                     <td>
                                         <input type="text" th:field="*{options[__${iter.index}__].optionName}" />
                                     </td>
@@ -128,10 +128,6 @@
                 </div>
             </div>
         </form>
-
-        <div class="pagination">
-            페이지네이션
-        </div>
     </div>
 </section>
 <div th:insert="fragments/footer :: siteFooter"></div>

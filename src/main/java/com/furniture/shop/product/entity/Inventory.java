@@ -1,11 +1,6 @@
 package com.furniture.shop.product.entity;
 
-import com.furniture.shop.category.entity.Category;
 import jakarta.persistence.*;
-import jakarta.validation.constraints.Min;
-import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.NotNull;
-import jakarta.validation.constraints.Size;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
@@ -36,6 +31,11 @@ public class Inventory {
     // 생성자
     public Inventory(Product product, String optionName, int optQuantity) {
         this.product = product;
+        this.optionName = optionName;
+        this.optQuantity = optQuantity;
+    }
+
+    public void update(String optionName, int optQuantity) {
         this.optionName = optionName;
         this.optQuantity = optQuantity;
     }

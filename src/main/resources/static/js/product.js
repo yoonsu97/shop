@@ -33,21 +33,20 @@ function addOptionField() {
 });
 }
 
-// 클릭시 삭제 버튼 이벤트 등록
-document.getElementById("addRowBtn").addEventListener("click", function () {
-    addOptionRow();
-});
-
-function addOptionRow() {
-    const tbody = document.getElementById("optionTableBody");
-    const newRow = document.createElement("tr");
-
-    newRow.innerHTML = `
-        <td><button type="button" class="remove-btn">X</button></td>
-        <td><input type="text" name="options[][optionName]" /></td>
-        <td><input type="text" name="options[][optQuantity]" /></td>
-    `;
-
-    tbody.appendChild(newRow);
-}
+// 클릭시 삭제 버튼 이벤트 등록 - 상단 함수와 중복(?)기능
+// document.getElementById("addRowBtn").addEventListener("click", function () {
+//     addOptionRow();
+// });
+// function addOptionRow() {
+//     const tbody = document.getElementById("optionTableBody");
+//     const newRow = document.createElement("tr");
+//
+//     newRow.innerHTML = `
+//         <td><button type="button" class="remove-btn">X</button></td>
+//         <td><input type="text" name="options[][optionName]" /></td>
+//         <td><input type="text" name="options[][optQuantity]" /></td>
+//     `;
+//
+//     tbody.appendChild(newRow);
+// }
 
