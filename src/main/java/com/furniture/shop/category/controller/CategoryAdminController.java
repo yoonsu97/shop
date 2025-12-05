@@ -1,0 +1,138 @@
+package com.furniture.shop.category.controller;
+
+import com.furniture.shop.category.dto.CategoryCreateRequest;
+import com.furniture.shop.category.dto.CategoryUpdateRequest;
+import com.furniture.shop.category.entity.Category;
+import com.furniture.shop.category.repository.CategoryRepository;
+import com.furniture.shop.category.service.CategoryService;
+import lombok.RequiredArgsConstructor;
+import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.data.domain.Pageable;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.*;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+
+import java.util.List;
+
+@Controller
+@RequiredArgsConstructor
+@RequestMapping("/admin/categories")
+public class CategoryAdminController {
+    private final CategoryService categoryService;
+    private final CategoryRepository categoryRepository;
+
+    // 리스트
+    @GetMapping
+    public String getAdminCategories(
+            Model model,
+            @RequestParam(required = false) String keyword) {
+
+        List<Category> categories =
+                (keyword == null || keyword.isBlank())
+                        ? categoryService.findAllOrdered()
+                        : categoryService.search(keyword);
+
+        model.addAttribute("categories", categories);
+        model.addAttribute("keyword", keyword);
+
+        return "admin/product/category/admin-category-list";
+    }
+
+    // 등록 폼
+    @GetMapping("/new")
+    public String newCategoryForm(Model model) {
+        model.addAttribute("categoryRequest", new CategoryCreateRequest());
+        model.addAttribute("parents", categoryService.firstCategory());
+        return "admin/product/category/admin-category-form";
+    }
+
+    // 등록 처리
+    @PostMapping
+    public String createCategory(@ModelAttribute CategoryCreateRequest request) {
+        categoryService.create(request);
+        return "redirect:/admin/categories";
+    }
+
+    // 수정 폼
+    @GetMapping("/{id}/edit")
+    public String editCategory(@PathVariable Long id, Model model) {
+
+        Category category = categoryRepository.findById(id)
+                .orElseThrow(() -> new IllegalArgumentException("카테고리를 찾을 수 없습니다."));
+
+        CategoryUpdateRequest dto = new CategoryUpdateRequest();
+        dto.setName(category.getName());
+        dto.setParentId(category.getParent() != null ? category.getParent().getId() : null);
+        dto.setSortOrder(category.getSortOrder());
+        dto.setVisible(category.isVisible());
+
+        model.addAttribute("categoryId", category.getId());
+        model.addAttribute("categoryRequest", dto);
+        model.addAttribute("parents",
+                categoryService.firstCategory()
+                        .stream()
+                        .filter(p -> !p.getId().equals(id))
+                        .toList()
+        );
+
+        return "admin/product/category/admin-category-form";
+    }
+
+    // 수정 처리
+    @PutMapping("/{id}")
+    public String updateCategory(@PathVariable Long id,
+                                 @ModelAttribute CategoryUpdateRequest request) {
+        categoryService.update(id, request);
+        return "redirect:/admin/categories";
+    }
+
+    // 개별 삭제
+    @DeleteMapping("/{id}")
+    @ResponseBody  // ← 추가
+    public ResponseEntity<String> deleteCategory(@PathVariable Long id) {
+        try {
+            categoryService.delete(id);
+            return ResponseEntity.ok("카테고리가 삭제되었습니다.");
+        } catch (Exception e) {
+            return ResponseEntity
+                    .status(HttpStatus.CONFLICT)
+                    .body("해당 카테고리에 연결된 상품이 있어 삭제할 수 없습니다.");
+        }
+    }
+
+    // ======= 일괄 처리 (AJAX) =======
+
+    @PostMapping("/bulk-delete")
+    @ResponseBody
+    public ResponseEntity<String> bulkDelete(@RequestBody List<Long> ids) {
+        try {
+            categoryService.bulkDelete(ids);
+            return ResponseEntity.ok("선택한 카테고리가 삭제되었습니다.");
+        } catch (DataIntegrityViolationException e) {
+            // 상품이 묶여 있어서 삭제 불가
+            return ResponseEntity
+                    .status(HttpStatus.CONFLICT)
+                    .body("상품이 등록된 카테고리는 삭제할 수 없습니다.");
+        }
+    } // 일괄 삭제
+
+
+    @PostMapping("/bulk-disable")
+    @ResponseBody
+    public ResponseEntity<String> bulkDisable(@RequestBody List<Long> ids) {
+        categoryService.bulkDisableWithChildren(ids);
+        return ResponseEntity.ok("선택한 카테고리를 미사용 처리했습니다."); // 자식까지 미사용 처리
+    } // flush 자동
+
+
+    @PostMapping("/bulk-enable")
+    @ResponseBody
+    public ResponseEntity<String> bulkEnable(@RequestBody List<Long> ids) {
+        categoryService.bulkEnableWithChildren(ids); // 자식까지 사용 처리
+        return ResponseEntity.ok("선택한 카테고리를 사용 처리했습니다.");
+    } // 일괄 사용
+
+}
