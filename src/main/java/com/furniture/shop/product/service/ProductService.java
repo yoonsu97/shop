@@ -149,7 +149,6 @@ public class ProductService {
                 existingProduct.addInventory(inventory);
             });
         }
-//  test
 
         // ProductImage 변환
         List<ProductImage> images = new ArrayList<>();
