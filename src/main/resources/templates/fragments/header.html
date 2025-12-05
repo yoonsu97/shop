@@ -3,6 +3,7 @@
         <div class="prefix">
             <h1><a th:href="@{/}">🎅 MINIROOM</a></h1>
         </div>
+
         <form th:action="@{/products/search}" method="get" class="header-search-box">
             <input type="text" name="keyword" placeholder="검색어를 입력하세요" />
             <input type="hidden" name="searchType"/>
@@ -11,26 +12,37 @@
 
         <div class="suffix">
             <ul>
-                <!-- 로그인 X -->
-                <li th:if="${#authentication.principal == null}">
+
+                <!-- 🔹 로그인 안한 사용자 -->
+                <li th:if="${#authentication.principal == 'anonymousUser'}">
                     <a th:href="@{/auth/login}">로그인</a>
                 </li>
-                <li th:if="${#authentication.principal == null}">
-                    <a th:href="@{/cart}">장바구니</a>
+                <li th:if="${#authentication.principal == 'anonymousUser'}">
+                    <a th:href="@{/auth/login}">장바구니</a>
                 </li>
 
-                <!-- 로그인 O -->
-                <li th:if="${#authentication.principal != null}">
+                <!-- 🔹 로그인한 일반 사용자 -->
+                <li th:if="${#authentication.principal != 'anonymousUser'}
+                            and ${!#authorization.expression('hasRole(''ADMIN'')')}">
                     <a th:href="@{/members/mypage}">
                         <span th:text="${#authentication.name}"></span> 님
                     </a>
                 </li>
 
-                <li th:if="${#authentication.principal != null}">
+                <li th:if="${#authentication.principal != 'anonymousUser'}
+                            and ${!#authorization.expression('hasRole(''ADMIN'')')}">
                     <a th:href="@{/cart}">장바구니</a>
                 </li>
 
-                <li th:if="${#authentication.principal != null}">
+                <!-- 🔹 관리자 -->
+                <li th:if="${#authorization.expression('hasRole(''ADMIN'')')}">
+                    <a th:href="@{/admin}">
+                        <span th:text="${#authentication.name}"></span>
+                    </a>
+                </li>
+
+                <!-- 🔹 로그아웃 -->
+                <li th:if="${#authentication.principal != 'anonymousUser'}">
                     <form th:action="@{/logout}" method="post">
                         <button type="submit">로그아웃</button>
                     </form>

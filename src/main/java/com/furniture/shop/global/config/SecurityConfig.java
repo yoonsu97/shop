@@ -41,6 +41,9 @@ public class SecurityConfig {
                                 "/",                 // 메인 페이지
                                 "/auth/login",       // 로그인 페이지
                                 "/auth/signup",      // 회원가입 페이지
+                                "/products/**",      // 상품 상세
+                                "/category/**",      // 카테고리 목록/상품
+                                "/auth/api/**",
                                 "/css/**",
                                 "/js/**",
                                 "/images/**",
@@ -50,10 +53,16 @@ public class SecurityConfig {
                         .requestMatchers("/admin/**").hasRole("ADMIN")
                         .anyRequest().authenticated()
                 )
+                /* 🔥 비회원 → 로그인 페이지 말고 메인으로 이동 */
+                .exceptionHandling(ex -> ex
+                        .authenticationEntryPoint((request, response, authException) -> {
+                            response.sendRedirect("/");   // 메인페이지로 이동
+                        })
+                )
 
                 // 세션 기반 로그인(FormLogin)
                 .formLogin(form -> form
-                        .loginPage("/auth/login")            // GET 로그인 페이지
+                        .loginPage("/auth/login")          // GET 로그인 페이지
                         .loginProcessingUrl("/auth/login")   // POST 로그인 처리
                         .usernameParameter("email")
                         .passwordParameter("password")

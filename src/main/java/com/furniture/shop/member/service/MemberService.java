@@ -21,6 +21,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
+import java.util.List;
 
 import static com.furniture.shop.global.common.exception.ErrorCode.*; // 코드 간결성 및 가독성 향상 위한 errorcode. 을 생략 가능하다.
 
@@ -51,7 +52,7 @@ public class MemberService {
         // 저장
         Member saveMember = memberRepository.save(member);
 
-        return  new SignupResponseDto(saveMember);
+        return new SignupResponseDto(saveMember);
     }
 
     // 회원가입 중복검사용
@@ -73,6 +74,49 @@ public class MemberService {
         }
 
     }
+
+    // 이메일 중복검사 api
+    public boolean isEmailAvailable(String email) {
+        return !memberRepository.existsByEmail(email);
+    }
+
+    // 닉네임 중복검사 api
+    public boolean isNicknameAvailable(String nickname) {
+        return !memberRepository.existsByNickname(nickname);
+    }
+
+    // 전화번호 중복검사 api
+    public boolean isPhoneAvailable(String phone) {
+        return !memberRepository.existsByPhone(phone);
+    }
+
+
+    public List<Member> getAdminMemberList(String keyword, String role) {
+
+        // 검색 조건이 완전히 비어 있으면 전체 조회
+        if ((keyword == null || keyword.isBlank()) &&
+                (role == null || role.isBlank())) {
+            return memberRepository.findAll();
+        }
+
+        // role은 String으로 받아오니 Enum으로 변환
+        MemberRole memberRole = null;
+
+        if (role != null && !role.isBlank()) {
+            // "USER" 또는 "ADMIN" → MemberRole.USER, MemberRole.ADMIN
+            memberRole = MemberRole.valueOf(role);
+        }
+
+        // 레포지토리 검색 실행
+        return memberRepository.searchMember(keyword, memberRole);
+    }
+
+    // 관리자 회원 상세조회
+    public Member getMemberDetail(Long id) {
+        return memberRepository.findById(id)
+                .orElseThrow(() -> new CustomException(MEMBER_NOT_FOUND));
+    }
+
     // TODO: [로그인 기능 구현 예정]
     // - email 기반 조회
     // - password matches()

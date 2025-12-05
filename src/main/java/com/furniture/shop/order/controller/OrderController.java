@@ -9,16 +9,21 @@ import com.furniture.shop.order.dto.response.OrderListResponse;
 import com.furniture.shop.order.dto.response.OrderResponse;
 import com.furniture.shop.order.service.OrderService;
 import com.furniture.shop.security.CustomUserDetails;
+import jakarta.persistence.EntityNotFoundException;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.stereotype.Controller;
+import org.springframework.stereotype.Service;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.Collection;
 import java.util.List;
 
 @Slf4j
@@ -96,24 +101,25 @@ public class OrderController {
     }
 
     /* ============= 주문 상세 페이지 ============= */
+
     @GetMapping("/{orderId}")
+//    @PreAuthorize("isAuthenticated() and ((#writer == principal.username) or hasRole('ADMIN'))")
     public String orderDetail(
             @PathVariable Long orderId,
             @AuthenticationPrincipal CustomUserDetails user,
             Model model
     ) {
         try {
-            OrderResponse order = orderService.getOrderDetail(orderId);
-
-            // 본인 주문인지 검사
-            if (!order.getMemberId().equals(user.getMember().getId())) {
-                throw new AccessDeniedException("내 주문만 조회할 수 있습니다.");
-            }
+            OrderResponse order = orderService.getOrderDetail(
+                    orderId,
+                    user.getMember().getId(),
+                    user.getAuthorities()
+            );
 
             model.addAttribute("order", order);
             return "order/member/order-detail";
 
-        } catch (IllegalArgumentException e) {
+        } catch (AccessDeniedException | IllegalArgumentException e) {
             return "redirect:/orders/my";
         }
     }
