@@ -65,6 +65,7 @@
                                     <td th:text="${product.totalQuantity}"></td>
                                     <td th:text="${#numbers.formatDecimal(product.price, 0, 'COMMA', 0, 'POINT')}">129,000</td>
                                     <td th:text="${product.isVisible} ? '사용' : '미사용'"></td>
+<!--                                    <td th:text="${#temporals.format(product.createdAt, 'yyyy.MM.dd HH:mm')}">2025.12.01</td>-->
                                     <td th:text="${#temporals.format(product.createdAt, 'yyyy.MM.dd')}">2025.12.01</td>
                                 </tr>
                                 <tr th:if="${#lists.isEmpty(products)}">

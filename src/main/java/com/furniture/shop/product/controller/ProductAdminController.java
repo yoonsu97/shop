@@ -30,14 +30,14 @@ import java.util.List;
 public class ProductAdminController {
     //생성자 주입
     private final ProductService productService;
-    private final CategoryService cs;
+    private final CategoryService categoryService;
     private final InventoryService inventoryService;
 
     /* ============= 상품관리 ============= */
     @GetMapping
     public String getAdminProducts(
             ProductSearchCondition condition,
-            @PageableDefault(size = 10, sort = "id", direction = Sort.Direction.DESC) Pageable pageable,
+            @PageableDefault(size = 10, sort = "createdAt", direction = Sort.Direction.DESC) Pageable pageable,
             Model model
     ) {
         Page<ProductListResponse> products = productService.getAllProducts(condition, pageable);
@@ -59,7 +59,7 @@ public class ProductAdminController {
         request.getOptions().add(new InventoryCreateRequest()); // 최소 1행 추가
         model.addAttribute("productCreateRequest", request);
 
-        model.addAttribute("firstCg", cs.firstCategory());
+        model.addAttribute("firstCg", categoryService.firstCategory());
 //        model.addAttribute("inventoryName", inventoryService.getInventoryNames());
         System.out.println("---------------11");
         return "admin/product/product-form";
@@ -79,7 +79,8 @@ public class ProductAdminController {
         temp.setParentCategory(product.getCategory().getParent());
         temp.setIsVisible(product.isVisible());
 
-// Inventory 변환
+
+        // Inventory 변환
         List<InventoryCreateRequest> options = new ArrayList<>();
         for (Inventory inv : product.getInventories()) {
             InventoryCreateRequest icr = new InventoryCreateRequest();
@@ -91,41 +92,13 @@ public class ProductAdminController {
 
         model.addAttribute("productCreateRequest", temp);
         model.addAttribute("productId", productId);
-        model.addAttribute("firstCg", cs.firstCategory());
+        model.addAttribute("firstCg", categoryService.firstCategory());
         model.addAttribute("selectedCategory", product.getCategory().getId());
         model.addAttribute("selectedParentCategory", product.getCategory().getParent().getId());
+        model.addAttribute("productInventory", product.getInventories());
 
         return "admin/product/product-form";
     }
-
-//    @GetMapping("/{productId}")
-//    public String editProduct(@PathVariable("productId") Long productId, Model model) {
-//
-//        Product product = productService.updateProduct(productId); // Product 엔티티 가져오기
-//        ProductCreateRequest temp = new ProductCreateRequest();
-//        temp.setCategory(product.getCategory());
-//        temp.setName(product.getName());
-//        temp.setDescription(product.getDescription());
-//        temp.setPrice(product.getPrice());
-//        temp.setParentCategory(product.getCategory());
-//
-//        // ✅ Inventory 변환
-//        List<InventoryCreateRequest> options = new ArrayList<>();
-//        for (Inventory inv : product.getInventories()) {
-//            InventoryCreateRequest icr = new InventoryCreateRequest();
-//            icr.setOptionName(inv.getOptionName());
-//            icr.setOptQuantity(inv.getOptQuantity());
-//            options.add(icr);
-//        }
-//        temp.setOptions(options);
-//
-//        model.addAttribute("productCreateRequest", temp);
-//        model.addAttribute("productId", productId);
-//        model.addAttribute("firstCg", cs.firstCategory());
-//
-//        return "admin/product/product-form";
-//    }
-
 
     /* ============= 상품저장처리 ============= */
     @PostMapping
