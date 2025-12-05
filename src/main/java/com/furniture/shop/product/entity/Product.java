@@ -76,27 +76,11 @@ public class Product extends SoftDeleteEntity {
     }
 
 
-
-    public void updateProduct(
-            String name, String description, int price, boolean isVisible,
-            Category category, List<Inventory> inventories, List<ProductImage> productImages
-    ) {
+    public void updateBasicInfo(String name, String description, int price, Boolean isVisible) {
         this.name = name;
         this.description = description;
         this.price = price;
         this.isVisible = isVisible;
-        this.category = category;
-
-        // 옵션 갱신
-        this.inventories.clear();
-        inventories.forEach(this::addInventory);
-
-        // 이미지 갱신
-        this.productImages.clear();
-        productImages.forEach(this::addProductImage);
-
-        // 총수량 재계산
-        recalculateTotalQuantity();
     }
 
 
@@ -108,7 +92,26 @@ public class Product extends SoftDeleteEntity {
                 .mapToInt(Inventory::getOptQuantity)
                 .sum();
     }
+    public void addInventory(Inventory inventory) {
+        this.inventories.add(inventory);
+        inventory.setProduct(this);
+        recalculateTotalQuantity();
+    }
+    public void removeInventory(Inventory inventory) {
+        this.inventories.remove(inventory);
+        inventory.setProduct(null);
+        recalculateTotalQuantity();
+    }
 
+    //이미지
+    public void addImage(ProductImage image) {
+        this.productImages.add(image);
+        image.setProduct(this);
+    }
+
+    public void clearImages() {
+        this.productImages.clear();
+    }
 
     //연관편의메서드:양방향 연관관계 일관성 유지를 위한 양쪽 값 동시 설정, JPA 연관관계 동기화 보장
 //    public void addCategoryProduct(CategoryProduct categoryProduct) {
@@ -120,25 +123,13 @@ public class Product extends SoftDeleteEntity {
 //        categoryProduct.setProduct(null);
 //    }
 
+//    public void addProductImage(ProductImage productImage){
+//        this.productImages.add(productImage);
+//        productImage.setProduct(this);
+//    }
+//    public void removeProductImage(ProductImage productImage) {
+//        this.productImages.remove(productImage);
+//        productImage.setProduct(null);
+//    }
 
-    public void addProductImage(ProductImage productImage){
-        this.productImages.add(productImage);
-        productImage.setProduct(this);
-    }
-    public void removeProductImage(ProductImage productImage) {
-        this.productImages.remove(productImage);
-        productImage.setProduct(null);
-    }
-
-
-    public void addInventory(Inventory inventory) {
-        this.inventories.add(inventory);
-        inventory.setProduct(this);
-        recalculateTotalQuantity();
-    }
-    public void removeInventory(Inventory inventory) {
-        this.inventories.remove(inventory);
-        inventory.setProduct(null);
-        recalculateTotalQuantity();
-    }
 }

@@ -138,40 +138,64 @@ public class ProductService {
                 .orElseThrow(() -> new RuntimeException("카테고리 없음"));
         existingProduct.setCategory(category);
 
-//        Product product = new Product();
-        // Inventory 변환
-//        List<Inventory> inventories = request.getOptions().stream()
-//                .map(opt -> new Inventory(product, opt.getOptionName(), opt.getOptQuantity()))
-//                .toList();
-        if (request.getOptions() != null) {
-            request.getOptions().forEach(opt -> {
-                Inventory inventory = new Inventory(existingProduct, opt.getOptionName(), opt.getOptQuantity());
-                existingProduct.addInventory(inventory);
-            });
-        }
+        updateInventories(existingProduct, request);
 
-        // ProductImage 변환
-        List<ProductImage> images = new ArrayList<>();
-        if (request.getImageUrls() != null && !request.getImageUrls().isEmpty()) {
-            // 첫 번째 이미지 URL만 사용
-            images.add(new ProductImage(request.getImageUrls().get(0), 0));
-        }
-//        for (int i = 0; i < request.getImageUrls().size(); i++) {
-//            images.add(new ProductImage(request.getImageUrls().get(i), i));
-//        }
+        // 4. 이미지 업데이트
+        updateImages(existingProduct, request);
 
-        existingProduct.updateProduct(
+        // 5. 기본 상품 정보 수정
+        existingProduct.updateBasicInfo(
                 request.getName(),
                 request.getDescription(),
                 request.getPrice(),
-                request.getIsVisible(),
-                request.getCategory(),
-                existingProduct.getInventories(),
-                images
+                request.getIsVisible()
         );
+
         existingProduct.recalculateTotalQuantity();
         return productMapper.toProductResponse(existingProduct);
     }
+    //재고업데이트
+    private void updateInventories(Product product, ProductCreateRequest request) {
+
+        List<Inventory> existingInventories = product.getInventories();
+        List<InventoryCreateRequest> reqInventories = request.getOptions();
+
+        // 기존 옵션 수정
+        int minSize = Math.min(existingInventories.size(), reqInventories.size());
+
+        for (int i = 0; i < minSize; i++) {
+            Inventory existing = existingInventories.get(i);
+            InventoryCreateRequest req = reqInventories.get(i);
+
+            existing.update(req.getOptionName(), req.getOptQuantity());
+        }
+
+        // 추가 옵션
+        if (reqInventories.size() > existingInventories.size()) {
+            for (int i = existingInventories.size(); i < reqInventories.size(); i++) {
+                InventoryCreateRequest req = reqInventories.get(i);
+                product.addInventory(new Inventory(product, req.getOptionName(), req.getOptQuantity()));
+            }
+        }
+
+        // 옵션 삭제
+        while (existingInventories.size() > reqInventories.size()) {
+            existingInventories.remove(existingInventories.size() - 1);
+        }
+    }
+    //이미지 업데이트
+    private void updateImages(Product product, ProductCreateRequest request) {
+        product.clearImages(); // 기존 이미지 제거
+
+        if (request.getImageUrls() != null && !request.getImageUrls().isEmpty()) {
+            for (int i = 0; i < request.getImageUrls().size(); i++) {
+                String url = request.getImageUrls().get(i);
+                product.addImage(new ProductImage(url, i));
+            }
+        }
+    }
+
+
     //상품삭제
     @Transactional  //-- 질문 : 등록처럼 여러단계가 아닌데 transaction 필요??
     public void deleteProduct(Long productId) {
