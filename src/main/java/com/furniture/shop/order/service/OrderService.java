@@ -10,6 +10,7 @@ import com.furniture.shop.member.entity.Member;
 import com.furniture.shop.member.repository.MemberRepository;
 import com.furniture.shop.order.dto.request.OrderCreateRequest;
 import com.furniture.shop.order.dto.request.OrderItemRequest;
+import com.furniture.shop.order.dto.request.OrderSearchCondition;
 import com.furniture.shop.order.dto.response.OrderListResponse;
 import com.furniture.shop.order.dto.response.OrderResponse;
 import com.furniture.shop.order.entity.Delivery;
@@ -22,10 +23,13 @@ import com.furniture.shop.product.repository.InventoryRepository;
 import com.furniture.shop.order.repository.OrderRepository;
 import com.furniture.shop.product.entity.Inventory;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+
 
 import java.util.Collection;
 import java.util.List;
@@ -49,7 +53,7 @@ public class OrderService {
         Member member = memberRepository.findById(memberId)
                 .orElseThrow(() -> new IllegalArgumentException("회원 정보를 찾을 수 없습니다."));
 
-        Address address = request.getAddress();
+//        Address address = request.getAddress();
         Orders order = new Orders(
                 member,
                 request.getAddress(),
@@ -201,12 +205,10 @@ public class OrderService {
 
     //마이페이지 - 주문 목록 조회
     @Transactional(readOnly = true)
-    public List<OrderListResponse> getMyOrders(Long memberId) {
+    public Page<OrderListResponse> getMyOrders(Long memberId, Pageable pageable) {
 
-        return orderRepository.findByMemberIdOrderByIdDesc(memberId)
-                .stream()
-                .map(orderMapper::toOrderListResponse)
-                .toList();
+        return orderRepository.findByMemberIdOrderByIdDesc(memberId, pageable)
+                .map(orderMapper::toOrderListResponse);
     }
 
     //주문 상세 정보 조회
@@ -242,11 +244,9 @@ public class OrderService {
     // ----------------------관리자 ---------------------------------------------------------------//
 
     @Transactional(readOnly = true)
-    public List<OrderListResponse> getAllOrdersForAdmin() {
-        return orderRepository.findAllByOrderByIdDesc()
-                .stream()
-                .map(orderMapper::toOrderListResponse)
-                .toList();
+    public Page<OrderListResponse> getAllOrdersForAdmin(Pageable pageable) {
+        return orderRepository.findAllByOrderByIdDesc(pageable)
+                .map(orderMapper::toOrderListResponse);
     }
 
     @Transactional
@@ -268,6 +268,10 @@ public class OrderService {
         if (!order.getMember().getId().equals(memberId)) {
             throw new AccessDeniedException("이 주문에 접근할 수 없습니다.");
         }
+    }
+
+    public Page<OrderListResponse> searchOrders(OrderSearchCondition condition, Pageable pageable) {
+        return orderRepository.searchOrders(condition, pageable);
     }
 }
 

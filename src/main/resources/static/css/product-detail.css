@@ -149,11 +149,31 @@ body {
     margin-top: 10px;
     padding: 14px 26px;
     border: none;
-    background: #000;
+    background: #444;
     color: #fff;
     font-size: 15px;
     border-radius: 999px;
     cursor: pointer;
+}
+.btn-cart:hover {
+    background: #000;
+}
+
+/* 바로 구매 버튼 */
+.btn-buy {
+    margin-top: 10px;
+    padding: 14px 26px;
+    border: none;
+    background: #444;       /* 장바구니와 구분되게 살짝 회색 */
+    color: #fff;
+    font-size: 15px;
+    border-radius: 999px;
+    cursor: pointer;
+    margin-left: 10px;      /* 두 버튼 간 간격 */
+}
+
+.btn-buy:hover {
+    background: #000;       /* hover 시 강조 */
 }
 
 /* -------------------------- */

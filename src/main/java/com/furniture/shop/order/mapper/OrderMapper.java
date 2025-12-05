@@ -39,7 +39,6 @@ public interface OrderMapper {
     Orders toOrders(OrderCreateRequest request);
     @Mapping(target = "firstThumbnail", expression = "java(getFirstThumbnail(orders))")
     @Mapping(target = "firstItemName", expression = "java(getFirstItemName(orders))")
-    @Mapping(target = "orderDate", expression = "java( orders.getOrderDate().format( java.time.format.DateTimeFormatter.ofPattern(\"yyyy-MM-dd HH:mm\") ) )")
     @Mapping(target = "itemCount", expression = "java(orders.getOrderItems().size())")
     @Mapping(target = "memberEmail", source = "member.email")
     @Mapping(target = "totalPrice", source = "finalPrice")
