@@ -13,6 +13,9 @@ import jakarta.persistence.EntityNotFoundException;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.web.PageableDefault;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.GrantedAuthority;
@@ -22,6 +25,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
+
 
 import java.util.Collection;
 import java.util.List;
@@ -90,11 +94,6 @@ public class OrderController {
 
         // 여기서 바로 꺼내 쓸 수 있음
         Address address = request.getAddress();
-        System.out.println("📌 배송지 ZIPCODE = " + request.getAddress().getZipcode());
-        System.out.println(address.getZipcode());
-        System.out.println(address.getAddress1());
-        System.out.println(address.getAddress2());
-
         Long orderId = orderService.createOrderFromCart(memberId, request);
 
         return "redirect:/orders/" + orderId;
@@ -126,12 +125,14 @@ public class OrderController {
 
     /* ============= 내 주문 목록 페이지 ============= */
     @GetMapping("/my") //
-    public String myOrders(Model model, @AuthenticationPrincipal CustomUserDetails user) {
+    public String myOrders(Model model,
+                           @AuthenticationPrincipal CustomUserDetails user,
+                           @PageableDefault(size = 10) Pageable pageable) {
 
         Long memberId = user.getMember().getId();
-        List<OrderListResponse> orders = orderService.getMyOrders(memberId);
-
+        Page<OrderListResponse> orders = orderService.getMyOrders(memberId, pageable);
         model.addAttribute("orders", orders);
+        model.addAttribute("page", pageable);
 
         return "order/member/order-list";  // templates/order/order-list.html
     }

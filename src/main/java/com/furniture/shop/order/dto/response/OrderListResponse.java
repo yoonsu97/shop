@@ -4,12 +4,14 @@ import com.furniture.shop.order.entity.OrderStatus;
 import lombok.Getter;
 import lombok.Setter;
 
+import java.time.LocalDateTime;
+
 @Getter @Setter
 public class OrderListResponse {
 
     private Long id;
     private String memberEmail;
-    private String orderDate;
+    private LocalDateTime orderDate;
     private OrderStatus status;
 
     private int totalPrice;

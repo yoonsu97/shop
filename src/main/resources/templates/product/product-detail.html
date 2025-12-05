@@ -85,6 +85,7 @@
             <input type="hidden" name="quantity"    id="quantityInput" value="1">
 
             <button type="submit" class="btn-cart">장바구니 담기</button>
+            <button type="button" class="btn-buy" id="buyNowBtn">바로 구매</button>
         </form>
     </div>
 
@@ -135,6 +136,29 @@
                     .catch(() => alert("실패했습니다"));
             });
         });
+        document.getElementById("buyNowBtn").addEventListener("click", buyNow);
+        function buyNow() {
+            const inventoryId = document.getElementById("inventoryIdInput").value;
+            const quantity = document.getElementById("quantityInput").value;
+
+            if (!inventoryId) {
+                alert("옵션을 선택해주세요.");
+                return;
+            }
+
+            const formData = new FormData();
+            formData.append("inventoryId", inventoryId);
+            formData.append("quantity", quantity);
+
+            fetch("/cart/add", {
+                method: "POST",
+                body: formData
+            })
+                .then(() => {
+                    window.location.href = "/orders/new";
+                })
+                .catch(() => alert("바로 구매 처리 실패"));
+        }
     </script>
 
 </main>
@@ -163,6 +187,7 @@
     </div>
 
 </section>
+
 
 <div th:insert="~{fragments/footer :: siteFooter}"></div>
 
