@@ -1,7 +1,7 @@
 /* ================================
    CATEGORY (2 Depth)
 ================================== */
-INSERT INTO category (name, parent_id, sort_order, is_visible)
+INSERT INTO category (name, parent_id, sort_order, visible)
 VALUES
 ('의자', NULL, 1, true),
 ('책상', NULL, 2, true),

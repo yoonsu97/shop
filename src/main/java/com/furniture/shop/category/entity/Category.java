@@ -13,71 +13,61 @@ import java.util.List;
 @Getter
 @NoArgsConstructor
 public class Category extends SoftDeleteEntity {
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
     @Column(nullable = false, length = 255)
-    private String name;    // 자식 카테고리 이름
+    private String name;              // 카테고리명
 
+    // 부모 카테고리 (null 이면 대분류)
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "parent_id")
-    private Category parent;    // 부모 카테고리
+    private Category parent;
 
+    // 자식 카테고리 목록
     @OneToMany(mappedBy = "parent", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<Category> children = new ArrayList<>();
 
+    // 해당 카테고리에 속한 상품들
     @OneToMany(mappedBy = "category")
     private List<Product> products = new ArrayList<>();
 
-
-    //1:N:1
-//    @OneToMany(mappedBy = "category", cascade = CascadeType.ALL, orphanRemoval = true)
-//    private List<CategoryProduct> categoryProducts = new ArrayList<>();
-
+    // 정렬 순서
     @Column(nullable = false)
     private int sortOrder;
 
+    // 노출 여부
     @Column(nullable = false)
-    private boolean isVisible = true;
+    private boolean visible = true;
 
-    //생성자
-    public Category(String name, Category parent, int sortOrder){
+    // 생성자
+    public Category(String name, Category parent, int sortOrder, boolean visible) {
         this.name = name;
         this.parent = parent;
         this.sortOrder = sortOrder;
+        this.visible = visible;
     }
 
     public Category(String name) {
         this.name = name;
     }
 
-
-    //연관편의메서드
-    public void addChild(Category child) {
-        this.children.add(child);
-        child.setParent(this);
-    }
-    public void removeChild(Category child) {
-        this.children.remove(child);
-        child.setParent(null);
-    }
-
-
-//    public void addCategoryProduct(CategoryProduct categoryProduct) {
-//        this.categoryProducts.add(categoryProduct);
-//        categoryProduct.setCategory(this);
-//    }
-//    public void removeCategoryProduct(CategoryProduct categoryProduct) {
-//        this.categoryProducts.remove(categoryProduct);
-//        categoryProduct.setCategory(null);
-//    }
-
-
+    // 부모 설정
     public void setParent(Category parent) {
         this.parent = parent;
-        if (!parent.getChildren().contains(this)) {
-            parent.getChildren().add(this);
-        }
+    }
+
+    public void setVisible(boolean visible) {
+        this.visible = visible;
+    }
+
+    // 카테고리 수정
+    public void updateCategory(String name, Category parent, int sortOrder, boolean visible) {
+        this.name = name;
+        this.parent = parent;
+        this.sortOrder = sortOrder;
+        this.visible = visible;
     }
 }
