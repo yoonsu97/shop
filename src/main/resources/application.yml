@@ -15,3 +15,11 @@ spring:
   data:
     redis:
       password: rdspw0d#
+
+toss:
+  secret-key: test_sk_ma60RZblrqyDozgDjxZ6rwzYWBn1
+  client-key: test_ck_QbgMGZzorzjyYGX9PxZLrl5E1em4
+
+kakao:
+  admin-key: test_admin_key
+  cid: TC0ONETIME

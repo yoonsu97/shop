@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Title</title>
+    <script>
+function toassCall(token, paymentKey, orderId, amount){
+    fetch("https://api.tosspayments.com/v1/payments/confirm", {
+        method: "POST",
+        headers: {
+            //"Content-Type": "application/json",
+            "Authorization": "Bearer " + token
+        },
+        body: JSON.stringify({
+            paymentKey: paymentKey,
+            orderId: orderId,
+            amount: amount
+        })
+    })
+    .then(res => res.json())
+    .then(data => console.log(data));
+}
+    </script>
+</head>
+<body>
+<form action="" method="post"><!-- form header X -->
+    paymentKey: <input type="text" name="paymentKey">
+    orderId: <input type="text" name="orderId">
+    amount: <input type="text" name="amount">
+</form>
+</body>
+</html>

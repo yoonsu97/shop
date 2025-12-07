@@ -57,7 +57,6 @@ public class CartService {
     public CartResponse getCartResponse(Long memberId) {
 
         Cart cart = getCart(memberId);
-
         // CartMapper 가 Cart → CartResponse 전체 변환
         return cartMapper.toCartResponse(cart);
     }

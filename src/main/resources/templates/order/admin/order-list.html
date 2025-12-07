@@ -60,8 +60,8 @@
                 <!-- 검색 기준 -->
                 <select name="searchType"
                         style="padding: 6px 10px; border: 1px solid #ccc; border-radius: 6px;">
-                    <option value="email" th:selected="${condition.searchType == 'email'}">이메일</option>
                     <option value="product" th:selected="${condition.searchType == 'product'}">상품명</option>
+                    <option value="email" th:selected="${condition.searchType == 'email'}">이메일</option>
                 </select>
 
                 <input type="text"
