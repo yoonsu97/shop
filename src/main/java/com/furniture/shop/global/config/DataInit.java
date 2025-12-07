@@ -4,6 +4,8 @@ import com.furniture.shop.member.entity.Member;
 import com.furniture.shop.member.entity.MemberGrade;
 import com.furniture.shop.member.entity.MemberRole;
 import com.furniture.shop.member.repository.MemberRepository;
+import com.furniture.shop.payment.entity.PaymentMethod;
+import com.furniture.shop.payment.repository.PaymentMethodRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -15,6 +17,7 @@ public class DataInit implements CommandLineRunner {
 
     private final MemberRepository memberRepository;
     private final PasswordEncoder passwordEncoder;
+    private final PaymentMethodRepository paymentMethodRepository;
 
     @Override
     public void run(String... args) throws Exception {
@@ -50,5 +53,21 @@ public class DataInit implements CommandLineRunner {
             memberRepository.save(user);
             System.out.println(">>> 일반 사용자 계정 생성 완료: user@test.com / 1234");
         }
+        //PaymentMethod 초기 데이터 생성
+        createPaymentMethod("토스페이", "TOSS");
+        createPaymentMethod("카카오페이", "KAKAO");
+    }
+    private void createPaymentMethod(String name, String code) {
+        if (!paymentMethodRepository.existsByCode(code)) {
+            paymentMethodRepository.save(
+                    PaymentMethod.builder()
+                            .name(name)
+                            .code(code)
+                            .active(true)
+                            .build()
+            );
+            System.out.println(">>> PaymentMethod 생성 완료: " + name + " (" + code + ")");
+        }
     }
 }
+

@@ -75,7 +75,7 @@ public class OrderService {
         // 5) CartItem → OrderItem 변환
         for (CartItem cartItem : cartItems) {
             Inventory inventory = cartItem.getInventory();
-            inventory.decreaseStock(cartItem.getQuantity()); // 재고 차감
+//            inventory.decreaseStock(cartItem.getQuantity()); // PG 사 연결하면서 재고차감 시점 변경됨
             int orderPrice = cartItem.getPrice();
 
             OrderItem orderItem = new OrderItem(
@@ -92,7 +92,7 @@ public class OrderService {
         deliveryRepository.save(delivery);
 
         //orderRepository.save(order);
-        cart.clearItems();
+//        cart.clearItems();
 
         return order.getId();
     }
@@ -148,11 +148,9 @@ public class OrderService {
         Member member = memberRepository.findById(memberId)
                 .orElseThrow(() -> new IllegalArgumentException("회원 정보를 찾을 수 없습니다."));
 
-        Address address = request.getAddress();
         Orders order = new Orders(
                 member,
-                address,
-
+                request.getAddress(),
                 request.getReceiverName(),
                 request.getReceiverPhone()
         );
@@ -162,21 +160,18 @@ public class OrderService {
         if (request.getItems() == null || request.getItems().isEmpty()) {
             throw new IllegalArgumentException("주문 상품이 없습니다.");
         }
-
         for (OrderItemRequest itemReq : request.getItems()) {
-
             Inventory inventory = inventoryRepository.findById(itemReq.getInventoryId())
                     .orElseThrow(() -> new IllegalArgumentException("해당 옵션 상품을 찾을 수 없습니다."));
 
             // 재고 차감
-            inventory.decreaseStock(itemReq.getQuantity());
+            //inventory.decreaseStock(itemReq.getQuantity()); // PG 사 연결하면서 재고차감 시점 변경됨
             int orderPrice = inventory.getProduct().getPrice(); // 현재 상품 가격 기준
             OrderItem orderItem = new OrderItem(
                     inventory,
                     itemReq.getQuantity(),
                     orderPrice
             );
-
             order.addOrderItem(orderItem);
         }
 
@@ -239,6 +234,12 @@ public class OrderService {
         );
 
         return response;
+    }
+
+    @Transactional(readOnly = true)   //결제 요청용 메서드라 접근 권한 체크는 하지말자 ??
+    public Orders getOrder(Long orderId) {
+        return orderRepository.findById(orderId)
+                .orElseThrow(() -> new IllegalArgumentException("주문을 찾을 수 없습니다. id=" + orderId));
     }
 
     // ----------------------관리자 ---------------------------------------------------------------//

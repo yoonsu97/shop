@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Toss 결제</title>
+    <script src="https://js.tosspayments.com/v1"></script>
+</head>
+
+<body>
+<h2></h2>
+
+<script th:inline="javascript">
+
+    const clientKey = [[${@environment.getProperty('toss.client-key')}]];
+    const tossPayments = TossPayments(clientKey);
+
+    const orderId = "ORDER-" + [[${order.id}]] + "-" + Date.now();
+    const amount = [[${order.finalPrice}]];
+
+    tossPayments.requestPayment("카드", {
+        amount: amount,
+        orderId: orderId,
+        orderName: "가구 주문 [[${order.id}]]",
+
+        // 🔥 파라미터 절대 직접 붙이면 안 됨!!!
+        successUrl: window.location.origin + "/payments/toss/success",
+        failUrl: window.location.origin + "/payments/toss/fail",
+    });
+
+</script>
+
+</body>
+</html>
