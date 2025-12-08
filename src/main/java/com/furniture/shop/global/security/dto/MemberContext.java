@@ -16,18 +16,18 @@ public class MemberContext implements Serializable {
     private Long id;
     private String email;
     private String nickname;
-    private String name;
-    private String phone;
-    private MemberGrade grade;
+    //private String name;
+    //private String phone;
+    //private MemberGrade grade;
     private MemberRole role;
 
     public MemberContext(Member member) { // 엔티티 -> 디티오 변환
         this.id = member.getId();
         this.email = member.getEmail();
         this.nickname = member.getNickname();
-        this.name = member.getName();
-        this.phone = member.getPhone();
-        this.grade = member.getGrade();
+        //this.name = member.getName();
+        //this.phone = member.getPhone();
+        //this.grade = member.getGrade();
         this.role = member.getRole();
 
 

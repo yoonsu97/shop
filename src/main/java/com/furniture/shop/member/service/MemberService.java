@@ -8,6 +8,8 @@ import com.furniture.shop.global.auth.repository.RefreshTokenRepository;
 import com.furniture.shop.global.common.exception.*;
 import com.furniture.shop.member.dto.request.LoginRequestDto;
 import com.furniture.shop.member.dto.request.SignupRequestDto;
+import com.furniture.shop.member.dto.request.UpdateMemberRequestDto;
+import com.furniture.shop.member.dto.request.UpdatePasswordRequestDto;
 import com.furniture.shop.member.dto.response.LoginResponseDto;
 import com.furniture.shop.member.dto.response.SignupResponseDto;
 import com.furniture.shop.member.entity.Member;
@@ -15,6 +17,7 @@ import com.furniture.shop.member.entity.MemberGrade;
 import com.furniture.shop.member.entity.MemberRole;
 import com.furniture.shop.member.mapper.MemberMapper;
 import com.furniture.shop.member.repository.MemberRepository;
+import org.springframework.security.core.parameters.P;
 import org.springframework.transaction.annotation.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -22,6 +25,7 @@ import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.UUID;
 
 import static com.furniture.shop.global.common.exception.ErrorCode.*; // 코드 간결성 및 가독성 향상 위한 errorcode. 을 생략 가능하다.
 
@@ -116,6 +120,90 @@ public class MemberService {
         return memberRepository.findById(id)
                 .orElseThrow(() -> new CustomException(MEMBER_NOT_FOUND));
     }
+
+    // 회원 수정
+    @Transactional
+    public void updateMember(Long memberId, UpdateMemberRequestDto dto) {
+
+        Member member = memberRepository.findById(memberId)
+                .orElseThrow(() -> new CustomException(MEMBER_NOT_FOUND));
+
+        if (member.isDeleted()) {
+            throw new CustomException(DELETED_MEMBER);
+        }
+
+        // 닉네임 중복 검사 (자기 자신 제외)
+        if (!member.getNickname().equals(dto.getNickname()) &&
+                memberRepository.existsByNickname(dto.getNickname())) {
+            throw new CustomException(ErrorCode.NICKNAME_ALREADY_EXISTS);
+        }
+
+        // 전화번호 중복 검사
+        if (!member.getPhone().equals(dto.getPhone()) &&
+                memberRepository.existsByPhone(dto.getPhone())) {
+            throw new CustomException(ErrorCode.PHONE_ALREADY_EXISTS);
+        }
+
+        // 실제 저장
+        member.updateNickname(dto.getNickname());
+        member.updatePhone(dto.getPhone());
+    }
+
+    // 비밀번호 수정
+    @Transactional
+    public void updatePassword(Long memberId, UpdatePasswordRequestDto dto) {
+
+        Member member = memberRepository.findById(memberId)
+                .orElseThrow(() -> new CustomException(MEMBER_NOT_FOUND));
+
+        if (member.isDeleted()) {
+            throw new CustomException(DELETED_MEMBER);
+        }
+
+        // 현재 비밀번호 확인
+        if (!passwordEncoder.matches(dto.getCurrentPassword(), member.getPassword())) {
+            throw new CustomException(INVALID_PASSWORD);
+        }
+
+        // 새 비밀번호 저장
+        member.updatePassword(passwordEncoder.encode(dto.getNewPassword()));
+    }
+
+    @Transactional
+    public String resetPassword(String email) {
+        Member member = memberRepository.findByEmail(email)
+                .orElseThrow(() -> new CustomException(MEMBER_NOT_FOUND));
+
+        if (member.isDeleted()) {
+            throw new CustomException(DELETED_MEMBER);
+        }
+
+        // 임시 비밀번호 생성 (8자리)
+        String temPw = UUID.randomUUID().toString().substring(0, 8);
+
+        // 새 비밀번호 암호화
+        member.updatePassword(passwordEncoder.encode(temPw));
+
+        return temPw;
+    }
+
+    // 회원 탈퇴
+    public void deleteMember(Long memberId) {
+
+        Member member = memberRepository.findById(memberId)
+                .orElseThrow(() -> new CustomException(ErrorCode.MEMBER_NOT_FOUND));
+
+        if (member.isDeleted()) {
+            throw new CustomException(ErrorCode.DELETED_MEMBER);
+        }
+
+        // TODO: 주문 진행 중이면 탈퇴 불가 처리 예정
+
+        member.softDelete(); // SoftDeleteEntity에 있는 deletedAt 기록
+    }
+
+
+
 
     // TODO: [로그인 기능 구현 예정]
     // - email 기반 조회

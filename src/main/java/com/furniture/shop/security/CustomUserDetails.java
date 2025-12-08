@@ -44,7 +44,11 @@ public class CustomUserDetails implements UserDetails, Serializable {
     @Override public boolean isCredentialsNonExpired() { return true; }
     @Override public boolean isEnabled() { return true; }
 
-    public MemberContext getMember() {
-        return member;
-    }
+    public Long getMemberId() { return member.getId(); }
+
+    public String getEmail() { return member.getEmail(); }
+
+    public String getNickname() { return member.getNickname(); }
+
+    public MemberContext getMember() { return member; }
 }

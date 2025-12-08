@@ -11,8 +11,8 @@ public class UpdateMemberRequestDto {
     // 회원정보 수정용
     private String nickname;
 
-    @Email
-    private String email;
+//    @Email
+//    private String email;
 
     private String phone;
 }
