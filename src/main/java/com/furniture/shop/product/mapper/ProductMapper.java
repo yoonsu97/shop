@@ -45,6 +45,7 @@ public interface ProductMapper {
     @Mapping(target = "categoryId", source = "category.id")
     @Mapping(target = "categoryName", source = "category.name")
     @Mapping(source = "productImages", target = "imageUrls", qualifiedByName = "mapImagesToUrls")
+    @Mapping(target = "totalQuantity", expression = "java(product.getInventories() != null ? product.getInventories().stream().mapToInt(inv -> inv.getOptQuantity()).sum(): 0)")
     ProductListResponse toListResponse(Product product);
 
     @Mapping(source = "productImages", target = "imageUrls", qualifiedByName = "mapImagesToUrls")
