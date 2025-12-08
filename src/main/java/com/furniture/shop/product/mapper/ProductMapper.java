@@ -13,6 +13,7 @@ import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 import org.mapstruct.Named;
 import org.mapstruct.ReportingPolicy;
+import org.springframework.data.domain.Page;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -38,7 +39,7 @@ public interface ProductMapper {
     }
     // 단건
     @Mapping(source = "inventories", target = "inventories")
-    @Mapping(source = "productImages", target = "imageUrls", qualifiedByName = "mapImagesToUrls")
+//    @Mapping(source = "productImages", target = "imageUrls", qualifiedByName = "mapImagesToUrls")
     ProductResponse toProductResponse(Product product);
 
     ProductCreateRequest toCreateRequest(Product product);
@@ -50,7 +51,10 @@ public interface ProductMapper {
 
     @Mapping(source = "productImages", target = "imageUrls", qualifiedByName = "mapImagesToUrls")
     //@Mapping(source = "isVisible", target = "visible")
-    List<ProductResponse> toProductListResponse(List<Product> products);
+//    List<ProductResponse> toProductListResponse(List<Product> products);
+    default Page<ProductListResponse> toProductListResponses(Page<Product> products) {
+        return products.map(this::toListResponse);
+    }
 
 
     InventoryResponse toInventoryResponse(Inventory inventory);
