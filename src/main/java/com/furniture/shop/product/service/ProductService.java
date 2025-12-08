@@ -26,6 +26,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
+import java.io.File;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
@@ -172,10 +173,22 @@ public class ProductService {
 
     //상품수정
     @Transactional
-    public ProductResponse updateProduct(Long productId, ProductCreateRequest request) {
+    public ProductResponse updateProduct(Long productId, MultipartFile image, ProductCreateRequest request) {
+        String imgUrl = null;
+        try {
+            imgUrl = fileUtil.saveFile(image);
+        } catch (IOException e) {
+            throw new RuntimeException(e);
+        }
+
         // 기존 상품 조회
         Product existingProduct = productRepository.findById(productId)
                 .orElseThrow(() -> new RuntimeException("존재하지 않는 상품입니다."));
+
+        File file = new File(existingProduct.getImageUrl());
+        if(file.exists()) {
+            file.deleteOnExit();
+        }
 
 
         // 카테고리 조회 (단일 카테고리 기준으로 수정)
@@ -193,7 +206,8 @@ public class ProductService {
                 request.getName(),
                 request.getDescription(),
                 request.getPrice(),
-                request.getIsVisible()
+                request.getIsVisible(),
+                imgUrl
         );
 
         existingProduct.recalculateTotalQuantity();
