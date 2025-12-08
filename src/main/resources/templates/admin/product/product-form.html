@@ -17,7 +17,7 @@
     <div class="form-wrap">
         <h1>상품 등록</h1>
 
-        <form th:action="@{/admin/products}" th:object="${productCreateRequest}" method="post">
+        <form th:action="@{/admin/products}" th:object="${productCreateRequest}" method="post" enctype="multipart/form-data">
             <input type="hidden" th:field="*{id}" />
 
             <!-- ⭐ 수정모드에서 기존 소분류 값을 읽기 위해 필요 -->
@@ -27,7 +27,7 @@
                 <div class="prefix">
                     <h4>상품이미지</h4>
                     <img src="" alt="상품대표 이미지">
-                    <button>이미지 추가</button>
+                    <input type="file">
                 </div>
 
                 <div class="suffix">
@@ -67,10 +67,10 @@
                             <li>
                                 <h4>판매상태 (isVisible)</h4>
                                 <div class="radio-box">
-                                    <input type="radio" id="visible" th:field="*{isVisible}" th:value="true"/>
+                                    <input type="radio" th:field="*{isVisible}" th:value="true"/>
                                     <label for="visible">판매중</label>
 
-                                    <input type="radio" id="invisible" th:field="*{isVisible}" th:value="false" />
+                                    <input type="radio" th:field="*{isVisible}" th:value="false" />
                                     <label for="invisible">미판매중</label>
                                 </div>
                             </li>

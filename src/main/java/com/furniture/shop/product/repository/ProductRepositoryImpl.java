@@ -2,9 +2,11 @@ package com.furniture.shop.product.repository;
 
 
 import com.furniture.shop.category.entity.QCategory;
+import com.furniture.shop.global.security.util.SecurityUtil;
 import com.furniture.shop.product.dto.request.ProductSearchCondition;
 import com.furniture.shop.product.entity.Product;
 import com.furniture.shop.product.entity.QProduct;
+import com.furniture.shop.security.CustomUserDetails;
 import com.querydsl.core.BooleanBuilder;
 import com.querydsl.core.types.Predicate;
 import com.querydsl.jpa.impl.JPAQueryFactory;
@@ -26,14 +28,16 @@ import static com.furniture.shop.product.entity.QProduct.product;
 public class ProductRepositoryImpl implements ProductRepositoryCustom {
 
     private final JPAQueryFactory queryFactory;
+    private final SecurityUtil securityUtil;
+
 
     @Override
-    public Page<Product> search(ProductSearchCondition condition, Pageable pageable) {
+    public Page<Product> search(CustomUserDetails customUserDetails, ProductSearchCondition condition, Pageable pageable) {
 
         QProduct product = QProduct.product;
         QCategory category = QCategory.category;
 
-        BooleanBuilder builder = createSearchCondition(condition);
+        BooleanBuilder builder = createSearchCondition(customUserDetails, condition);
 
         List<Product> content = queryFactory
                 .selectFrom(product)
@@ -54,10 +58,10 @@ public class ProductRepositoryImpl implements ProductRepositoryCustom {
         return new PageImpl<>(content, pageable, total);
     }
 
-    private BooleanBuilder createSearchCondition(ProductSearchCondition condition) {
+    private BooleanBuilder createSearchCondition(CustomUserDetails customUserDetails, ProductSearchCondition condition) {
         BooleanBuilder builder = new BooleanBuilder();
 
-        builder.and(product.deletedAt.isNull());
+        boolean isAdmin = securityUtil.isAdmin(customUserDetails.getAuthorities());
 
         //키워드 검색
 //         해당값 전달
@@ -81,6 +85,10 @@ public class ProductRepositoryImpl implements ProductRepositoryCustom {
                         builder.and(product.name.containsIgnoreCase(condition.getKeyword()));
                 }
             }
+        }
+        if(!isAdmin){ //관리자가 아닐떄(=사용자일때)
+            builder.and(product.isVisible.isTrue());
+            builder.and(product.deletedAt.isNull());
         }
         return builder;
     }

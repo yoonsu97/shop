@@ -4,6 +4,7 @@ import com.furniture.shop.category.service.CategoryService;
 import com.furniture.shop.product.dto.request.InventoryCreateRequest;
 import com.furniture.shop.product.dto.request.ProductCreateRequest;
 import com.furniture.shop.product.dto.request.ProductSearchCondition;
+import com.furniture.shop.product.dto.response.InventoryResponse;
 import com.furniture.shop.product.dto.response.ProductListResponse;
 import com.furniture.shop.product.dto.response.ProductResponse;
 import com.furniture.shop.product.entity.Inventory;
@@ -11,11 +12,13 @@ import com.furniture.shop.product.entity.Product;
 import com.furniture.shop.product.repository.InventoryRepository;
 import com.furniture.shop.product.service.InventoryService;
 import com.furniture.shop.product.service.ProductService;
+import com.furniture.shop.security.CustomUserDetails;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.web.PageableDefault;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
@@ -33,14 +36,15 @@ public class ProductAdminController {
     private final CategoryService categoryService;
     private final InventoryService inventoryService;
 
-    /* ============= 상품관리 ============= */
+    /* ============= 상품관리(목록) ============= */
     @GetMapping
     public String getAdminProducts(
+            @AuthenticationPrincipal CustomUserDetails customUserDetails,
             ProductSearchCondition condition,
             @PageableDefault(size = 10, sort = "createdAt", direction = Sort.Direction.DESC) Pageable pageable,
             Model model
     ) {
-        Page<ProductListResponse> products = productService.getAllProducts(condition, pageable);
+        Page<ProductListResponse> products = productService.getAllProducts(customUserDetails, condition, pageable);
         model.addAttribute("products", products);
         model.addAttribute("page", pageable);
         return "admin/product/product-list";    // templates/admin/product/product-list.html
@@ -67,9 +71,9 @@ public class ProductAdminController {
 
     /* ============= 상품수정 폼 ============= */
     @GetMapping("/{productId}")
-    public String editProduct(@PathVariable("productId") Long productId, Model model) {
+    public String editProduct(@AuthenticationPrincipal CustomUserDetails customUserDetails, @PathVariable("productId") Long productId, Model model) {
 
-        Product product = productService.getProductEntity(productId); // 엔티티 가져오기
+        ProductResponse product = productService.getProductEntity(customUserDetails, productId); // 엔티티 가져오기
         ProductCreateRequest temp = new ProductCreateRequest();
         temp.setId(product.getId());
         temp.setName(product.getName());
@@ -82,7 +86,7 @@ public class ProductAdminController {
 
         // Inventory 변환
         List<InventoryCreateRequest> options = new ArrayList<>();
-        for (Inventory inv : product.getInventories()) {
+        for (InventoryResponse inv : product.getInventories()) {
             InventoryCreateRequest icr = new InventoryCreateRequest();
             icr.setOptionName(inv.getOptionName());
             icr.setOptQuantity(inv.getOptQuantity());
