@@ -3,6 +3,7 @@ package com.furniture.shop.product.service;
 import com.furniture.shop.category.entity.Category;
 //import com.furniture.shop.category.entity.CategoryProduct;
 import com.furniture.shop.category.repository.CategoryRepository;
+import com.furniture.shop.global.common.FileUtil;
 import com.furniture.shop.product.dto.request.InventoryCreateRequest;
 import com.furniture.shop.product.dto.request.ProductCreateRequest;
 import com.furniture.shop.product.dto.request.ProductSearchCondition;
@@ -19,7 +20,9 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.multipart.MultipartFile;
 
+import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
@@ -30,7 +33,7 @@ public class ProductService {
     private final ProductRepository productRepository;
     private final ProductMapper productMapper;
     private final CategoryRepository categoryRepository;
-
+    private final FileUtil fileUtil;
     //상품개별조회
     @Transactional(readOnly = true)
     public ProductResponse getProduct(Long id) {
@@ -75,7 +78,15 @@ public class ProductService {
 
     //상품등록
     @Transactional
-    public ProductResponse createProduct(ProductCreateRequest request){
+    public ProductResponse createProduct(MultipartFile image, ProductCreateRequest request){
+
+        String imgUrl = null;
+        try {
+            imgUrl = fileUtil.saveFile(image);
+        } catch (IOException e) {
+            throw new RuntimeException(e);
+        }
+
         Category category = categoryRepository
                 .findByParentNameAndName(
                         request.getParentCategory().getName(), // String으로 변환
@@ -87,6 +98,7 @@ public class ProductService {
 
         //Product 엔티티 객체 생성 - ProductCreateRequest DTO에서 받은 데이터를 기반
         Product product = Product.builder()
+                .imageUrl(imgUrl)
                 .name(request.getName())
                 .description(request.getDescription())
                 .price(request.getPrice())
@@ -187,12 +199,12 @@ public class ProductService {
     private void updateImages(Product product, ProductCreateRequest request) {
         product.clearImages(); // 기존 이미지 제거
 
-        if (request.getImageUrls() != null && !request.getImageUrls().isEmpty()) {
-            for (int i = 0; i < request.getImageUrls().size(); i++) {
-                String url = request.getImageUrls().get(i);
-                product.addImage(new ProductImage(url, i));
-            }
-        }
+//        if (request.getImageUrls() != null && !request.getImageUrls().isEmpty()) {
+//            for (int i = 0; i < request.getImageUrls().size(); i++) {
+//                String url = request.getImageUrls().get(i);
+//                product.addImage(new ProductImage(url, i));
+//            }
+//        }
     }
 
 

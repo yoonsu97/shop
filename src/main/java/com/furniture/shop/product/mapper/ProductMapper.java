@@ -38,7 +38,7 @@ public interface ProductMapper {
     }
     // 단건
     @Mapping(source = "inventories", target = "inventories")
-    @Mapping(source = "productImages", target = "imageUrls", qualifiedByName = "mapImagesToUrls")
+//    @Mapping(source = "productImages", target = "imageUrls", qualifiedByName = "mapImagesToUrls")
     ProductResponse toProductResponse(Product product);
 
     ProductCreateRequest toCreateRequest(Product product);

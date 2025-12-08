@@ -6,6 +6,7 @@ import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -43,7 +44,6 @@ public class ProductCreateRequest {
     @NotEmpty(message = "옵션은 최소 1개 이상이어야 합니다.")
     private List<InventoryCreateRequest> options = new ArrayList<>();
 
-    @NotEmpty(message = "상품 이미지는 필수로 등록해야 합니다.")
-    private List<String> imageUrls;
-
+//    @NotEmpty(message = "상품 이미지는 필수로 등록해야 합니다.")
+//    private String image;
 }

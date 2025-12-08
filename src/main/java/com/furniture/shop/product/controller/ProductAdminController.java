@@ -20,6 +20,7 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -103,6 +104,8 @@ public class ProductAdminController {
     /* ============= 상품저장처리 ============= */
     @PostMapping
     public String createProduct(
+            @ModelAttribute ProductCreateRequest dto,
+            @RequestParam(required = false) MultipartFile image,
             ProductCreateRequest request,
             BindingResult bindingResult //서버규칙 준수 확인(@NotBlank 등)
     ) {
@@ -115,7 +118,7 @@ public class ProductAdminController {
             productService.updateProduct(request.getId(), request);
         } else {
             // 신규 등록
-            productService.createProduct(request);
+            productService.createProduct(image, request);
         }
         return "redirect:/admin/products"; // 등록 후 목록으로 리다이렉트
     }

@@ -100,6 +100,6 @@ public class ProductResponse {
     private int totalQuantity;
     private boolean isVisible;
     private List<InventoryResponse> inventories;
-    private List<String> imageUrls;
+    private String imageUrl;
     private LocalDateTime createdAt;
 }
