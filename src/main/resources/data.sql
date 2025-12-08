@@ -147,4 +147,6 @@ VALUES
 
 (15, 'https://example.com/img/p15-1.jpg', 1),
 
-(16, 'https://example.com/img/p16-1.jpg', 1);
+(16, 'https://example.com/img/p16-1.jpg', 1),
+
+(17, 'https://example.com/img/p17-1.jpg', 1);
