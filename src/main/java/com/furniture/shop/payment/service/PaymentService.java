@@ -5,6 +5,7 @@ import com.furniture.shop.cart.repository.CartRepository;
 import com.furniture.shop.order.entity.OrderItem;
 import com.furniture.shop.order.entity.OrderStatus;
 import com.furniture.shop.order.entity.Orders;
+import com.furniture.shop.order.repository.OrderRepository;
 import com.furniture.shop.payment.entity.Payment;
 import com.furniture.shop.payment.entity.PaymentMethod;
 import com.furniture.shop.payment.entity.PaymentStatus;
@@ -14,6 +15,8 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDateTime;
+
 @Service
 @RequiredArgsConstructor
 public class PaymentService {
@@ -21,6 +24,9 @@ public class PaymentService {
     private final PaymentRepository paymentRepository;
     private final PaymentMethodRepository paymentMethodRepository;
     private final CartRepository cartRepository;
+    private final OrderRepository orderRepository;
+    private final TossPaymentService tossPaymentService;
+
 
     @Transactional
     public Payment createPendingPayment(Orders order, String methodCode) {
@@ -64,12 +70,16 @@ public class PaymentService {
     }
 
     @Transactional
-    public void cancelPayment(Long paymentId) {
-        Payment p = paymentRepository.findById(paymentId)
-                .orElseThrow();
+    public void cancelPayment(Long orderId) {
 
-        p.markAsCanceled();
-        p.getOrder().changeStatus(OrderStatus.CANCELED);
+        Payment payment = paymentRepository.findByOrderId(orderId)
+                .orElseThrow(() -> new IllegalArgumentException("결제 정보를 찾을 수 없습니다."));
+
+        payment.setPaymentStatus(PaymentStatus.CANCELED);
+        payment.setCancelledAt(LocalDateTime.now());
+
+        Orders order = payment.getOrder();
+        order.cancelByPayment();
     }
 
     @Transactional(readOnly = true)
