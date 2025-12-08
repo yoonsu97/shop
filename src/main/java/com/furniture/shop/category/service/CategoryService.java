@@ -7,6 +7,9 @@ import com.furniture.shop.category.dto.CategoryUpdateRequest;
 import com.furniture.shop.category.entity.Category;
 import com.furniture.shop.category.repository.CategoryRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -50,6 +53,10 @@ public class CategoryService {
                 .collect(Collectors.toList());
     }
 
+    public Page<Category> findAll(Pageable pageable) {
+        return categoryRepository.findAll(pageable);
+    }
+
     /** ⭐ 관리자 리스트용: 대분류 → 소분류 순서로 평탄화(flat)된 정렬 리스트 만들기 */
     public List<Category> findAllOrdered() {
 
@@ -77,6 +84,51 @@ public class CategoryService {
 
         return result;
     }
+
+    // 검색도 flat 구조에서 필터링 + 페이징 적용
+    public Page<Category> search(String keyword, Pageable pageable) {
+
+        // 1) 대분류 정렬
+        List<Category> parents =
+                categoryRepository.findAllByParentIsNullOrderBySortOrderAsc();
+
+        List<Category> flatList = new ArrayList<>();
+
+        // 2) 소분류만 flat 구조로 생성 (대분류 단독은 제외)
+        for (Category parent : parents) {
+
+            List<Category> children = parent.getChildren().stream()
+                    .sorted(Comparator.comparingInt(Category::getSortOrder))
+                    .collect(Collectors.toList());
+
+            if (children.isEmpty()) {
+                continue; // 자식 없는 대분류는 리스트에서 제외
+            }
+
+            flatList.addAll(children);
+        }
+
+        // 3) 검색 필터 (부모명/자식명 둘 다 검색 대상)
+        String lower = keyword.toLowerCase();
+
+        List<Category> filtered = flatList.stream()
+                .filter(c ->
+                        c.getName().toLowerCase().contains(lower) ||          // 소분류 이름
+                                (c.getParent() != null &&
+                                        c.getParent().getName().toLowerCase().contains(lower)) // 대분류 이름
+                )
+                .collect(Collectors.toList());
+
+        // 4) 페이징 처리
+        int start = (int) pageable.getOffset();
+        int end = Math.min(start + pageable.getPageSize(), filtered.size());
+
+        List<Category> pagedContent =
+                (start > end) ? List.of() : filtered.subList(start, end);
+
+        return new PageImpl<>(pagedContent, pageable, filtered.size());
+    }
+
 
     public void create(CategoryCreateRequest req) {
 
@@ -192,6 +244,38 @@ public class CategoryService {
         for (Category child : category.getChildren()) {
             enableRecursively(child);
         }
+    }
+
+    public Page<Category> findAllOrderedPaged(Pageable pageable) {
+
+        // 1) 대분류를 정렬하여 가져오기
+        List<Category> parents = categoryRepository.findAllByParentIsNullOrderBySortOrderAsc();
+
+        List<Category> flatList = new ArrayList<>();
+
+        // 2) 대분류 → 소분류 flat 리스트 생성 (소분류 없으면 제외)
+        for (Category parent : parents) {
+
+            List<Category> children = parent.getChildren().stream()
+                    .sorted(Comparator.comparingInt(Category::getSortOrder))
+                    .collect(Collectors.toList());
+
+            if (children.isEmpty()) {
+                continue; // 대분류만 있는 항목은 출력 X
+            }
+
+            flatList.addAll(children);
+        }
+
+        // 3) 페이징 계산
+        int start = (int) pageable.getOffset();
+        int end = Math.min(start + pageable.getPageSize(), flatList.size());
+
+        List<Category> pagedContent =
+                (start > end) ? List.of() : flatList.subList(start, end);
+
+        // 4) PageImpl 생성 후 반환
+        return new PageImpl<>(pagedContent, pageable, flatList.size());
     }
 
 

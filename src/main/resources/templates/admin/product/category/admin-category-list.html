@@ -62,7 +62,8 @@
                 </thead>
 
                 <tbody>
-                <tr th:each="cg : ${categories}">
+                <!-- 서버 페이징 → page.content -->
+                <tr th:each="cg : ${page.content}">
                     <td>
                         <input type="checkbox" name="categoryIds" th:value="${cg.id}">
                     </td>
@@ -97,12 +98,15 @@
                     </td>
                 </tr>
 
-                <tr th:if="${#lists.isEmpty(categories)}">
+                <tr th:if="${page.content.isEmpty()}">
                     <td colspan="7" style="text-align:center;">등록된 카테고리가 없습니다.</td>
                 </tr>
 
                 </tbody>
             </table>
+
+            <!--  pagination fragment include -->
+            <div th:replace="~{fragments/pagination :: pagenation(page=${page}, pageUrl=${pageUrl})}"></div>
         </div>
     </div>
 </section>

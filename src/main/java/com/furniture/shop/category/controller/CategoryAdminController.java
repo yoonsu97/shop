@@ -7,7 +7,10 @@ import com.furniture.shop.category.repository.CategoryRepository;
 import com.furniture.shop.category.service.CategoryService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
@@ -28,14 +31,19 @@ public class CategoryAdminController {
     @GetMapping
     public String getAdminCategories(
             Model model,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size,
             @RequestParam(required = false) String keyword) {
 
-        List<Category> categories =
-                (keyword == null || keyword.isBlank())
-                        ? categoryService.findAllOrdered()
-                        : categoryService.search(keyword);
+        Pageable pageable = PageRequest.of(page, size, Sort.by("sortOrder").ascending());
 
-        model.addAttribute("categories", categories);
+        Page<Category> categoryPage =
+                (keyword == null || keyword.isBlank())
+                        ? categoryService.findAllOrderedPaged(pageable)
+                        : categoryService.search(keyword, pageable);
+
+        model.addAttribute("page", categoryPage);
+        model.addAttribute("pageUrl", "/admin/categories");
         model.addAttribute("keyword", keyword);
 
         return "admin/product/category/admin-category-list";
