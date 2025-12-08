@@ -43,6 +43,8 @@ public class SecurityConfig {
                                 "/auth/signup",      // 회원가입 페이지
                                 "/products/**",      // 상품 상세
                                 "/category/**",      // 카테고리 목록/상품
+                                "/auth/find-password",
+                                "/auth/find-password/**",
                                 "/auth/api/**",
                                 "/css/**",
                                 "/js/**",
