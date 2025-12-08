@@ -24,7 +24,9 @@ import org.springframework.data.domain.Sort;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.multipart.MultipartFile;
 
+import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
@@ -36,6 +38,7 @@ public class ProductService {
     private final ProductMapper productMapper;
     private final CategoryRepository categoryRepository;
     private final SecurityUtil securityUtil;
+    private final FileUtil fileUtil;
 
     //상품개별조회
     @Transactional(readOnly = true)
@@ -117,7 +120,13 @@ public class ProductService {
 
     //상품등록
     @Transactional
-    public ProductResponse createProduct(ProductCreateRequest request){
+    public ProductResponse createProduct(MultipartFile image, ProductCreateRequest request){
+        String imgUrl = null;
+        try {
+            imgUrl = fileUtil.saveFile(image);
+        } catch (IOException e) {
+            throw new RuntimeException(e);
+        }
         Category category = categoryRepository
                 .findByParentNameAndName(
                         request.getParentCategory().getName(), // String으로 변환
@@ -133,6 +142,7 @@ public class ProductService {
                 .description(request.getDescription())
                 .price(request.getPrice())
                 .totalQuantity(0)
+                .imageUrl(imgUrl)
                 .isVisible(request.getIsVisible())
                 .category(request.getCategory())
                 .build();

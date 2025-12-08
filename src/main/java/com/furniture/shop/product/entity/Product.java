@@ -57,6 +57,8 @@ public class Product extends SoftDeleteEntity {
 
     @OneToMany(mappedBy = "product", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<ProductImage> productImages = new ArrayList<>();
+
+
     private String imageUrl;
 //    @OneToMany(mappedBy = "product", cascade = {CascadeType.PERSIST, CascadeType.MERGE}, orphanRemoval = true)
 //    private List<CartItem> cartItems = new ArrayList<>();

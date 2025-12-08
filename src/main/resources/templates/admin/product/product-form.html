@@ -26,8 +26,8 @@
             <div class="form-box flex">
                 <div class="prefix">
                     <h4>상품이미지</h4>
-                    <img src="" alt="상품대표 이미지">
-                    <input type="file">
+                    <input type="file" name="image">
+                    <img th:src="${imageUrl}">
                 </div>
 
                 <div class="suffix">
@@ -71,12 +71,6 @@
                                     <label for="visible">판매중</label>
 
                                     <input type="radio" th:field="*{isVisible}" th:value="false" />
-        <form th:action="@{/admin/products}" th:object="${productCreateRequest}" method="post" enctype="multipart/form-data">
-            <input type="file" name="image">
-
-
-                    <img th:src="${imageUrls} ?: '/images/default-avatar.png'">
-                    <button>이미지 추가</button>
                                     <label for="invisible">미판매중</label>
                                 </div>
                             </li>
