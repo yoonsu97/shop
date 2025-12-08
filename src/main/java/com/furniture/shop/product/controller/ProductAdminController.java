@@ -84,6 +84,7 @@ public class ProductAdminController {
         temp.setCategory(product.getCategory());
         temp.setParentCategory(product.getCategory().getParent());
         temp.setIsVisible(product.isVisible());
+        temp.setImageUrl(product.getImageUrl());
 
 
         // Inventory 변환

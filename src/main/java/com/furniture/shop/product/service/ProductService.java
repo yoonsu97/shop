@@ -199,7 +199,7 @@ public class ProductService {
         updateInventories(existingProduct, request);
 
         // 4. 이미지 업데이트
-        updateImages(existingProduct, request);
+//        updateImages(existingProduct, request);
 
         // 5. 기본 상품 정보 수정
         existingProduct.updateBasicInfo(
@@ -243,16 +243,16 @@ public class ProductService {
         }
     }
     //이미지 업데이트
-    private void updateImages(Product product, ProductCreateRequest request) {
-        product.clearImages(); // 기존 이미지 제거
-
-        if (request.getImageUrls() != null && !request.getImageUrls().isEmpty()) {
-            for (int i = 0; i < request.getImageUrls().size(); i++) {
-                String url = request.getImageUrls().get(i);
-                product.addImage(new ProductImage(url, i));
-            }
-        }
-    }
+//    private void updateImages(Product product, ProductCreateRequest request) {
+//        product.clearImages(); // 기존 이미지 제거
+//
+//        if (request.getImageUrls() != null && !request.getImageUrls().isEmpty()) {
+//            for (int i = 0; i < request.getImageUrls().size(); i++) {
+//                String url = request.getImageUrls().get(i);
+//                product.addImage(new ProductImage(url, i));
+//            }
+//        }
+//    }
 
 
     //상품삭제

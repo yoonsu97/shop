@@ -27,7 +27,7 @@
                     <h4>상품이미지</h4>
 
                     <input type="file" th:name="image" accept="image/*" onchange="previewImage(event)">
-                    <div th:if="${#fields.hasErrors('imageUrls')}" th:errors="*{imageUrls}"></div>
+                    <div th:if="${#fields.hasErrors('imageUrl')}" th:errors="*{imageUrl}"></div>
 
                     <!-- 초기에는 숨기되, 태그는 무조건 렌더링되어야 함 -->
                     <img id="preview"

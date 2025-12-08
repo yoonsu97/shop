@@ -48,7 +48,8 @@ public class ProductCreateRequest {
     private List<InventoryCreateRequest> options = new ArrayList<>();
 
     //@NotEmpty(message = "상품 이미지는 필수로 등록해야 합니다.")
-    private List<String> imageUrls;
+//    private List<String> imageUrls;
+    private String imageUrl;
 
 //    @NotEmpty(message = "상품 이미지는 필수로 등록해야 합니다.")
 //    private String image;
