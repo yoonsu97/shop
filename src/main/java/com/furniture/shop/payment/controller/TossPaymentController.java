@@ -3,6 +3,7 @@ package com.furniture.shop.payment.controller;
 import com.furniture.shop.order.entity.Orders;
 import com.furniture.shop.order.service.OrderService;
 import com.furniture.shop.payment.entity.Payment;
+import com.furniture.shop.payment.service.PaymentFacadeService;
 import com.furniture.shop.payment.service.PaymentService;
 import com.furniture.shop.payment.service.TossPaymentService;
 import lombok.RequiredArgsConstructor;
@@ -18,6 +19,7 @@ public class TossPaymentController {
     private final TossPaymentService tossPaymentService;
     private final PaymentService paymentService;
     private final OrderService orderService;
+    private final PaymentFacadeService paymentFacadeService;
 
     /**
      * 1) 결제창 띄우는 페이지 렌더링
@@ -48,18 +50,20 @@ public class TossPaymentController {
     @GetMapping("/success")
     public String success(
             @RequestParam String paymentKey,
-            @RequestParam String orderId,   // Toss에서 전달한 "ORDER-1"
-            @RequestParam int amount
+            @RequestParam String orderId   // Toss에서 전달한 "ORDER-1"
+//            @RequestParam int amount
     ) {
+        paymentFacadeService.handleTossSuccess(paymentKey, orderId);
+
         // "ORDER-1" → 실제 주문 번호 "1"
         String realOrderId = orderId.split("-")[1];
 
         // 1) Toss 서버 승인 API 호출
-        tossPaymentService.approve(paymentKey, orderId, amount);
-
-        // 2) 내부 결제 승인 처리
-        Payment payment = paymentService.getPaymentByOrderId(Long.valueOf(realOrderId));
-        paymentService.approvePayment(payment.getId(), paymentKey);
+//        tossPaymentService.approve(paymentKey, orderId, amount);
+//
+//        // 2) 내부 결제 승인 처리
+//        Payment payment = paymentService.getPaymentByOrderId(Long.valueOf(realOrderId));
+//        paymentService.approvePayment(payment.getId(), paymentKey);
 
         // 3) 주문 상세 페이지로 이동
         return "redirect:/orders/" + realOrderId;

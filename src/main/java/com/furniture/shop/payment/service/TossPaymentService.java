@@ -42,9 +42,7 @@ public class TossPaymentService {
                 .bodyToMono(String.class)
                 .block();
     }
-
 }
-
 //@Service
 //@RequiredArgsConstructor
 //public class PaymentTossService {
