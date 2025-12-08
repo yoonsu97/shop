@@ -17,6 +17,12 @@
             padding-bottom: 60px;
         }
 
+        .error {
+            color: #e63946;        /* 빨간색 */
+            font-size: 13px;       /* 조금 작게 */
+            margin-top: 4px;       /* 위 여백 */
+        }
+
         .container {
             width: 1300px;
             margin: 0 auto;
@@ -142,11 +148,20 @@
 
                     <!-- Hidden Binding -->
                     <input type="hidden" th:field="*{address.zipcode}" id="hiddenzipcode">
+                    <div class="error" th:errors="*{address.zipcode}"></div>
+
                     <input type="hidden" th:field="*{address.address1}" id="hiddenAddress1">
+                    <div class="error" th:errors="*{address.address1}"></div>
+
                     <input type="hidden" th:field="*{address.address2}" id="hiddenAddress2">
+                    <div class="error" th:errors="*{address.address2}"></div>
 
                     <input type="text" th:field="*{receiverName}" placeholder="수령인 이름">
+                    <div class="error" th:errors="*{receiverName}"></div>
+
+                    <!-- 전화번호 -->
                     <input type="text" th:field="*{receiverPhone}" placeholder="전화번호">
+                    <div class="error" th:errors="*{receiverPhone}"></div>
                 </div>
 
                 <!-- 결제 수단 -->
@@ -161,9 +176,9 @@
                         <input type="radio" class="pay-radio" th:field="*{paymentMethod}" value="KAKAO"> 카카오페이
                     </label>
 
-                    <label class="pay-option">
-                        <input type="radio" class="pay-radio" th:field="*{paymentMethod}" value="TEST"> 🔥 테스트(바로결제)
-                    </label>
+<!--                    <label class="pay-option">-->
+<!--                        <input type="radio" class="pay-radio" th:field="*{paymentMethod}" value="TEST"> 🔥 테스트(바로결제)-->
+<!--                    </label>-->
 
                     <div class="order-total">
                         총 주문 금액:

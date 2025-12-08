@@ -6,7 +6,9 @@ import com.furniture.shop.payment.entity.Payment;
 import com.furniture.shop.payment.service.PaymentFacadeService;
 import com.furniture.shop.payment.service.PaymentService;
 import com.furniture.shop.payment.service.TossPaymentService;
+import com.furniture.shop.security.CustomUserDetails;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
@@ -68,8 +70,6 @@ public class TossPaymentController {
         // 3) 주문 상세 페이지로 이동
         return "redirect:/orders/" + realOrderId;
     }
-
-
     /**
      * 3) 결제 실패
      */
@@ -80,5 +80,20 @@ public class TossPaymentController {
     ) {
         model.addAttribute("message", message);
         return "payment/fail";
+    }
+
+    @PutMapping("/cancel/{orderId}")
+    public String cancelPayment(
+            @PathVariable Long orderId,
+            @AuthenticationPrincipal CustomUserDetails user
+    ) {
+        // 주문 존재/권한 체크
+        orderService.validateUserOrder(orderId, user.getMember().getId());
+
+        // 결제 취소 로직 수행
+        paymentService.cancelPayment(orderId);
+
+        // 상태 반영 후 주문 상세 페이지로 이동
+        return "redirect:/orders/" + orderId;
     }
 }

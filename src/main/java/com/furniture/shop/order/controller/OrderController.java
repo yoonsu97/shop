@@ -64,9 +64,13 @@ public class OrderController {
                 .mapToInt(CartItem::getTotalPrice)
                 .sum();
 
+        OrderCreateRequest req = new OrderCreateRequest();
+        req.setAddress(new Address());
+
+        model.addAttribute("orderCreateRequest", req);
         model.addAttribute("cartItems", items);
         model.addAttribute("totalPrice", total);
-        model.addAttribute("orderCreateRequest", new OrderCreateRequest());
+//        model.addAttribute("orderCreateRequest", new OrderCreateRequest());
 
         return "order/member/order-form";
     }
@@ -75,9 +79,19 @@ public class OrderController {
     public String createDirectOrder(
             @Valid @ModelAttribute OrderCreateRequest request,
             BindingResult bindingResult,
-            @AuthenticationPrincipal CustomUserDetails user
+            @AuthenticationPrincipal CustomUserDetails user,
+            Model model
     ) {
         Long memberId = user.getMember().getId();
+        if (bindingResult.hasErrors()) {
+            List<CartItem> items = cartService.getCart(memberId).getItems();
+            int total = items.stream().mapToInt(CartItem::getTotalPrice).sum();
+
+            model.addAttribute("cartItems", items);
+            model.addAttribute("totalPrice", total);
+            return "order/member/order-form";
+        }
+
         Long orderId = orderService.createOrderDirect(memberId, request);
         String method = request.getPaymentMethod().name();
 
@@ -132,9 +146,19 @@ public class OrderController {
     public String createCartOrder(
             @Valid @ModelAttribute OrderCreateRequest request,
             BindingResult bindingResult,
-            @AuthenticationPrincipal CustomUserDetails user
+            @AuthenticationPrincipal CustomUserDetails user,
+            Model model
     ) {
         Long memberId = user.getMember().getId();
+        if (bindingResult.hasErrors()) {
+            List<CartItem> items = cartService.getCart(memberId).getItems();
+            int total = items.stream().mapToInt(CartItem::getTotalPrice).sum();
+
+            model.addAttribute("cartItems", items);
+            model.addAttribute("totalPrice", total);
+
+            return "order/member/order-form";
+        }
         Long orderId = orderService.createOrderFromCart(memberId, request);
 
         String method = request.getPaymentMethod().name();

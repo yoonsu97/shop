@@ -5,12 +5,14 @@ import com.furniture.shop.order.entity.Orders;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
+import lombok.Setter;
 
 import java.time.LocalDateTime;
 
 @Entity
 @Getter
 @NoArgsConstructor
+@Setter
 public class Payment extends BaseTimeEntity {
 
     @Id
@@ -69,6 +71,14 @@ public class Payment extends BaseTimeEntity {
 
     public void setPgPaymentKey(String key) {
         this.pgPaymentKey = key;
+    }
+
+    public boolean isPaid() {
+        return this.paymentStatus == PaymentStatus.SUCCESS;
+    }
+
+    public void cancel() {
+        this.paymentStatus = PaymentStatus.CANCELED;
     }
 }
 

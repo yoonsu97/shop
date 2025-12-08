@@ -91,6 +91,14 @@ public class Orders extends BaseTimeEntity {
     public void setPaymentMethod(PaymentMethod paymentMethod) {
         this.paymentMethod = paymentMethod;
     }
+
+    public void cancelByPayment() {
+        this.status = OrderStatus.CANCELED;
+    }
+
+    public void cancel() {
+        this.status = OrderStatus.CANCELED;
+    }
 //    // 총 상품 금액
 //    public int getTotalPrice() {
 //        return orderItems.stream()

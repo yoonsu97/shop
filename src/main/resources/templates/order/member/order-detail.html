@@ -22,107 +22,132 @@
     </div>
 
 
-<!-- 🔥 실제 상세 내용 전체 -->
-<div class="order-container">
+    <!-- 주문 상세 전체 -->
+    <div class="order-container">
 
-    <!-- 주문 상품 -->
-    <div class="section-title">주문 상품</div>
+        <!-- 주문 상품 -->
+        <div class="section-title">주문 상품</div>
 
-    <div class="product-list">
+        <div class="product-list">
+            <div th:each="item : ${order.orderItems}" class="product-item">
+                <img th:src="${item.productImage}" class="product-thumb">
 
-        <div th:each="item : ${order.orderItems}" class="product-item">
-            <img th:src="${item.productImage}" class="product-thumb">
+                <div class="product-info">
+                    <div class="p-name" th:text="${item.productName}"></div>
+                    <div class="p-option">옵션: <span th:text="${item.optionName}"></span></div>
+                    <div class="p-count">수량: <span th:text="${item.count}"></span></div>
+                </div>
 
-            <div class="product-info">
-                <div class="p-name" th:text="${item.productName}"></div>
-                <div class="p-option">옵션: <span th:text="${item.optionName}"></span></div>
-                <div class="p-count">수량: <span th:text="${item.count}"></span></div>
-            </div>
-
-            <div class="product-price">
-                <span th:text="|${#numbers.formatInteger(item.orderPrice,3,'COMMA')}원|"></span>
-            </div>
-        </div>
-
-    </div>
-    <!-- 주문 요약 -->
-    <div class="info-card">
-        <div class="info-row">
-            <div>
-                <div class="label">주문 번호</div>
-                <div class="value" th:text="${order.id}"></div>
-            </div>
-
-            <div>
-                <div class="label">주문 일자</div>
-                <div class="value" th:text="${order.orderDate}"></div>
-            </div>
-
-            <div>
-                <div class="label">결제 수단</div>
-                <div class="value" th:text="${order.paymentMethod}"></div>
-            </div>
-
-            <div>
-                <div class="label">주문 상태</div>
-                <div class="badge" th:text="${order.status}"></div>
-            </div>
-        </div>
-    </div>
-
-    <!-- 배송지 정보 -->
-    <div class="section-title">배송지 정보</div>
-    <div class="info-card">
-        <div class="info-row">
-            <div>
-                <div class="label">수령인</div>
-                <div class="value" th:text="${order.receiverName}"></div>
-            </div>
-
-            <div>
-                <div class="label">연락처</div>
-                <div class="value" th:text="${order.receiverPhone}"></div>
-            </div>
-
-            <div class="full-col">
-                <div class="label">주소</div>
-                <div class="value">
-                    <span th:text="${order.address.address1}"></span><br>
-                    <span th:text="${order.address.address2}"></span>
+                <div class="product-price">
+                    <span th:text="|${#numbers.formatInteger(item.orderPrice,3,'COMMA')}원|"></span>
                 </div>
             </div>
         </div>
+
+
+        <!-- 주문 요약 -->
+        <div class="info-card">
+            <div class="info-row">
+
+                <div>
+                    <div class="label">주문 번호</div>
+                    <div class="value" th:text="${order.id}"></div>
+                </div>
+
+                <div>
+                    <div class="label">주문 일자</div>
+                    <div class="value" th:text="${order.orderDate}"></div>
+                </div>
+
+                <div>
+                    <div class="label">결제 수단</div>
+                    <div class="value" th:text="${order.paymentMethod}"></div>
+                </div>
+
+                <div>
+                    <div class="label">주문 상태</div>
+                    <div class="badge" th:text="${order.status}"></div>
+                </div>
+
+            </div>
+        </div>
+
+
+        <!-- 배송지 정보 -->
+        <div class="section-title">배송지 정보</div>
+
+        <div class="info-card">
+            <div class="info-row">
+
+                <div>
+                    <div class="label">수령인</div>
+                    <div class="value" th:text="${order.receiverName}"></div>
+                </div>
+
+                <div>
+                    <div class="label">연락처</div>
+                    <div class="value" th:text="${order.receiverPhone}"></div>
+                </div>
+
+                <div class="full-col">
+                    <div class="label">주소</div>
+                    <div class="value">
+                        <span th:text="${order.address.address1}"></span><br>
+                        <span th:text="${order.address.address2}"></span>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+
+        <!-- 금액 요약 -->
+        <div class="price-box">
+
+            <div>
+                <span>상품 합계</span>
+                <span th:text="|${#numbers.formatInteger(order.totalItemPrice,3,'COMMA')}원|"></span>
+            </div>
+
+            <div>
+                <span>배송비</span>
+                <span>+3,000원</span>
+            </div>
+
+            <div class="total">
+                <span>총 결제 금액</span>
+                <span th:text="|${#numbers.formatInteger(order.finalPrice + 3000,3,'COMMA')}원|"></span>
+            </div>
+
+        </div>
+
+
+        <!-- 버튼 영역 -->
+        <div class="btn-area">
+
+            <!-- 주문 취소 버튼: 항상 표시 -->
+            <button class="btn-cancel"
+                    th:attr="data-status=${order.status}, data-id=${order.id}"
+                    onclick="handleCancel(this)">
+                주문 취소
+            </button>
+
+            <!-- PENDING 일 때만 표시되는 결제 이어서 하기 -->
+            <a class="re-pay-btn"
+               th:if="${order.status.name() == 'PENDING'}"
+               th:href="@{'/payments/toss/pay?orderId=' + ${order.id}}">
+                다시 결제하기
+            </a>
+
+        </div>
+
     </div>
-
-    <!-- 금액 요약 -->
-    <div class="price-box">
-        <div>
-            <span>상품 합계</span>
-            <span th:text="|${#numbers.formatInteger(order.totalItemPrice,3,'COMMA')}원|"></span>
-        </div>
-
-        <div>
-            <span>배송비</span>
-            <span>+3,000원</span>
-        </div>
-
-        <div class="total">
-            <span>총 결제 금액</span>
-            <span th:text="|${#numbers.formatInteger(order.finalPrice,3,'COMMA')}원|"></span>
-        </div>
-    </div>
-
-    <!-- 취소 버튼 -->
-    <!-- 상태가 PENDING일 때 정상 취소 버튼 -->
-    <button class="btn-cancel"
-            th:attr="data-status=${order.status}, data-id=${order.id}"
-            onclick="handleCancel(this)">
-        주문 취소
-    </button>
-
 </div>
 
+
 <div th:insert="~{fragments/footer :: siteFooter}"></div>
-    <script th:src="@{/js/order-detail.js}"></script>
+
+<script th:src="@{/js/order-detail.js}"></script>
+
 </body>
 </html>
