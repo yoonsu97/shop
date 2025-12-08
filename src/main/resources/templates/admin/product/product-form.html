@@ -31,7 +31,8 @@
 
                     <!-- 초기에는 숨기되, 태그는 무조건 렌더링되어야 함 -->
                     <img id="preview"
-                         th:src="${imageUrl}"
+                         th:if="${request != null and request.imageUrl != null and request.imageUrl != ''}"
+                         th:src="@{${request.imageUrl}}"
                          style="width:200px; margin-top:10px;">
                 </div>
 
@@ -75,10 +76,10 @@
                             <li>
                                 <h4>판매상태 (isVisible)</h4>
                                 <div class="radio-box">
-                                    <input type="radio" th:field="*{isVisible}" th:value="true"/>
+                                    <input type="radio" id="visible" th:field="*{isVisible}" th:value="true"/>
                                     <label for="visible">판매중</label>
 
-                                    <input type="radio" th:field="*{isVisible}" th:value="false" />
+                                    <input type="radio" id="invisible" th:field="*{isVisible}" th:value="false" />
                                     <label for="invisible">미판매중</label>
                                 </div>
                                 <div th:if="${#fields.hasErrors('isVisible')}" th:errors="*{isVisible}"></div>

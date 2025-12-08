@@ -80,11 +80,12 @@ public class ProductAdminController {
         temp.setId(product.getId());
         temp.setName(product.getName());
         temp.setDescription(product.getDescription());
-        temp.setPrice(product.getPrice());temp.setIsVisible(product.isVisible()); // 기존 엔티티 값으로 초기화
+        temp.setPrice(product.getPrice());
+        temp.setIsVisible(product.isVisible()); // 기존 엔티티 값으로 초기화
         temp.setCategory(product.getCategory());
         temp.setParentCategory(product.getCategory().getParent());
-        temp.setIsVisible(product.isVisible());
-        temp.setImageUrl(product.getImageUrl());
+//        temp.setIsVisible(product.isVisible());
+//        temp.setImageUrl(product.getImageUrl());
 
 
         // Inventory 변환
@@ -97,6 +98,7 @@ public class ProductAdminController {
         }
         temp.setOptions(options);
 
+        model.addAttribute("request", product);
         model.addAttribute("productCreateRequest", temp);
         model.addAttribute("productId", productId);
         model.addAttribute("firstCg", categoryService.firstCategory());

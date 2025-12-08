@@ -185,10 +185,10 @@ public class ProductService {
         Product existingProduct = productRepository.findById(productId)
                 .orElseThrow(() -> new RuntimeException("존재하지 않는 상품입니다."));
 
-        File file = new File(existingProduct.getImageUrl());
-        if(file.exists()) {
-            file.deleteOnExit();
-        }
+//        File file = new File(existingProduct.getImageUrl());
+//        if(file.exists()) {
+//            file.deleteOnExit();
+//        }
 
 
         // 카테고리 조회 (단일 카테고리 기준으로 수정)
