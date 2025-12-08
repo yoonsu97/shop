@@ -13,6 +13,7 @@ import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 import org.mapstruct.Named;
 import org.mapstruct.ReportingPolicy;
+import org.springframework.data.domain.Page;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -45,11 +46,15 @@ public interface ProductMapper {
     @Mapping(target = "categoryId", source = "category.id")
     @Mapping(target = "categoryName", source = "category.name")
     @Mapping(source = "productImages", target = "imageUrls", qualifiedByName = "mapImagesToUrls")
+    @Mapping(target = "totalQuantity", expression = "java(product.getInventories() != null ? product.getInventories().stream().mapToInt(inv -> inv.getOptQuantity()).sum(): 0)")
     ProductListResponse toListResponse(Product product);
 
     @Mapping(source = "productImages", target = "imageUrls", qualifiedByName = "mapImagesToUrls")
     //@Mapping(source = "isVisible", target = "visible")
-    List<ProductResponse> toProductListResponse(List<Product> products);
+//    List<ProductResponse> toProductListResponse(List<Product> products);
+    default Page<ProductListResponse> toProductListResponses(Page<Product> products) {
+        return products.map(this::toListResponse);
+    }
 
 
     InventoryResponse toInventoryResponse(Inventory inventory);

@@ -56,7 +56,7 @@
 
                 <!-- 날짜 -->
                 <div class="price-area">
-                    <span th:text="${o.orderDate}"></span>
+                    <td th:text="${#temporals.format(o.orderDate, 'yyyy-MM-dd HH:mm')}"></td>
                 </div>
 
                 <!-- 금액 -->
@@ -72,8 +72,8 @@
         <div class="empty-box" th:if="${#lists.isEmpty(orders)}">
             아직 주문한 상품이 없습니다.
         </div>
-
     </div>
+    <div th:replace="~{fragments/pagination :: pagenation(page=${orders}, pageUrl='/orders/my')}"></div>
 </section>
 
 <div th:insert="~{fragments/footer :: siteFooter}"></div>

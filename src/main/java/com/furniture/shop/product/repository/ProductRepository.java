@@ -18,12 +18,14 @@ public interface ProductRepository extends JpaRepository<Product, Long>, Product
     //Page<Product> search(ProductSearchCondition condition, Pageable pageable);
     //조회시 DB에서 (hard)삭제된 상품 제외
     //List<Product> findAllByDeletedAtIsNull(Sort sortByCreatedAtDesc);
-    Optional<Product> findByIdAndDeletedAtIsNull(Long id);
+//    Optional<Product> findById(Long id);
+    Optional<Product> findByIdAndDeletedAtIsNullAndIsVisibleIsTrue(Long id);
 
     @Query("""
     SELECT p FROM Product p
     LEFT JOIN FETCH p.inventories
     WHERE p.id = :id AND p.deletedAt IS NULL
+         AND p.isVisible = true
     """)
     Optional<Product> findDetailById(@Param("id") Long id);
 }

@@ -13,11 +13,10 @@
         }
 
         .page-wrapper {
-            padding-top: 120px; /* 헤더 여백 */
-            padding-bottom: 60px; /* 푸터 여백 */
+            padding-top: 120px;
+            padding-bottom: 60px;
         }
 
-        /* 좌우 레이아웃 */
         .container {
             width: 1300px;
             margin: 0 auto;
@@ -28,7 +27,6 @@
         .left-area { flex: 2; }
         .right-area { flex: 1; }
 
-        /* 박스 */
         .section-box {
             background: #fff;
             padding: 25px;
@@ -53,7 +51,6 @@
             font-size: 14px;
         }
 
-        /* right summary */
         .order-item {
             display: flex;
             gap: 10px;
@@ -92,7 +89,6 @@
             float: right;
         }
 
-        /* 결제 */
         .pay-option {
             display: flex;
             align-items: center;
@@ -108,8 +104,8 @@
         }
 
         .cart-text { font-size: 14px; color: #777; }
-
     </style>
+
     <link rel="stylesheet" th:href="@{/css/frag-style.css}">
 </head>
 
@@ -119,23 +115,20 @@
 
 <div class="page-wrapper">
 
+    <!-- 주문 생성: 장바구니에서 주문 -->
     <form th:action="@{/orders/cart}" th:object="${orderCreateRequest}" method="post">
 
         <div class="container">
 
-            <!-- LEFT AREA -->
+            <!-- LEFT -->
             <div class="left-area">
 
-                <!-- 배송지 정보 -->
+                <!-- 배송지 -->
                 <div class="section-box">
                     <div class="section-title">배송지 정보</div>
 
                     <div style="display:flex; gap:10px; margin-bottom:12px;">
-                        <input type="text"
-                               id="postcode"
-                               placeholder="우편번호"
-                               style="flex:1;"
-                               readonly>
+                        <input type="text" id="postcode" placeholder="우편번호" style="flex:1;" readonly>
 
                         <button type="button"
                                 onclick="openPostcode()"
@@ -144,35 +137,21 @@
                         </button>
                     </div>
 
-                    <input type="text"
-                           id="address1"
-                           placeholder="기본 주소"
-                           readonly>
+                    <input type="text" id="address1" placeholder="기본 주소" readonly>
+                    <input type="text" id="address2" placeholder="상세 주소 입력">
 
-                    <input type="text"
-                           id="address2"
-                           placeholder="상세 주소 입력">
-
-                    <!-- 🔥 Thymeleaf hidden binding -->
+                    <!-- Hidden Binding -->
                     <input type="hidden" th:field="*{address.zipcode}" id="hiddenzipcode">
                     <input type="hidden" th:field="*{address.address1}" id="hiddenAddress1">
                     <input type="hidden" th:field="*{address.address2}" id="hiddenAddress2">
 
-                    <input type="text" th:field="*{receiverName}" placeholder="수령인 이름"/>
-                    <input type="text" th:field="*{receiverPhone}" placeholder="전화번호"/>
+                    <input type="text" th:field="*{receiverName}" placeholder="수령인 이름">
+                    <input type="text" th:field="*{receiverPhone}" placeholder="전화번호">
                 </div>
 
-                <!-- 결제 정보 -->
+                <!-- 결제 수단 -->
                 <div class="section-box">
                     <div class="section-title">결제 수단</div>
-
-                    <label class="pay-option">
-                        <input type="radio" class="pay-radio" th:field="*{paymentMethod}" value="CARD"> 신용카드
-                    </label>
-
-                    <label class="pay-option">
-                        <input type="radio" class="pay-radio" th:field="*{paymentMethod}" value="BANK"> 무통장입금
-                    </label>
 
                     <label class="pay-option">
                         <input type="radio" class="pay-radio" th:field="*{paymentMethod}" value="TOSS"> 토스페이
@@ -182,19 +161,21 @@
                         <input type="radio" class="pay-radio" th:field="*{paymentMethod}" value="KAKAO"> 카카오페이
                     </label>
 
+                    <label class="pay-option">
+                        <input type="radio" class="pay-radio" th:field="*{paymentMethod}" value="TEST"> 🔥 테스트(바로결제)
+                    </label>
+
                     <div class="order-total">
                         총 주문 금액:
                         <span th:text="${#numbers.formatInteger(totalPrice, 3, 'COMMA')}"></span>원
                     </div>
 
-                    <button type="submit" class="btn-submit">
-                        결제하기
-                    </button>
+                    <button type="submit" class="btn-submit">결제하기</button>
                 </div>
 
             </div>
 
-            <!-- RIGHT AREA -->
+            <!-- RIGHT -->
             <div class="right-area">
 
                 <div class="section-box">
@@ -203,8 +184,7 @@
                     </div>
 
                     <div th:each="item : ${cartItems}" class="order-item">
-
-                        <img th:src="${item.inventory.product.productImages[0]?.url}" alt="상품 이미지" />
+                        <img th:src="${item.inventory.product.productImages[0]?.url}" alt="상품 이미지">
 
                         <div style="flex:1;">
                             <div th:text="${item.inventory.product.name}" style="font-weight:600;"></div>
@@ -212,8 +192,7 @@
                         </div>
 
                         <div>
-                            <span th:text="${#numbers.formatInteger(item.price, 3, 'COMMA')}"></span>원
-                            ×
+                            <span th:text="${#numbers.formatInteger(item.price, 3, 'COMMA')}"></span>원 ×
                             <span th:text="${item.quantity}"></span>
                         </div>
                     </div>
@@ -237,16 +216,15 @@
                             <span th:text="${#numbers.formatInteger(totalPrice + 3000, 3, 'COMMA')}"></span>원
                         </div>
                     </div>
-
                 </div>
 
             </div>
+
         </div>
     </form>
 
 </div>
 
-<!-- 🔹 Footer 포함 -->
 <footer th:fragment="siteFooter">
     <div class="footer-container">
         <h3>미니룸</h3>
@@ -255,44 +233,34 @@
                 <li><a href="#">회사 소개</a></li>
                 <li><a href="#">개인정보처리방침</a></li>
                 <li><a href="#">이용약관</a></li>
-                <li><a href="#">위치기반서비스 이용약관</a></li>
+                <li><a href="#">위치기반서비스 약관</a></li>
                 <li><a href="#">공지사항</a></li>
             </ul>
         </div>
         <p>Copyright (c) MINIROOM. All Rights Reserved.</p>
     </div>
 </footer>
+
 <script src="https://t1.daumcdn.net/mapjsapi/bundle/postcode/prod/postcode.v2.js"></script>
 
 <script>
     function openPostcode() {
         new daum.Postcode({
             oncomplete: function(data) {
+                let addr = (data.userSelectedType === 'R') ? data.roadAddress : data.jibunAddress;
 
-                let addr = "";
-
-                if (data.userSelectedType === 'R') {
-                    addr = data.roadAddress;
-                } else {
-                    addr = data.jibunAddress;
-                }
-
-                // 화면 표시용
                 document.getElementById("postcode").value = data.zonecode;
                 document.getElementById("address1").value = addr;
 
-                // 🔥 서버로 제출할 값
                 document.getElementById("hiddenzipcode").value = data.zonecode;
                 document.getElementById("hiddenAddress1").value = addr;
                 document.getElementById("hiddenAddress2").value = document.getElementById("address2").value;
 
-                // 상세 주소 입력 focus
                 document.getElementById("address2").focus();
             }
         }).open();
     }
 
-    // 🔥 상세주소를 hiddenAddress2 에 동기화시키기
     document.addEventListener("DOMContentLoaded", function() {
         const detailInput = document.getElementById("address2");
         const hiddenDetail = document.getElementById("hiddenAddress2");

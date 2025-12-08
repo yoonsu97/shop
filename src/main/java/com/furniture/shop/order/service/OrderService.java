@@ -10,6 +10,7 @@ import com.furniture.shop.member.entity.Member;
 import com.furniture.shop.member.repository.MemberRepository;
 import com.furniture.shop.order.dto.request.OrderCreateRequest;
 import com.furniture.shop.order.dto.request.OrderItemRequest;
+import com.furniture.shop.order.dto.request.OrderSearchCondition;
 import com.furniture.shop.order.dto.response.OrderListResponse;
 import com.furniture.shop.order.dto.response.OrderResponse;
 import com.furniture.shop.order.entity.Delivery;
@@ -22,10 +23,13 @@ import com.furniture.shop.product.repository.InventoryRepository;
 import com.furniture.shop.order.repository.OrderRepository;
 import com.furniture.shop.product.entity.Inventory;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+
 
 import java.util.Collection;
 import java.util.List;
@@ -49,7 +53,7 @@ public class OrderService {
         Member member = memberRepository.findById(memberId)
                 .orElseThrow(() -> new IllegalArgumentException("회원 정보를 찾을 수 없습니다."));
 
-        Address address = request.getAddress();
+//        Address address = request.getAddress();
         Orders order = new Orders(
                 member,
                 request.getAddress(),
@@ -71,7 +75,7 @@ public class OrderService {
         // 5) CartItem → OrderItem 변환
         for (CartItem cartItem : cartItems) {
             Inventory inventory = cartItem.getInventory();
-            inventory.decreaseStock(cartItem.getQuantity()); // 재고 차감
+//            inventory.decreaseStock(cartItem.getQuantity()); // PG 사 연결하면서 재고차감 시점 변경됨
             int orderPrice = cartItem.getPrice();
 
             OrderItem orderItem = new OrderItem(
@@ -88,7 +92,7 @@ public class OrderService {
         deliveryRepository.save(delivery);
 
         //orderRepository.save(order);
-        cart.clearItems();
+//        cart.clearItems();
 
         return order.getId();
     }
@@ -144,11 +148,9 @@ public class OrderService {
         Member member = memberRepository.findById(memberId)
                 .orElseThrow(() -> new IllegalArgumentException("회원 정보를 찾을 수 없습니다."));
 
-        Address address = request.getAddress();
         Orders order = new Orders(
                 member,
-                address,
-
+                request.getAddress(),
                 request.getReceiverName(),
                 request.getReceiverPhone()
         );
@@ -158,21 +160,18 @@ public class OrderService {
         if (request.getItems() == null || request.getItems().isEmpty()) {
             throw new IllegalArgumentException("주문 상품이 없습니다.");
         }
-
         for (OrderItemRequest itemReq : request.getItems()) {
-
             Inventory inventory = inventoryRepository.findById(itemReq.getInventoryId())
                     .orElseThrow(() -> new IllegalArgumentException("해당 옵션 상품을 찾을 수 없습니다."));
 
             // 재고 차감
-            inventory.decreaseStock(itemReq.getQuantity());
+            //inventory.decreaseStock(itemReq.getQuantity()); // PG 사 연결하면서 재고차감 시점 변경됨
             int orderPrice = inventory.getProduct().getPrice(); // 현재 상품 가격 기준
             OrderItem orderItem = new OrderItem(
                     inventory,
                     itemReq.getQuantity(),
                     orderPrice
             );
-
             order.addOrderItem(orderItem);
         }
 
@@ -201,12 +200,10 @@ public class OrderService {
 
     //마이페이지 - 주문 목록 조회
     @Transactional(readOnly = true)
-    public List<OrderListResponse> getMyOrders(Long memberId) {
+    public Page<OrderListResponse> getMyOrders(Long memberId, Pageable pageable) {
 
-        return orderRepository.findByMemberIdOrderByIdDesc(memberId)
-                .stream()
-                .map(orderMapper::toOrderListResponse)
-                .toList();
+        return orderRepository.findByMemberIdOrderByIdDesc(memberId, pageable)
+                .map(orderMapper::toOrderListResponse);
     }
 
     //주문 상세 정보 조회
@@ -239,14 +236,18 @@ public class OrderService {
         return response;
     }
 
+    @Transactional(readOnly = true)   //결제 요청용 메서드라 접근 권한 체크는 하지말자 ??
+    public Orders getOrder(Long orderId) {
+        return orderRepository.findById(orderId)
+                .orElseThrow(() -> new IllegalArgumentException("주문을 찾을 수 없습니다. id=" + orderId));
+    }
+
     // ----------------------관리자 ---------------------------------------------------------------//
 
     @Transactional(readOnly = true)
-    public List<OrderListResponse> getAllOrdersForAdmin() {
-        return orderRepository.findAllByOrderByIdDesc()
-                .stream()
-                .map(orderMapper::toOrderListResponse)
-                .toList();
+    public Page<OrderListResponse> getAllOrdersForAdmin(Pageable pageable) {
+        return orderRepository.findAllByOrderByIdDesc(pageable)
+                .map(orderMapper::toOrderListResponse);
     }
 
     @Transactional
@@ -268,6 +269,10 @@ public class OrderService {
         if (!order.getMember().getId().equals(memberId)) {
             throw new AccessDeniedException("이 주문에 접근할 수 없습니다.");
         }
+    }
+
+    public Page<OrderListResponse> searchOrders(OrderSearchCondition condition, Pageable pageable) {
+        return orderRepository.searchOrders(condition, pageable);
     }
 }
 

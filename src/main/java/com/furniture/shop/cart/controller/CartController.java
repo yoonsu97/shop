@@ -19,10 +19,6 @@ public class CartController {
 
     private final CartService cartService;
 
-    /**
-     * 장바구니 페이지 조회 (GET)
-     * - 회원 장바구니 없으면 자동 생성됨
-     */
     @GetMapping
     public String cartPage(
             @AuthenticationPrincipal CustomUserDetails user,

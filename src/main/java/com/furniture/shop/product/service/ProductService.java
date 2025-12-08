@@ -4,9 +4,11 @@ import com.furniture.shop.category.entity.Category;
 //import com.furniture.shop.category.entity.CategoryProduct;
 import com.furniture.shop.category.repository.CategoryRepository;
 import com.furniture.shop.global.common.FileUtil;
+import com.furniture.shop.global.security.util.SecurityUtil;
 import com.furniture.shop.product.dto.request.InventoryCreateRequest;
 import com.furniture.shop.product.dto.request.ProductCreateRequest;
 import com.furniture.shop.product.dto.request.ProductSearchCondition;
+import com.furniture.shop.product.dto.response.InventoryResponse;
 import com.furniture.shop.product.dto.response.ProductListResponse;
 import com.furniture.shop.product.dto.response.ProductResponse;
 import com.furniture.shop.product.entity.Inventory;
@@ -14,15 +16,15 @@ import com.furniture.shop.product.entity.Product;
 import com.furniture.shop.product.entity.ProductImage;
 import com.furniture.shop.product.mapper.ProductMapper;
 import com.furniture.shop.product.repository.ProductRepository;
+import com.furniture.shop.security.CustomUserDetails;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.web.multipart.MultipartFile;
 
-import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
@@ -33,7 +35,8 @@ public class ProductService {
     private final ProductRepository productRepository;
     private final ProductMapper productMapper;
     private final CategoryRepository categoryRepository;
-    private final FileUtil fileUtil;
+    private final SecurityUtil securityUtil;
+
     //상품개별조회
     @Transactional(readOnly = true)
     public ProductResponse getProduct(Long id) {
@@ -68,25 +71,53 @@ public class ProductService {
 
     //상품리스트조회 - 필터/페이징/정렬/검색 기능 추가시 인자 추가
     @Transactional(readOnly = true)
-    public Page<ProductListResponse> getAllProducts(ProductSearchCondition condition, Pageable pageable){
-        Sort sortByCreatedAtDesc = Sort.by(Sort.Direction.DESC, "createdAt"); //등록일 역순
-        Page<Product> products = productRepository.search(condition, pageable); // Repository 호출(삭제된 상품 제외)
+    public Page<ProductListResponse> getAllProducts(@AuthenticationPrincipal CustomUserDetails customUserDetails, ProductSearchCondition condition, Pageable pageable){
+//        Sort sortByCreatedAtDesc = Sort.by(Sort.Direction.DESC, "createdAt"); //등록일 역순
+        //Page<Product> products = productRepository.search(customUserDetails, condition, pageable); // Repository 호출(삭제된 상품 제외)
 //        List<Product> products = productRepository.findAllByDeletedAtIsNull(sortByCreatedAtDesc); // Repository 호출(삭제된 상품 제외)
-        return products.map(productMapper::toListResponse);
+
+        boolean isAdmin = securityUtil.isAdmin(customUserDetails.getAuthorities());
+
+        Page<Product> products = null;
+        products = productRepository.search(customUserDetails, condition, pageable);
+        return productMapper.toProductListResponses(products);
     }
+
+    //상세보기
+    @Transactional(readOnly = true)
+    public ProductResponse getProductEntity(@AuthenticationPrincipal CustomUserDetails customUserDetails, Long id) {
+        boolean isAdmin = securityUtil.isAdmin(customUserDetails.getAuthorities());
+
+        Product p;
+        if(isAdmin) {
+            p = productRepository.findById(id)
+                    .orElseThrow(() -> new RuntimeException("존재하지 않는 상품입니다."));
+        } else {
+            p = productRepository.findByIdAndDeletedAtIsNullAndIsVisibleIsTrue(id)
+                    .orElseThrow(() -> new RuntimeException("존재하지 않는 상품입니다."));
+        }
+
+        ProductResponse pr = productMapper.toProductResponse(p);
+
+        return pr;
+        //return productMapper.toProductResponse(productRepository.findById(id).orElseThrow(() -> new RuntimeException("존재하지 않는 상품입니다.")));
+
+        /*
+        if(isAdmin){
+            return productRepository.findById(id)
+                    .orElseThrow(() -> new RuntimeException("존재하지 않는 상품입니다."));
+        }else{
+            return productRepository.findByIdAndDeletedAtIsNullAndIsVisibleIsTrue(id)
+                    .orElseThrow(() -> new RuntimeException("존재하지 않는 상품입니다."));
+        }
+         */
+    }
+
 
 
     //상품등록
     @Transactional
-    public ProductResponse createProduct(MultipartFile image, ProductCreateRequest request){
-
-        String imgUrl = null;
-        try {
-            imgUrl = fileUtil.saveFile(image);
-        } catch (IOException e) {
-            throw new RuntimeException(e);
-        }
-
+    public ProductResponse createProduct(ProductCreateRequest request){
         Category category = categoryRepository
                 .findByParentNameAndName(
                         request.getParentCategory().getName(), // String으로 변환
@@ -98,7 +129,6 @@ public class ProductService {
 
         //Product 엔티티 객체 생성 - ProductCreateRequest DTO에서 받은 데이터를 기반
         Product product = Product.builder()
-                .imageUrl(imgUrl)
                 .name(request.getName())
                 .description(request.getDescription())
                 .price(request.getPrice())
@@ -128,13 +158,6 @@ public class ProductService {
         System.out.println("------------22"+savedProduct);
         return productMapper.toProductResponse(savedProduct);
     }
-
-    @Transactional(readOnly = true)
-    public Product getProductEntity(Long id) {
-        return productRepository.findByIdAndDeletedAtIsNull(id)
-                .orElseThrow(() -> new RuntimeException("존재하지 않는 상품입니다."));
-    }
-
 
 
     //상품수정
@@ -199,12 +222,12 @@ public class ProductService {
     private void updateImages(Product product, ProductCreateRequest request) {
         product.clearImages(); // 기존 이미지 제거
 
-//        if (request.getImageUrls() != null && !request.getImageUrls().isEmpty()) {
-//            for (int i = 0; i < request.getImageUrls().size(); i++) {
-//                String url = request.getImageUrls().get(i);
-//                product.addImage(new ProductImage(url, i));
-//            }
-//        }
+        if (request.getImageUrls() != null && !request.getImageUrls().isEmpty()) {
+            for (int i = 0; i < request.getImageUrls().size(); i++) {
+                String url = request.getImageUrls().get(i);
+                product.addImage(new ProductImage(url, i));
+            }
+        }
     }
 
 

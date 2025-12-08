@@ -1,34 +1,197 @@
 package com.furniture.shop.category.service;
 
+import com.furniture.shop.category.dto.CategoryCreateRequest;
 import com.furniture.shop.category.dto.CategoryResponse;
+import com.furniture.shop.category.dto.CategoryTreeResponse;
+import com.furniture.shop.category.dto.CategoryUpdateRequest;
 import com.furniture.shop.category.entity.Category;
 import com.furniture.shop.category.repository.CategoryRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
+import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
+@Transactional
 public class CategoryService {
 
     private final CategoryRepository categoryRepository;
 
+    // 전체 카테고리 조회 정렬X 일단 불러오기
     public List<Category> findAll() {
         return categoryRepository.findAll();
     }
 
+    // parentId의 자식 카테고리만 조회 -> api
     public List<CategoryResponse> findById(Long id) {
         List<Category> children = categoryRepository.findAllByParentId(id);
-        List<CategoryResponse> dtos = children.stream()
+        return children.stream()
                 .map(CategoryResponse::from)
                 .collect(Collectors.toList());
-        return dtos;
     }
 
-    public List<Category> firstCategory () {
-        return  categoryRepository.findAllByParentIsNull();
+    // 카테고리(대분류)만 조회. parent가 NULL인 카테고리가 대상
+    public List<Category> firstCategory() {
+        return categoryRepository.findAllByParentIsNullOrderBySortOrderAsc();
+    }
+
+    // 전체 트리 구조 (대분류 + 소분류)
+    public List<CategoryTreeResponse> getCategoryTree() {
+        List<Category> mainCategories =
+                categoryRepository.findAllByParentIsNullOrderBySortOrderAsc();
+
+        return mainCategories.stream()
+                .map(CategoryTreeResponse::from)
+                .collect(Collectors.toList());
+    }
+
+    /** ⭐ 관리자 리스트용: 대분류 → 소분류 순서로 평탄화(flat)된 정렬 리스트 만들기 */
+    public List<Category> findAllOrdered() {
+
+        // 1. 대분류 정렬 (sortOrder ASC)
+        List<Category> parents =
+                categoryRepository.findAllByParentIsNullOrderBySortOrderAsc();
+
+        List<Category> result = new ArrayList<>();
+
+        // 2. 대분류 밑에 소분류 붙여서 flat 구조 생성
+        for (Category parent : parents) {
+
+            // parent 는 리스트에서 따로 안 쓰고, 자식들만 보여주고 싶다면 주석 유지
+            // result.add(parent);
+
+            // 소분류 정렬
+            List<Category> children = parent.getChildren()
+                    .stream()
+                    .sorted(Comparator.comparingInt(Category::getSortOrder))
+                    .collect(Collectors.toList());
+
+            // 바로 아래에 붙이기
+            result.addAll(children);
+        }
+
+        return result;
+    }
+
+    public void create(CategoryCreateRequest req) {
+
+        Category parent = null;
+
+        // parentId 가 있으면 소분류 생성
+        if (req.getParentId() != null) {
+            parent = categoryRepository.findById(req.getParentId())
+                    .orElseThrow(() -> new IllegalArgumentException("부모 카테고리를 찾을 수 없습니다."));
+        }
+
+        Category category = new Category(
+                req.getName(),
+                parent,
+                req.getSortOrder(),
+                req.isVisible()
+        );
+
+        categoryRepository.save(category);
+    }
+
+
+    public void update(Long id, CategoryUpdateRequest req) {
+
+        Category category = categoryRepository.findById(id)
+                .orElseThrow(() -> new IllegalArgumentException("카테고리를 찾을 수 없습니다."));
+
+        Category parent = null;
+
+        if (req.getParentId() != null) {
+            parent = categoryRepository.findById(req.getParentId())
+                    .orElseThrow(() -> new IllegalArgumentException("부모 카테고리를 찾을 수 없습니다."));
+        }
+
+        // Category 엔티티의 updateCategory 호출
+        category.updateCategory(
+                req.getName(),
+                parent,
+                req.getSortOrder(),
+                req.isVisible()
+        );
+    }
+
+
+    // 검색
+    public List<Category> search(String keyword) {
+        return categoryRepository.findByNameContaining(keyword);
+    }
+
+    // 개별 삭제
+    public void delete(Long id) {
+        categoryRepository.deleteById(id);
+    }
+
+    /** 쇼핑몰에서 진짜 삭제를 할까?
+    그냥 미사용 숨김처리로 계속 보관하지 않을까?*/
+
+    // 일괄 삭제
+    public void bulkDelete(List<Long> ids) {
+        categoryRepository.deleteAllById(ids);
+    }
+
+    // 일괄 미사용 처리
+    public void bulkDisable(List<Long> ids) {
+        List<Category> list = categoryRepository.findAllById(ids);
+        list.forEach(c -> c.setVisible(false));
+        // flush 자동
+    }
+
+    // 일괄 사용 처리
+    public void bulkEnable(List<Long> ids) {
+        List<Category> list = categoryRepository.findAllById(ids);
+        list.forEach(c -> c.setVisible(true));
+    }
+
+    @Transactional
+    public void bulkDisableWithChildren(List<Long> ids) {
+
+        // ① 선택된 카테고리들 조회
+        List<Category> selected = categoryRepository.findAllById(ids);
+
+        // ② 각 카테고리에 대해 재귀적으로 미사용 처리
+        for (Category category : selected) {
+            disableRecursively(category);
+        }
+    }
+
+    private void disableRecursively(Category category) {
+
+        // 본인 미사용
+        category.setVisible(false);
+
+        // 자식들도 전부 미사용
+        for (Category child : category.getChildren()) {
+            disableRecursively(child);
+        }
+    }
+
+    @Transactional
+    public void bulkEnableWithChildren(List<Long> ids) {
+
+        List<Category> selected = categoryRepository.findAllById(ids);
+
+        for (Category category : selected) {
+            enableRecursively(category);
+        }
+    }
+
+    private void enableRecursively(Category category) {
+
+        category.setVisible(true);
+
+        for (Category child : category.getChildren()) {
+            enableRecursively(child);
+        }
     }
 
 

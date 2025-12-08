@@ -11,7 +11,22 @@ spring:
     hibernate:
       ddl-auto: create-drop
     show-sql: true
+    defer-datasource-initialization: true   # ⭐ data.sql 실행 시점 JPA 테이블 생성 후로 조정
+  #    format_sql: true          # SQL 포맷팅 (가독성)
+  #    highlight_sql: true       # SQL 하이라이트 색상 (Spring Boot 3.2+)
 
   data:
     redis:
-      password: rdspw0d#
+      password: rnjsdl152648!
+  sql:
+    init:
+      mode: always             # ⭐ H2 기반에서 data.sql 항상 실행되도록 설정
+
+toss:
+  secret-key: test_sk_ma60RZblrqyDozgDjxZ6rwzYWBn1
+  client-key: test_ck_QbgMGZzorzjyYGX9PxZLrl5E1em4
+
+kakao:
+  admin-key: test_admin_key
+  cid: TC0ONETIME
+

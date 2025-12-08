@@ -1,7 +1,7 @@
 /* ================================
    CATEGORY (2 Depth)
 ================================== */
-INSERT INTO category (name, parent_id, sort_order, is_visible)
+INSERT INTO category (name, parent_id, sort_order, visible)
 VALUES
 ('의자', NULL, 1, true),
 ('책상', NULL, 2, true),
@@ -35,7 +35,7 @@ VALUES
 
 INSERT INTO product (name, description, price, total_quantity, is_visible, category_id, created_at)
 VALUES
-    ('편안한 사무용 의자', '인체공학 디자인의 사무용 의자', 129000, 0, true, 9, '2025-11-20'),
+    ('편안한 사무용 의자', '인체공학 디자인의 사무용 의자', 101, 0, true, 9, '2025-11-20'),
     ('가죽 컴퓨터 의자', '고급 PU 가죽 컴퓨터 의자', 159000, 0, true, 9, '2025-11-21'),
     ('원목 식탁 의자', '원목으로 제작된 견고한 식탁 의자', 69000, 0, true, 10, '2025-11-22'),
 

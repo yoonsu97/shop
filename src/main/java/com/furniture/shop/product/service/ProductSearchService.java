@@ -5,6 +5,7 @@ import com.furniture.shop.product.dto.response.ProductSearchResponse;
 import com.furniture.shop.product.entity.Product;
 import com.furniture.shop.product.repository.ProductRepository;
 import com.furniture.shop.product.repository.ProductRepositoryCustom;
+import com.furniture.shop.security.CustomUserDetails;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
@@ -19,9 +20,9 @@ public class ProductSearchService {
 
     private final ProductRepository productRepository;
 
-    public Page<ProductSearchResponse> searchProducts(ProductSearchCondition condition, Pageable pageable) {
+    public Page<ProductSearchResponse> searchProducts(CustomUserDetails customUserDetails, ProductSearchCondition condition, Pageable pageable) {
 
-        Page<Product> products = productRepository.search(condition, pageable);
+        Page<Product> products = productRepository.search(customUserDetails, condition, pageable);
 
         List<ProductSearchResponse> dtoList = products.getContent()
                 .stream()

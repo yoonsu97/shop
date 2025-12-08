@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>관리자 | 카테고리 관리</title>
+
+    <link rel="stylesheet" th:href="@{/css/frag-style.css}">
+    <link rel="stylesheet" th:href="@{/css/admin-order.css}">
+    <link rel="stylesheet" th:href="@{/css/admin-style.css}">
+</head>
+<body>
+
+<!-- header -->
+<div th:insert="~{fragments/header :: siteHeader}"></div>
+
+<section class="content-container">
+    <!-- aside -->
+    <div th:insert="~{fragments/aside :: siteAside}"></div>
+
+    <div class="form-wrap">
+        <h1>카테고리 관리</h1>
+
+        <!-- 🔥 알림 메시지 -->
+        <div th:if="${errorMessage}" class="alert alert-danger"
+             th:text="${errorMessage}"></div>
+
+        <div th:if="${successMessage}" class="alert alert-success"
+             th:text="${successMessage}"></div>
+
+        <!-- 검색 -->
+        <div class="form-box">
+            <form method="get" th:action="@{/admin/categories}">
+                <input type="text"
+                       name="keyword"
+                       th:value="${keyword}"
+                       placeholder="카테고리명을 입력하세요">
+                <button class="primary">검색</button>
+            </form>
+        </div>
+
+        <!-- 상단 버튼 -->
+        <div class="form-list-top" style="display:flex; gap:10px;">
+            <a th:href="@{/admin/categories/new}" class="button primary">카테고리 추가</a>
+            <button type="button" class="button danger" onclick="bulkDelete()">일괄 삭제</button>
+            <button type="button" class="button sub" onclick="bulkDisable()">일괄 미사용</button>
+            <button type="button" class="button primary" onclick="bulkEnable()">일괄 사용</button>
+        </div>
+
+        <!-- 목록 테이블 -->
+        <div class="list-box">
+            <table>
+                <thead>
+                <tr>
+                    <th><input type="checkbox" id="selectAll"></th>
+                    <th>대분류 명</th>
+                    <th>소분류 명</th>
+                    <th>우선순위</th>
+                    <th>사용유무</th>
+                    <th>생성일</th>
+                    <th>관리</th>
+                </tr>
+                </thead>
+
+                <tbody>
+                <tr th:each="cg : ${categories}">
+                    <td>
+                        <input type="checkbox" name="categoryIds" th:value="${cg.id}">
+                    </td>
+
+                    <!-- 대분류 또는 부모명 -->
+                    <td th:text="${cg.parent == null ? cg.name : cg.parent.name}"></td>
+
+                    <!-- 소분류명 -->
+                    <td th:text="${cg.parent != null ? cg.name : ''}"></td>
+
+                    <!-- 우선순위 -->
+                    <td th:text="${cg.parent != null
+                                ? cg.parent.sortOrder + '-' + cg.sortOrder
+                                : cg.sortOrder}"></td>
+
+                    <!-- 사용/미사용 -->
+                    <td th:text="${cg.visible} ? '사용' : '미사용'"></td>
+
+                    <!-- 생성일 -->
+                    <td th:text="${#temporals.format(cg.createdAt, 'yyyy.MM.dd')}"></td>
+
+                    <!-- 관리 -->
+                    <td>
+                        <a th:href="@{/admin/categories/{id}/edit(id=${cg.id})}"
+                           class="button sub">수정</a>
+
+                        <button type="button"
+                                class="button danger single-delete-btn"
+                                th:data-id="${cg.id}">
+                            삭제
+                        </button>
+                    </td>
+                </tr>
+
+                <tr th:if="${#lists.isEmpty(categories)}">
+                    <td colspan="7" style="text-align:center;">등록된 카테고리가 없습니다.</td>
+                </tr>
+
+                </tbody>
+            </table>
+        </div>
+    </div>
+</section>
+
+<!-- footer -->
+<div th:insert="~{fragments/footer :: siteFooter}"></div>
+
+<script th:src="@{/js/category-admin.js}" defer></script>
+</body>
+</html>

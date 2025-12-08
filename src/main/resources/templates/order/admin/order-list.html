@@ -15,28 +15,11 @@
     <!-- ==================== LEFT : ADMIN SIDEBAR ==================== -->
     <aside class="admin-sidebar">
         <ul>
-            <!-- 메인 대시보드 -->
             <li><a th:href="@{/admin}">메인 대시보드</a></li>
-
-            <!-- 사용자(회원)관리 -->
             <li><a th:href="@{/admin/members}">사용자(회원)관리</a></li>
-
-            <!-- 카테고리 관리 -->
             <li><a th:href="@{/admin/categories}">카테고리관리</a></li>
-
-            <!-- 상품 관리 -->
             <li><a th:href="@{/admin/products}">상품관리</a></li>
-
-<!--            &lt;!&ndash; 리뷰관리 &ndash;&gt;-->
-<!--            <li><a th:href="@{/admin/reviews}">리뷰관리</a></li>-->
-
-            <!-- 주문관리 (현재 페이지) -->
             <li class="active"><a th:href="@{/admin/orders}">주문관리</a></li>
-
-
-<!--            &lt;!&ndash; 배송관리 &ndash;&gt;-->
-<!--            <li><a th:href="@{/admin/delivery}">배송관리</a></li>-->
-
         </ul>
     </aside>
 
@@ -44,22 +27,57 @@
     <section class="admin-content">
         <h2>주문 관리</h2>
 
-        <!-- 검색 필터 -->
-        <div class="filter-box">
-            <div class="filter-row">
-                <input type="text" placeholder="주문자명 검색">
-                <select>
+        <!-- ==================== 검색 영역 ==================== -->
+        <form id="searchForm" method="get" th:action="@{/admin/orders}"
+              style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px;">
+
+            <!-- 🔹 왼쪽: 정렬 + 주문 상태 -->
+            <div style="display: flex; gap: 10px; align-items: center;">
+
+                <!-- 정렬 -->
+                <select name="sort"
+                        style="padding: 6px 10px; border: 1px solid #ccc; border-radius: 6px;">
+                    <option value="" th:selected="${condition.sort == null or condition.sort == ''}">최신순</option>
+                    <option value="status" th:selected="${condition.sort == 'status'}">상태순</option>
+                    <option value="price" th:selected="${condition.sort == 'price'}">금액순</option>
+                </select>
+
+                <!-- 주문 상태 -->
+                <select name="orderStatus"
+                        style="padding: 6px 10px; border: 1px solid #ccc; border-radius: 6px;">
                     <option value="">전체 상태</option>
-                    <option>PENDING</option>
-                    <option>PAID</option>
-                    <option>PREPARING</option>
-                    <option>SHIPPING</option>
-                    <option>DELIVERED</option>
-                    <option>CANCEL_REQUEST</option>
-                    <option>CANCELED</option>
+                    <option th:each="s : ${T(com.furniture.shop.order.entity.OrderStatus).values()}"
+                            th:value="${s.name()}"
+                            th:selected="${condition.orderStatus == s.name()}"
+                            th:text="${s.name()}">
+                    </option>
                 </select>
             </div>
-        </div>
+
+            <!-- 🔹 오른쪽: 검색 기준 + 키워드 + 버튼 -->
+            <div style="display: flex; gap: 10px; align-items: center;">
+
+                <!-- 검색 기준 -->
+                <select name="searchType"
+                        style="padding: 6px 10px; border: 1px solid #ccc; border-radius: 6px;">
+                    <option value="product" th:selected="${condition.searchType == 'product'}">상품명</option>
+                    <option value="email" th:selected="${condition.searchType == 'email'}">이메일</option>
+                </select>
+
+                <input type="text"
+                       name="keyword"
+                       placeholder="검색어 입력"
+                       th:value="${condition.keyword}">
+
+                <!-- 검색 버튼 -->
+                <button type="submit"
+                        style="padding: 6px 14px; background-color: #4a68d3; color: white;
+                               border: none; border-radius: 6px; cursor: pointer;">
+                    검색
+                </button>
+            </div>
+        </form>
+        <!-- ==================== 검색 영역 끝 ==================== -->
 
         <!-- ==================== ORDER TABLE ==================== -->
         <div class="order-table-wrapper">
@@ -81,27 +99,27 @@
                 <tbody>
                 <tr th:each="o : ${orders}">
                     <td th:text="${o.id}"></td>
-                    <td th:text="${o.orderDate}"></td>
+                    <td th:text="${#temporals.format(o.orderDate, 'yyyy.MM.dd HH:mm')}"></td>
                     <td th:text="${o.memberEmail}"></td>
-                    <td>
-                        <span th:if="${o.itemCount == 1}"
-                              th:text="${o.firstItemName}"></span>
 
-                        <span th:if="${o.itemCount > 1}"
-                              th:text="${o.firstItemName + ' 외 ' + (o.itemCount - 1) + '개'}"></span>
+                    <td>
+                        <span th:text="${o.firstItemName}"></span>
+                        <span th:if="${o.itemCount > 1}">
+                            외 <span th:text="${o.itemCount - 1}"></span>개
+                        </span>
                     </td>
+
                     <td th:text="${o.itemCount} + '개'"></td>
                     <td th:text="${#numbers.formatInteger(o.totalPrice, 3, 'COMMA')} + '원'"></td>
 
-                    <!-- 상태 변경 -->
                     <td>
                         <select class="status-select"
                                 th:data-id="${o.id}"
                                 onchange="updateStatus(this)">
                             <option th:each="s : ${T(com.furniture.shop.order.entity.OrderStatus).values()}"
                                     th:value="${s}"
-                                    th:text="${s}"
-                                    th:selected="${s.name()} == ${o.status.name()}">
+                                    th:selected="${s.name()} == ${o.status.name()}"
+                                    th:text="${s}">
                             </option>
                         </select>
                     </td>
@@ -117,11 +135,12 @@
 
             </table>
         </div>
+
+        <div th:replace="~{fragments/pagination :: pagenation(page=${orders}, pageUrl='/admin/orders')}"></div>
     </section>
 
 </div>
 
-<!-- FOOTER -->
 <div th:insert="~{fragments/footer :: siteFooter}"></div>
 <script th:src="@{/js/order-admin.js}"></script>
 </body>
