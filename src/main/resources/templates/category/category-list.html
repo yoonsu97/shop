@@ -15,39 +15,6 @@
 <div th:insert="~{fragments/category-nav :: categoryNav}"></div>
 
 <div class="page-wrapper">
-
-    <!-- ================== 대분류 탭 ================== -->
-<!--    <nav class="category-tabs">-->
-
-<!--        &lt;!&ndash; 모든 제품 &ndash;&gt;-->
-<!--        <a th:href="@{/products}"-->
-<!--           th:classappend="${selectedCategoryId == null} ? 'active'">-->
-<!--            모든제품-->
-<!--        </a>-->
-
-<!--        &lt;!&ndash; 대분류 반복 &ndash;&gt;-->
-<!--        <a th:each="cat : ${globalMainCategories}"-->
-<!--           th:href="@{'/categories/' + ${cat.id}}"-->
-<!--           th:text="${cat.name}"-->
-<!--           th:classappend="-->
-<!--                ${currentCategory != null and (-->
-<!--                    cat.id == currentCategory.id or-->
-<!--                    (currentCategory.parent != null and cat.id == currentCategory.parent.id)-->
-<!--                )} ? 'active'">-->
-<!--        </a>-->
-
-<!--    </nav>-->
-
-<!--    &lt;!&ndash; ================== 소분류 탭 ================== &ndash;&gt;-->
-<!--    <nav class="sub-tabs"-->
-<!--         th:if="${subCategories != null and #lists.size(subCategories) > 0}">-->
-<!--        <a th:each="sub : ${subCategories}"-->
-<!--           th:href="@{'/categories/' + ${sub.id}}"-->
-<!--           th:text="${sub.name}"-->
-<!--           th:classappend="${selectedCategoryId == sub.id} ? 'active'">-->
-<!--        </a>-->
-<!--    </nav>-->
-
     <!-- ================== 상품 리스트 ================== -->
     <main class="product-list-container">
 

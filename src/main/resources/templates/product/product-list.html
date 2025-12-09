@@ -16,33 +16,6 @@
 
 <div class="page-wrapper">
 
-    <!-- ================== 대분류 탭 ================== -->
-<!--    <nav class="category-tabs">-->
-
-<!--        &lt;!&ndash; 모든제품 &ndash;&gt;-->
-<!--        <a th:href="@{/products}"-->
-<!--           th:classappend="${selectedCategoryId} == null ? 'active' : ''">-->
-<!--            모든제품-->
-<!--        </a>-->
-
-<!--        &lt;!&ndash; 대분류 목록 &ndash;&gt;-->
-<!--        <a th:each="cat : ${mainCategories}"-->
-<!--           th:href="@{'/categories/' + ${cat.id}}"-->
-<!--           th:text="${cat.name}"-->
-<!--           th:classappend="${selectedCategoryId} == ${cat.id} ? 'active' : ''">-->
-<!--        </a>-->
-
-<!--    </nav>-->
-
-<!--    &lt;!&ndash; ================== 소분류 탭 ================== &ndash;&gt;-->
-<!--    <nav class="sub-tabs" th:if="${subCategories != null}">-->
-<!--        <a th:each="sub : ${subCategories}"-->
-<!--           th:href="@{'/categories/' + ${sub.id}}"-->
-<!--           th:text="${sub.name}"-->
-<!--           th:classappend="${selectedCategoryId} == ${sub.id} ? 'active' : ''">-->
-<!--        </a>-->
-<!--    </nav>-->
-
     <!-- ================== 상품 리스트 ================== -->
     <main class="product-list-container">
 
