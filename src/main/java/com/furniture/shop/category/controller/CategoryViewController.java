@@ -5,7 +5,6 @@ import com.furniture.shop.category.service.CategoryService;
 import com.furniture.shop.product.dto.request.ProductSearchCondition;
 import com.furniture.shop.product.dto.response.ProductListResponse;
 import com.furniture.shop.product.service.ProductService;
-import com.furniture.shop.security.CustomUserDetails;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;

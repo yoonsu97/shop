@@ -43,6 +43,8 @@ public class SecurityConfig {
                                 "/auth/signup",      // 회원가입 페이지
                                 "/products/**",      // 상품 상세
                                 "/category/**",      // 카테고리 목록/상품
+                                "/categories/**",
+                                "/search/**",
                                 "/auth/find-password",
                                 "/auth/find-password/**",
                                 "/auth/api/**",
@@ -55,14 +57,16 @@ public class SecurityConfig {
                                 "/payments/**"
                         ).permitAll()
                         .requestMatchers("/admin/**").hasRole("ADMIN")
+                        .requestMatchers("/cart/**", "/order/**", "/orders/**")
+                        .authenticated()
                         .anyRequest().authenticated()
                 )
                 /* 🔥 비회원 → 로그인 페이지 말고 메인으로 이동 */
-                .exceptionHandling(ex -> ex
-                        .authenticationEntryPoint((request, response, authException) -> {
-                            response.sendRedirect("/");   // 메인페이지로 이동
-                        })
-                )
+//                .exceptionHandling(ex -> ex
+//                        .authenticationEntryPoint((request, response, authException) -> {
+//                            response.sendRedirect("/");   // 메인페이지로 이동
+//                        })
+//                )
 
                 // 세션 기반 로그인(FormLogin)
                 .formLogin(form -> form

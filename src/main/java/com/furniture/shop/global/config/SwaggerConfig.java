@@ -1,3 +1,4 @@
+/*
 package com.furniture.shop.global.config;
 
 import io.swagger.v3.oas.models.Components;
@@ -26,4 +27,4 @@ public class SwaggerConfig {  //swagger 에서 jwt 토큰이 들어있는 상황
                         .description("Elice Mall 쇼핑몰 프로젝트 API 명세서")
                         .version("1.0.0"));
     }
-}
+}*/
