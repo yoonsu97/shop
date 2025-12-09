@@ -1,13 +1,15 @@
 <header th:fragment="siteHeader">
     <div class="header-container">
         <div class="prefix">
-            <h1><a th:href="@{/}">🎅 MINIROOM</a></h1>
+            <h1><a th:href="@{/}"><img src="/images/icon/logo2.png" alt="로고"></a></h1>
         </div>
 
         <form th:action="@{/products/search}" method="get" class="header-search-box">
             <input type="text" name="keyword" placeholder="검색어를 입력하세요" />
             <input type="hidden" name="searchType"/>
-            <button type="submit" class="search-button">검색</button>
+            <button type="submit" class="search-button">
+                <img src="/images/icon/ico_search.png" alt="검색">
+            </button>
         </form>
 
         <div class="suffix">
