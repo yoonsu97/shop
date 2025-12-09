@@ -99,6 +99,7 @@ public class ProductRepositoryImpl implements ProductRepositoryCustom {
         if(!isAdmin){ //관리자가 아닐떄(=사용자일때)
             builder.and(product.isVisible.isTrue());
             builder.and(product.deletedAt.isNull());
+            builder.and(product.category.visible.isTrue());
         }
         return builder;
     }

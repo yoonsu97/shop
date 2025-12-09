@@ -3,6 +3,7 @@ package com.furniture.shop.product.service;
 import com.furniture.shop.category.entity.Category;
 //import com.furniture.shop.category.entity.CategoryProduct;
 import com.furniture.shop.category.repository.CategoryRepository;
+import com.furniture.shop.category.service.CategoryService;
 import com.furniture.shop.global.common.FileUtil;
 import com.furniture.shop.global.security.util.SecurityUtil;
 import com.furniture.shop.product.dto.request.InventoryCreateRequest;
@@ -32,6 +33,7 @@ public class ProductService {
     private final ProductRepository productRepository;
     private final ProductMapper productMapper;
     private final CategoryRepository categoryRepository;
+    private final CategoryService categoryService;
     private final SecurityUtil securityUtil;
     private final FileUtil fileUtil;
 
@@ -77,6 +79,28 @@ public class ProductService {
         boolean isAdmin = false;
         if (customUserDetails != null) {
             isAdmin = securityUtil.isAdmin(customUserDetails.getAuthorities());
+        }
+
+        if (!isAdmin) {
+
+            // 단일 categoryId
+            if (condition.getCategoryId() != null) {
+                Category c = categoryService.getCategory(condition.getCategoryId());
+                if (!c.isVisible()) {
+                    // 숨김 카테고리면 검색 자체를 무효 처리 → 상품 출력 안됨
+                    condition.setCategoryId(null);
+                    condition.setCategoryIds(List.of());
+                }
+            }
+
+            // 다중 categoryIds
+            if (condition.getCategoryIds() != null && !condition.getCategoryIds().isEmpty()) {
+                List<Long> visibleIds = condition.getCategoryIds().stream()
+                        .filter(id -> categoryService.getCategory(id).isVisible()) // visible인 것만
+                        .toList();
+
+                condition.setCategoryIds(visibleIds);
+            }
         }
 
         Page<Product> products = null;
