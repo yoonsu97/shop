@@ -45,4 +45,11 @@ public interface CategoryRepository extends JpaRepository<Category, Long> {
 
 
     Page<Category> findByNameContaining(String keyword, Pageable pageable);
+
+    // 사용자용 대분류
+    List<Category> findAllByParentIsNullAndVisibleTrueOrderBySortOrderAsc();
+
+    // 사용자용 소분류
+    List<Category> findAllByParentIdAndVisibleTrue(Long parentId);
+
 }

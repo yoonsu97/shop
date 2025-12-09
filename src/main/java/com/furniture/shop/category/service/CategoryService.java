@@ -361,5 +361,16 @@ public class CategoryService {
         return new PageImpl<>(pagedContent, pageable, flatList.size());
     }
 
+    // 사용자용 대분류
+    public List<Category> getVisibleMainCategories() {
+        return categoryRepository.findAllByParentIsNullAndVisibleTrueOrderBySortOrderAsc();
+    }
+
+    // 사용자용 소분류
+    public List<Category> getVisibleChildren(Long parentId) {
+        return categoryRepository.findAllByParentIdAndVisibleTrue(parentId);
+    }
+
+
 
 }

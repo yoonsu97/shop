@@ -34,29 +34,43 @@ public class CategoryViewController {
     ) {
         // 현재 카테고리 조회
         Category current = categoryService.getCategory(categoryId);
+
+        if (!current.isVisible()) {
+            return "redirect:/products";   // 숨김 카테고리 접근 시 상품 전체 노출 방지
+        }
         model.addAttribute("currentCategory", current);
 
         // 대분류 목록
-        model.addAttribute("mainCategories", categoryService.firstCategory());
+        model.addAttribute("mainCategories", categoryService.getVisibleMainCategories());
 
         // 상품 필터 조건 생성
         ProductSearchCondition condition = new ProductSearchCondition();
 
-        // =============== 🔥 핵심 로직: 대분류 / 소분류 구분 ===============
+        // =============== 핵심 로직: 대분류 / 소분류 구분 ===============
         if (current.getParent() == null) {
-            // ⭐ 대분류 → 모든 소분류 ID 수집
-            List<Long> childIds = categoryService.getChildCategoryIds(categoryId);
+            //  대분류 → 모든 visible 소분류 ID 수집
+            List<Long> childIds = categoryService.getVisibleChildren(categoryId)
+                    .stream()
+                    .map(Category::getId)
+                    .toList();
+
+            if (childIds.isEmpty()) {
+                // 클릭한 대분류의 소분류가 하나도 visible하지 않으면 상품 없음
+                model.addAttribute("products", Page.empty(pageable));
+                return "category/category-list";
+            }
             condition.setCategoryIds(childIds);
 
             // 소분류 탭 표시
-            model.addAttribute("subCategories", categoryService.findChildren(categoryId));
+            model.addAttribute("subCategories", categoryService.getVisibleChildren(categoryId));
 
         } else {
-            // ⭐ 소분류 → 자기 자신만 검색
+            // 소분류 → 자기 자신만 검색
             condition.setCategoryId(categoryId);
 
             // 형제 소분류들 표시
-            model.addAttribute("subCategories", categoryService.findChildren(current.getParent().getId()));
+            model.addAttribute("subCategories",
+                    categoryService.getVisibleChildren(current.getParent().getId()));
         }
         // ================================================================
 
@@ -68,4 +82,6 @@ public class CategoryViewController {
 
         return "category/category-list";
     }
+
+
 }
