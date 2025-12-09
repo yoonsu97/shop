@@ -61,7 +61,14 @@ public class ProductRepositoryImpl implements ProductRepositoryCustom {
     private BooleanBuilder createSearchCondition(CustomUserDetails customUserDetails, ProductSearchCondition condition) {
         BooleanBuilder builder = new BooleanBuilder();
 
-        boolean isAdmin = securityUtil.isAdmin(customUserDetails.getAuthorities());
+        boolean isAdmin = false;
+        if (condition.getCategoryIds() != null && !condition.getCategoryIds().isEmpty()) {
+            builder.and(product.category.id.in(condition.getCategoryIds()));
+        }
+
+        if (condition.getCategoryId() != null) {
+            builder.and(product.category.id.eq(condition.getCategoryId()));
+        }
 
         //키워드 검색
 //         해당값 전달

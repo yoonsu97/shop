@@ -11,6 +11,7 @@ public class CategoryCreateRequest {
 
     private String name;
     private Long parentId;   // null이면 대분류
-    private int sortOrder;
-    private boolean isVisible;
+
+    private boolean visible = true;
+    private String mainCategoryName;
 }

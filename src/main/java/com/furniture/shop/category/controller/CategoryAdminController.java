@@ -59,8 +59,15 @@ public class CategoryAdminController {
 
     // 등록 처리
     @PostMapping
-    public String createCategory(@ModelAttribute CategoryCreateRequest request) {
-        categoryService.create(request);
+    public String createCategory(@ModelAttribute CategoryCreateRequest request,
+                                 RedirectAttributes redirectAttributes) {
+        try {
+            categoryService.create(request);
+        } catch (IllegalStateException e) {
+            redirectAttributes.addFlashAttribute("errorMessage", e.getMessage());
+            return "redirect:/admin/categories/new";
+        }
+
         return "redirect:/admin/categories";
     }
 

@@ -1,5 +1,6 @@
 package com.furniture.shop.product.controller;
 
+import com.furniture.shop.category.service.CategoryService;
 import com.furniture.shop.product.dto.request.ProductCreateRequest;
 import com.furniture.shop.product.dto.request.ProductSearchCondition;
 import com.furniture.shop.product.dto.response.ProductListResponse;
@@ -12,8 +13,11 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.web.PageableDefault;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.stereotype.Controller;
+import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.ui.Model;
+
+import java.util.List;
 
 @Controller
 @RequiredArgsConstructor
@@ -21,18 +25,28 @@ import org.springframework.ui.Model;
 public class ProductController {
     //생성자 주입
     private final ProductService productService;
+    private final CategoryService categoryService;
 
     /* ============= 상품전체보기 ============= */
     @GetMapping
-    public String getAllProducts(
-            @AuthenticationPrincipal CustomUserDetails customUserDetails,
-            ProductSearchCondition condition,
-            @PageableDefault(size = 20) Pageable pageable,
-            Model model) {
+    public String getAllProducts(@AuthenticationPrincipal CustomUserDetails customUserDetails,
+                                 ProductSearchCondition condition,
+                                 @PageableDefault(size = 20) Pageable pageable,
+                                 Model model) {
 
-        Page<ProductListResponse> products = productService.getAllProducts(customUserDetails, condition, pageable);
+        // 대분류 목록
+        model.addAttribute("mainCategories", categoryService.firstCategory());
+
+        // 전체 보기 = 소분류 없음
+        model.addAttribute("subCategories", null);
+        model.addAttribute("selectedCategoryId", null);
+
+        Page<ProductListResponse> products =
+                productService.getAllProducts(customUserDetails, condition, pageable);
+
         model.addAttribute("products", products);
-        return "product/product-list"; // thymeleaf 뷰 경로
+
+        return "product/product-list";
     }
 
     /* ============= 상품상세보기 ============= */

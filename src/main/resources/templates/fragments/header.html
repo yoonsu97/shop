@@ -12,8 +12,7 @@
 
         <div class="suffix">
             <ul>
-
-                <!-- 🔹 로그인 안한 사용자 -->
+                <!-- 비로그인 -->
                 <li th:if="${#authentication.principal == 'anonymousUser'}">
                     <a th:href="@{/auth/login}">로그인</a>
                 </li>
@@ -21,27 +20,26 @@
                     <a th:href="@{/auth/login}">장바구니</a>
                 </li>
 
-                <!-- 🔹 로그인한 일반 사용자 -->
+                <!-- 로그인 사용자 -->
                 <li th:if="${#authentication.principal != 'anonymousUser'}
                             and ${!#authorization.expression('hasRole(''ADMIN'')')}">
                     <a th:href="@{/members/mypage}">
                         <span th:text="${#authentication.name}"></span> 님
                     </a>
                 </li>
-
                 <li th:if="${#authentication.principal != 'anonymousUser'}
                             and ${!#authorization.expression('hasRole(''ADMIN'')')}">
                     <a th:href="@{/cart}">장바구니</a>
                 </li>
 
-                <!-- 🔹 관리자 -->
+                <!-- 관리자 -->
                 <li th:if="${#authorization.expression('hasRole(''ADMIN'')')}">
                     <a th:href="@{/admin}">
                         <span th:text="${#authentication.name}"></span>
                     </a>
                 </li>
 
-                <!-- 🔹 로그아웃 -->
+                <!-- 로그아웃 -->
                 <li th:if="${#authentication.principal != 'anonymousUser'}">
                     <form th:action="@{/logout}" method="post">
                         <button type="submit">로그아웃</button>
@@ -51,3 +49,4 @@
         </div>
     </div>
 </header>
+

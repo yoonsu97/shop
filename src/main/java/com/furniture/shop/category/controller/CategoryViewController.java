@@ -1,0 +1,72 @@
+package com.furniture.shop.category.controller;
+
+import com.furniture.shop.category.entity.Category;
+import com.furniture.shop.category.service.CategoryService;
+import com.furniture.shop.product.dto.request.ProductSearchCondition;
+import com.furniture.shop.product.dto.response.ProductListResponse;
+import com.furniture.shop.product.service.ProductService;
+import com.furniture.shop.security.CustomUserDetails;
+import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.web.PageableDefault;
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.RequestMapping;
+
+import java.util.List;
+
+@Controller
+@RequiredArgsConstructor
+@RequestMapping("/categories")
+public class CategoryViewController {
+
+    private final CategoryService categoryService;
+    private final ProductService productService;
+
+    /* ============= 카테고리별 상품 리스트 ============= */
+    @GetMapping("/{categoryId}")
+    public String categoryProducts(
+            @PathVariable Long categoryId,
+            @PageableDefault(size = 20) Pageable pageable,
+            Model model
+    ) {
+        // 현재 카테고리 조회
+        Category current = categoryService.getCategory(categoryId);
+        model.addAttribute("currentCategory", current);
+
+        // 대분류 목록
+        model.addAttribute("mainCategories", categoryService.firstCategory());
+
+        // 상품 필터 조건 생성
+        ProductSearchCondition condition = new ProductSearchCondition();
+
+        // =============== 🔥 핵심 로직: 대분류 / 소분류 구분 ===============
+        if (current.getParent() == null) {
+            // ⭐ 대분류 → 모든 소분류 ID 수집
+            List<Long> childIds = categoryService.getChildCategoryIds(categoryId);
+            condition.setCategoryIds(childIds);
+
+            // 소분류 탭 표시
+            model.addAttribute("subCategories", categoryService.findChildren(categoryId));
+
+        } else {
+            // ⭐ 소분류 → 자기 자신만 검색
+            condition.setCategoryId(categoryId);
+
+            // 형제 소분류들 표시
+            model.addAttribute("subCategories", categoryService.findChildren(current.getParent().getId()));
+        }
+        // ================================================================
+
+        Page<ProductListResponse> products =
+                productService.getAllProducts(null, condition, pageable);
+
+        model.addAttribute("products", products);
+        model.addAttribute("selectedCategoryId", categoryId);
+
+        return "category/category-list";
+    }
+}

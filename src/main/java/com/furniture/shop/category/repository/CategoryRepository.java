@@ -4,6 +4,7 @@ import com.furniture.shop.category.entity.Category;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
@@ -22,11 +23,22 @@ public interface CategoryRepository extends JpaRepository<Category, Long> {
     // 카테고리대분류 (정렬 포함)  트리 조회용
     List<Category> findAllByParentIsNullOrderBySortOrderAsc();
 
-    //2차 카테고리
+    // 2차 카테고리
     List<Category> findAllByParentId(Long parentId);
 
-    // 필요하다면 중복 체크용
-    boolean existsByName(String name);
+    // 대분류 중복체크
+    boolean existsByNameAndParentIsNull(String name);
+
+    // 소분류 중복체크
+    boolean existsByNameAndParentId(String name, Long parentId);
+
+    // 대분류 sortOrder 자동 증가
+    @Query("SELECT COALESCE(MAX(c.sortOrder), 0) FROM Category c WHERE c.parent IS NULL")
+    int findMaxSortOrderOfMain();
+
+    // 소분류 sortOrder 자동 증가
+    @Query("SELECT COALESCE(MAX(c.sortOrder), 0) FROM Category c WHERE c.parent.id = :parentId")
+    int findMaxSortOrderByParent(Long parentId);
 
     // 검색 기능
     List<Category> findByNameContaining(String keyword);

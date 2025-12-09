@@ -130,24 +130,107 @@ public class CategoryService {
     }
 
 
+    public Category getCategory(Long id) {
+        return categoryRepository.findById(id)
+                .orElseThrow(() -> new IllegalArgumentException("카테고리를 찾을 수 없습니다."));
+    }
+
+    public List<Category> findChildren(Long parentId) {
+        return categoryRepository.findAllByParentId(parentId);
+    }
+
+    // 소분류ID 리스트
+    public List<Long> getChildCategoryIds(Long parentId) {
+        return categoryRepository.findAllByParentId(parentId)
+                .stream()
+                .map(Category::getId)
+                .toList();
+    }
+
+
     public void create(CategoryCreateRequest req) {
+
+        Long parentId = req.getParentId();
+        String subName = req.getName();
+        String mainName = req.getMainCategoryName();
 
         Category parent = null;
 
-        // parentId 가 있으면 소분류 생성
-        if (req.getParentId() != null) {
-            parent = categoryRepository.findById(req.getParentId())
+        /* ============================
+       CASE 1: 기존 대분류 선택 시
+       → 이 경우는 소분류만 생성됨
+       ============================ */
+        if (parentId != null) {
+
+            parent = categoryRepository.findById(parentId)
                     .orElseThrow(() -> new IllegalArgumentException("부모 카테고리를 찾을 수 없습니다."));
+
+            // 소분류명 필수 체크
+            if (subName == null || subName.isBlank()) {
+                throw new IllegalArgumentException("소분류명을 입력해야 합니다.");
+            }
+
+            // 동일 이름 소분류 중복 체크
+            if (categoryRepository.existsByNameAndParentId(subName, parentId)) {
+                throw new IllegalStateException("이미 존재하는 소분류명입니다.");
+            }
+
+            // sortOrder 자동 증가
+            int nextSortOrder = categoryRepository.findMaxSortOrderByParent(parentId) + 1;
+
+            // 소분류 생성
+            Category child = new Category(subName, parent, nextSortOrder, req.isVisible());
+            categoryRepository.save(child);
+
+            return;
         }
 
-        Category category = new Category(
-                req.getName(),
-                parent,
-                req.getSortOrder(),
+
+    /* ============================
+       CASE 2: 새 대분류 + 소분류 세트 생성
+       (parentId == null)
+       ============================ */
+
+        // 대분류명 필수
+        if (mainName == null || mainName.isBlank()) {
+            throw new IllegalArgumentException("새 대분류명을 입력해야 합니다.");
+        }
+
+        // 소분류명 필수
+        if (subName == null || subName.isBlank()) {
+            throw new IllegalArgumentException("소분류명을 입력해야 합니다.");
+        }
+
+        // 대분류 중복 검사
+        if (categoryRepository.existsByNameAndParentIsNull(mainName)) {
+            throw new IllegalStateException("이미 존재하는 대분류명입니다.");
+        }
+
+        // 대분류 sortOrder
+        int mainSortOrder = categoryRepository.findMaxSortOrderOfMain() + 1;
+
+        // 대분류 생성
+        Category mainCategory = new Category(
+                mainName,
+                null,
+                mainSortOrder,
                 req.isVisible()
         );
 
-        categoryRepository.save(category);
+        categoryRepository.save(mainCategory);
+
+        // 소분류 sortOrder
+        int childSortOrder = categoryRepository.findMaxSortOrderByParent(mainCategory.getId()) + 1;
+
+        // 소분류 생성
+        Category child = new Category(
+                subName,
+                mainCategory,
+                childSortOrder,
+                req.isVisible()
+        );
+
+        categoryRepository.save(child);
     }
 
 

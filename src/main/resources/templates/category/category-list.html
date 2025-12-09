@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title th:text="${currentCategory != null ? currentCategory.name : '상품 목록'}"></title>
+
+    <!-- 상품 목록에서 사용하던 CSS 그대로 사용 -->
+    <link rel="stylesheet" th:href="@{/css/frag-style.css}">
+    <link rel="stylesheet" th:href="@{/css/product.css}">
+</head>
+
+<body>
+
+<!-- 헤더 -->
+<div th:insert="~{fragments/header :: siteHeader}"></div>
+
+<div class="page-wrapper">
+
+    <!-- ================== 대분류 탭 ================== -->
+    <nav class="category-tabs">
+
+        <!-- 모든 제품 -->
+        <a th:href="@{/products}"
+           th:classappend="${selectedCategoryId == null} ? 'active'">
+            모든제품
+        </a>
+
+        <!-- 대분류 반복 -->
+        <a th:each="cat : ${globalMainCategories}"
+           th:href="@{'/categories/' + ${cat.id}}"
+           th:text="${cat.name}"
+           th:classappend="
+                ${currentCategory != null and (
+                    cat.id == currentCategory.id
+                    or (currentCategory.parent != null and cat.id == currentCategory.parent.id)
+                )} ? 'active'">
+        </a>
+    </nav>
+
+    <!-- ================== 소분류 탭 ================== -->
+    <nav class="sub-tabs"
+         th:if="${subCategories != null and #lists.size(subCategories) > 0}">
+        <a th:each="sub : ${subCategories}"
+           th:href="@{'/categories/' + ${sub.id}}"
+           th:text="${sub.name}"
+           th:classappend="${selectedCategoryId == sub.id} ? 'active'">
+        </a>
+    </nav>
+
+    <!-- ================== 상품 리스트 ================== -->
+    <main class="product-list-container">
+
+        <div class="category-path">
+            <strong th:text="${currentCategory != null ? currentCategory.name : '전체'}"></strong>
+
+            <div class="sort-box">
+                <span th:text="${products.totalElements} + '개 상품'"></span>
+            </div>
+        </div>
+
+        <div class="product-grid">
+
+            <div th:each="item : ${products.content}" class="product-card">
+
+                <a th:href="@{'/products/' + ${item.id}}">
+                    <div class="thumbnail-box">
+                        <img th:src="${(item.imageUrls != null && !item.imageUrls.isEmpty())
+                                        ? item.imageUrls[0]
+                                        : '/images/no-image.png'}"
+                             alt="상품 이미지" />
+                    </div>
+                </a>
+
+                <div class="info">
+                    <h4 th:text="${item.name}">상품명</h4>
+                    <div class="price"
+                         th:text="${#numbers.formatInteger(item.price, 3, 'COMMA')} + '원'"></div>
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- 상품 없을 경우 -->
+        <div class="no-product" th:if="${products.totalElements == 0}">
+            등록된 상품이 없습니다.
+        </div>
+
+        <!-- ================== 페이징 ================== -->
+        <ul class="pagination">
+
+            <li th:if="${products.hasPrevious()}">
+                <a th:href="@{'/categories/' + ${selectedCategoryId} + '?page=' + ${products.number - 1}}">
+                    이전
+                </a>
+            </li>
+
+            <li th:each="num : ${#numbers.sequence(0, products.totalPages - 1)}"
+                th:classappend="${num == products.number} ? 'active'">
+                <a th:text="${num + 1}"
+                   th:href="@{'/categories/' + ${selectedCategoryId} + '?page=' + ${num}}"></a>
+            </li>
+
+            <li th:if="${products.hasNext()}">
+                <a th:href="@{'/categories/' + ${selectedCategoryId} + '?page=' + ${products.number + 1}}">
+                    다음
+                </a>
+            </li>
+
+        </ul>
+
+    </main>
+
+</div>
+
+<!-- 푸터 -->
+<div th:insert="~{fragments/footer :: siteFooter}"></div>
+
+</body>
+</html>
