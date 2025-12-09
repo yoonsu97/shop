@@ -215,9 +215,6 @@ footer h3{margin: 0;}
     border-bottom: 1px solid #ccc;
 }
 
-.category-tabs{
-    border-bottom: 1px solid #eee;
-}
 .category-tabs,
 .sub-tabs{
     width: 1200px;
@@ -225,6 +222,9 @@ footer h3{margin: 0;}
     display: flex;
     gap: 12px;
     padding: 6px 0;
+}
+.sub-tabs{
+    border-top: 1px solid #eee;
 }
 
 .category-tabs a,
