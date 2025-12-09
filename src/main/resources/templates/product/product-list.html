@@ -13,24 +13,24 @@
 <!-- 헤더 -->
 <div th:insert="~{fragments/header :: siteHeader}"></div>
 
-<!-- 🔥 대분류/소분류 네비게이션 -->
 <div class="page-wrapper">
 
     <!-- ================== 대분류 탭 ================== -->
     <nav class="category-tabs">
 
-        <!-- "모든제품" -->
+        <!-- 모든제품 -->
         <a th:href="@{/products}"
            th:classappend="${selectedCategoryId} == null ? 'active' : ''">
             모든제품
         </a>
 
-        <!-- 대분류 반복 -->
+        <!-- 대분류 목록 -->
         <a th:each="cat : ${mainCategories}"
            th:href="@{'/categories/' + ${cat.id}}"
            th:text="${cat.name}"
            th:classappend="${selectedCategoryId} == ${cat.id} ? 'active' : ''">
         </a>
+
     </nav>
 
     <!-- ================== 소분류 탭 ================== -->
@@ -45,34 +45,85 @@
     <!-- ================== 상품 리스트 ================== -->
     <main class="product-list-container">
 
+        <!-- 카테고리 정보 -->
         <div class="category-path">
             <strong th:text="${currentCategory != null ? currentCategory.name : '전체'}"></strong>
-
             <div class="sort-box">
                 <span th:text="${products.totalElements} + '개 상품'"></span>
             </div>
         </div>
 
+        <!-- 상품 목록 -->
         <div class="product-grid">
 
-            <div th:each="item : ${products}" class="product-card">
+            <div th:each="item : ${products.content}" class="product-card">
 
                 <a th:href="@{'/products/' + ${item.id}}">
                     <div class="thumbnail-box">
                         <img th:src="${(item.imageUrls != null && !item.imageUrls.isEmpty())
                                         ? item.imageUrls[0]
                                         : '/images/no-image.png'}"
-                             alt="상품 이미지" />
+                             alt="상품 이미지">
                     </div>
                 </a>
 
                 <div class="info">
                     <h4 th:text="${item.name}">상품명</h4>
                     <div class="price"
-                         th:text="${#numbers.formatInteger(item.price, 3, 'COMMA')} + '원'"></div>
+                         th:text="${#numbers.formatInteger(item.price, 3, 'COMMA')} + '원'">
+                    </div>
                 </div>
 
             </div>
+
+        </div>
+
+        <!-- ================== 페이징 ================== -->
+        <div class="pagination" th:if="${products.totalPages > 1}">
+
+            <span th:with="
+                current=${products.number},
+                total=${products.totalPages},
+
+                rawStart=${current - 4},
+                rawEnd=${current + 4},
+
+                start=${rawStart < 0 ? 0 : rawStart},
+                end=${rawEnd > total - 1 ? total - 1 : rawEnd},
+
+                start=${end - start < 8 ? (end - 8 > 0 ? end - 8 : 0) : start},
+                end=${end}
+            ">
+
+                <!-- 맨앞으로 (<<) -->
+                <a th:if="${!products.first}"
+                   th:href="@{${pageUrl}(page=0)}"
+                   class="page-btn">«</a>
+
+                <!-- 이전 (<) -->
+                <a th:if="${!products.first}"
+                   th:href="@{${pageUrl}(page=${products.number - 1})}"
+                   class="page-btn">‹</a>
+
+                <!-- 페이지 번호 -->
+                <a th:each="i : ${#numbers.sequence(start, end)}"
+                   th:href="@{${pageUrl}(page=${i})}"
+                   th:text="${i + 1}"
+                   th:classappend="${i == products.number} ? 'active' : ''"
+                   class="page-btn">
+                </a>
+
+                <!-- 다음 (>) -->
+                <a th:if="${!products.last}"
+                   th:href="@{${pageUrl}(page=${products.number + 1})}"
+                   class="page-btn">›</a>
+
+                <!-- 맨뒤로 (>>) -->
+                <a th:if="${!products.last}"
+                   th:href="@{${pageUrl}(page=${products.totalPages - 1})}"
+                   class="page-btn">»</a>
+
+            </span>
 
         </div>
 
