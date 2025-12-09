@@ -13,7 +13,7 @@
 <body>
 <div th:insert="fragments/header :: siteHeader"></div>
 <section class="content-container">
-    <div th:insert="fragments/aside :: siteAside"></div>
+    <div th:insert="fragments/aside :: siteAside(activeLink=${'products'})"></div>
     <div class="form-wrap">
         <h1>상품 등록</h1>
 

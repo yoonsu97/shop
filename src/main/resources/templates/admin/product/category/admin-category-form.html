@@ -16,8 +16,7 @@
 <div th:insert="~{fragments/header :: siteHeader}"></div>
 
 <section class="content-container">
-
-    <div th:insert="~{fragments/aside :: siteAside}"></div>
+    <div th:insert="fragments/aside :: siteAside(activeLink=${'categories'})"></div>
 
     <div class="form-wrap">
 
