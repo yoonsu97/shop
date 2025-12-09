@@ -98,7 +98,7 @@ public class ProductResponse {
     private String description;
     private int price;
     private int totalQuantity;
-    private boolean isVisible;
+    private Boolean isVisible;
     private List<InventoryResponse> inventories;
     private String imageUrl;
     private LocalDateTime createdAt;

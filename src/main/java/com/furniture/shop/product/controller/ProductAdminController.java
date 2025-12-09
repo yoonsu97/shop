@@ -81,11 +81,12 @@ public class ProductAdminController {
         temp.setName(product.getName());
         temp.setDescription(product.getDescription());
         temp.setPrice(product.getPrice());
-        temp.setIsVisible(product.isVisible()); // 기존 엔티티 값으로 초기화
+//        temp.setIsVisible(product.isVisible()); // 기존 엔티티 값으로 초기화
+        temp.setIsVisible(product.getIsVisible());
         temp.setCategory(product.getCategory());
         temp.setParentCategory(product.getCategory().getParent());
 //        temp.setIsVisible(product.isVisible());
-//        temp.setImageUrl(product.getImageUrl());
+        temp.setImageUrl(product.getImageUrl());
 
 
         // Inventory 변환

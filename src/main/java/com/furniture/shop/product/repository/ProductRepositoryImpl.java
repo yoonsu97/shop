@@ -62,6 +62,9 @@ public class ProductRepositoryImpl implements ProductRepositoryCustom {
         BooleanBuilder builder = new BooleanBuilder();
 
         boolean isAdmin = false;
+        if (customUserDetails != null) {
+            isAdmin = securityUtil.isAdmin(customUserDetails.getAuthorities());
+        }
         if (condition.getCategoryIds() != null && !condition.getCategoryIds().isEmpty()) {
             builder.and(product.category.id.in(condition.getCategoryIds()));
         }
