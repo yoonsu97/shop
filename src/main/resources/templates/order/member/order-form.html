@@ -199,7 +199,7 @@
                     </div>
 
                     <div th:each="item : ${cartItems}" class="order-item">
-                        <img th:src="${item.inventory.product.productImages[0]?.url}" alt="상품 이미지">
+                        <img th:src="${item.inventory.product.imageUrl}" alt="상품 이미지">
 
                         <div style="flex:1;">
                             <div th:text="${item.inventory.product.name}" style="font-weight:600;"></div>
