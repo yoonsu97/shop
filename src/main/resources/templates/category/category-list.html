@@ -4,7 +4,6 @@
     <meta charset="UTF-8">
     <title th:text="${currentCategory != null ? currentCategory.name : '상품 목록'}"></title>
 
-    <!-- 상품 목록에서 사용하던 CSS 그대로 사용 -->
     <link rel="stylesheet" th:href="@{/css/frag-style.css}">
     <link rel="stylesheet" th:href="@{/css/product.css}">
 </head>
@@ -31,10 +30,11 @@
            th:text="${cat.name}"
            th:classappend="
                 ${currentCategory != null and (
-                    cat.id == currentCategory.id
-                    or (currentCategory.parent != null and cat.id == currentCategory.parent.id)
+                    cat.id == currentCategory.id or
+                    (currentCategory.parent != null and cat.id == currentCategory.parent.id)
                 )} ? 'active'">
         </a>
+
     </nav>
 
     <!-- ================== 소분류 탭 ================== -->
@@ -52,14 +52,13 @@
 
         <div class="category-path">
             <strong th:text="${currentCategory != null ? currentCategory.name : '전체'}"></strong>
-
             <div class="sort-box">
                 <span th:text="${products.totalElements} + '개 상품'"></span>
             </div>
         </div>
 
+        <!-- 상품 목록 -->
         <div class="product-grid">
-
             <div th:each="item : ${products.content}" class="product-card">
 
                 <a th:href="@{'/products/' + ${item.id}}">
@@ -72,13 +71,13 @@
                 </a>
 
                 <div class="info">
-                    <h4 th:text="${item.name}">상품명</h4>
+                    <h4 th:text="${item.name}"></h4>
                     <div class="price"
-                         th:text="${#numbers.formatInteger(item.price, 3, 'COMMA')} + '원'"></div>
+                         th:text="${#numbers.formatInteger(item.price, 3, 'COMMA')} + '원'">
+                    </div>
                 </div>
 
             </div>
-
         </div>
 
         <!-- 상품 없을 경우 -->
@@ -87,27 +86,54 @@
         </div>
 
         <!-- ================== 페이징 ================== -->
-        <ul class="pagination">
+        <div class="pagination" th:if="${products.totalPages > 1}"
+             th:with="pageUrl=${'/categories/' + selectedCategoryId}">
 
-            <li th:if="${products.hasPrevious()}">
-                <a th:href="@{'/categories/' + ${selectedCategoryId} + '?page=' + ${products.number - 1}}">
-                    이전
+            <span th:with="
+                current=${products.number},
+                total=${products.totalPages},
+
+                rawStart=${current - 4},
+                rawEnd=${current + 4},
+
+                start=${rawStart < 0 ? 0 : rawStart},
+                end=${rawEnd > total - 1 ? total - 1 : rawEnd},
+
+                start=${end - start < 8 ? (end - 8 > 0 ? end - 8 : 0) : start},
+                end=${end}
+            ">
+
+                <!-- 맨앞 (<<) -->
+                <a th:if="${!products.first}"
+                   th:href="@{${pageUrl}(page=0)}"
+                   class="page-btn">«</a>
+
+                <!-- 이전 (<) -->
+                <a th:if="${!products.first}"
+                   th:href="@{${pageUrl}(page=${products.number - 1})}"
+                   class="page-btn">‹</a>
+
+                <!-- 페이지 번호 -->
+                <a th:each="i : ${#numbers.sequence(start, end)}"
+                   th:href="@{${pageUrl}(page=${i})}"
+                   th:text="${i + 1}"
+                   th:classappend="${i == products.number} ? 'active'"
+                   class="page-btn">
                 </a>
-            </li>
 
-            <li th:each="num : ${#numbers.sequence(0, products.totalPages - 1)}"
-                th:classappend="${num == products.number} ? 'active'">
-                <a th:text="${num + 1}"
-                   th:href="@{'/categories/' + ${selectedCategoryId} + '?page=' + ${num}}"></a>
-            </li>
+                <!-- 다음 (>) -->
+                <a th:if="${!products.last}"
+                   th:href="@{${pageUrl}(page=${products.number + 1})}"
+                   class="page-btn">›</a>
 
-            <li th:if="${products.hasNext()}">
-                <a th:href="@{'/categories/' + ${selectedCategoryId} + '?page=' + ${products.number + 1}}">
-                    다음
-                </a>
-            </li>
+                <!-- 맨뒤 (>>) -->
+                <a th:if="${!products.last}"
+                   th:href="@{${pageUrl}(page=${products.totalPages - 1})}"
+                   class="page-btn">»</a>
 
-        </ul>
+            </span>
+
+        </div>
 
     </main>
 

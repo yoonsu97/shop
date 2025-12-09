@@ -45,6 +45,7 @@ public class ProductController {
                 productService.getAllProducts(customUserDetails, condition, pageable);
 
         model.addAttribute("products", products);
+        model.addAttribute("pageUrl", "/products");
 
         return "product/product-list";
     }
