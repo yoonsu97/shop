@@ -46,13 +46,13 @@ public interface ProductMapper {
     ProductCreateRequest toCreateRequest(Product product);
     @Mapping(target = "categoryId", source = "category.id")
     @Mapping(target = "categoryName", source = "category.name")
-    @Mapping(source = "productImages", target = "imageUrls", qualifiedByName = "mapImagesToUrls")
+//    @Mapping(source = "productImages", target = "imageUrls", qualifiedByName = "mapImagesToUrls")
     @Mapping(target = "imageCount", expression = "java(product.getImageUrl() != null ? 1 : 0)")
     @Mapping(source = "imageUrl", target = "imageUrl")
     @Mapping(target = "totalQuantity", expression = "java(product.getInventories() != null ? product.getInventories().stream().mapToInt(inv -> inv.getOptQuantity()).sum(): 0)")
     ProductListResponse toListResponse(Product product);
 
-    @Mapping(source = "productImages", target = "imageUrls", qualifiedByName = "mapImagesToUrls")
+//    @Mapping(source = "productImages", target = "imageUrls", qualifiedByName = "mapImagesToUrls")
     //@Mapping(source = "isVisible", target = "visible")
 //    List<ProductResponse> toProductListResponse(List<Product> products);
     @Mapping(source = "imageUrl", target = "imageUrl")

@@ -63,8 +63,8 @@
 
                 <a th:href="@{'/products/' + ${item.id}}">
                     <div class="thumbnail-box">
-                        <img th:src="${(item.imageUrls != null && !item.imageUrls.isEmpty())
-                                        ? item.imageUrls[0]
+                        <img th:src="${(item.imageUrl != null && !item.imageUrl.isEmpty())
+                                        ? item.imageUrl
                                         : '/images/no-image.png'}"
                              alt="상품 이미지" />
                     </div>

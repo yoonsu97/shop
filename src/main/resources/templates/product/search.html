@@ -41,7 +41,7 @@
         <div th:each="item : ${products}" class="product-card">
             <a th:href="@{'/products/' + ${item.id}}">
                 <div class="thumbnail-box">
-                    <img src="/images/no-image.png" alt="이미지 없음" />
+                    <img th:src="${item.imageUrl != null ? item.imageUrl : '/images/no-image.png'}">
                 </div>
             </a>
 
