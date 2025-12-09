@@ -18,18 +18,18 @@
     <!-- 🔹 왼쪽 (첫 번째 이미지 고정) -->
     <div class="left-box">
 
-        <!-- 대표 이미지 -->
-<!--        <div class="main-img-box">-->
-<!--            <img id="mainImg" th:src="${product.imageUrls[0]}" alt="대표 이미지">-->
-<!--        </div>-->
 
-        <!-- 썸네일 목록 -->
-        <div class="thumb-list">
-            <img th:each="img : ${product.imageUrl}"
-                 th:src="${img}"
-                 alt="썸네일"
-                 class="thumb">
+        <div class="main-img-box">
+            <img id="mainImg" th:src="${product.imageUrl}" alt="대표 이미지">
         </div>
+
+<!--        &lt;!&ndash; 썸네일 목록 &ndash;&gt;-->
+<!--        <div class="thumb-list">-->
+<!--            <img th:each="img : ${product.imageUrl}"-->
+<!--                 th:src="${img}"-->
+<!--                 alt="썸네일"-->
+<!--                 class="thumb">-->
+<!--        </div>-->
 
     </div>
 
