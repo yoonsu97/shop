@@ -1,12 +1,22 @@
-
-<aside class="admin-sidebar" th:fragment="siteAside">
+<aside class="admin-sidebar" th:fragment="siteAside(activeLink)">
     <ul>
-        <li><a th:href="@{/admin}">메인 대시보드</a></li><!-- 메인 대시보드 -->
-        <li><a th:href="@{/admin/members}">사용자(회원)관리</a></li><!-- 사용자(회원)관리 -->
-        <li><a th:href="@{/admin/categories}">카테고리관리</a></li><!-- 카테고리 관리 -->
-        <li><a th:href="@{/admin/products}">상품관리</a></li><!-- 상품 관리 -->
-        <!-- <li><a th:href="@{/admin/reviews}">리뷰관리</a></li>--><!-- &lt;!&ndash; 리뷰관리 &ndash;&gt;-->
-        <li class="active"><a th:href="@{/admin/orders}">주문관리</a></li><!-- 주문관리 (현재 페이지) -->
-        <!-- <li><a th:href="@{/admin/delivery}">배송관리</a></li>--><!-- &lt;!&ndash; 배송관리 &ndash;&gt;-->
+        <li th:class="${#strings.equals(activeLink, '')} ? 'active' : ''">
+            <a th:href="@{/admin}">메인 대시보드</a>
+        </li>
+        <li th:class="${#strings.equals(activeLink, 'members')} ? 'active' : ''">
+            <a th:href="@{/admin/members}">사용자(회원)관리</a>
+        </li>
+
+        <li th:class="${#strings.equals(activeLink, 'categories')} ? 'active' : ''">
+            <a th:href="@{/admin/categories}">카테고리관리</a>
+        </li>
+
+        <li th:class="${#strings.equals(activeLink, 'products')} ? 'active' : ''">
+            <a th:href="@{/admin/products}">상품관리</a>
+        </li>
+
+        <li th:class="${#strings.equals(activeLink, 'orders')} ? 'active' : ''">
+            <a th:href="@{/admin/orders}">주문관리</a>
+        </li>
     </ul>
 </aside>

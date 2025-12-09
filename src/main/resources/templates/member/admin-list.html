@@ -14,18 +14,7 @@
 <div class="admin-order-container">
 
     <!-- ==================== LEFT : ADMIN SIDEBAR ==================== -->
-    <aside class="admin-sidebar">
-        <ul>
-            <li><a th:href="@{/admin}">메인 대시보드</a></li>
-
-            <!-- 현재 페이지 -->
-            <li class="active"><a th:href="@{/admin/members}">사용자(회원)관리</a></li>
-
-            <li><a th:href="@{/admin/categories}">카테고리관리</a></li>
-            <li><a th:href="@{/admin/products}">상품관리</a></li>
-            <li><a th:href="@{/admin/orders}">주문관리</a></li>
-        </ul>
-    </aside>
+    <div th:insert="fragments/aside :: siteAside(activeLink=${'members'})"></div>
 
     <!-- ==================== RIGHT : CONTENT ==================== -->
     <section class="admin-content">
