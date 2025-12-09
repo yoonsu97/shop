@@ -79,7 +79,10 @@ public class ProductService {
         //Page<Product> products = productRepository.search(customUserDetails, condition, pageable); // Repository 호출(삭제된 상품 제외)
 //        List<Product> products = productRepository.findAllByDeletedAtIsNull(sortByCreatedAtDesc); // Repository 호출(삭제된 상품 제외)
 
-        boolean isAdmin = securityUtil.isAdmin(customUserDetails.getAuthorities());
+        boolean isAdmin = false;
+        if (customUserDetails != null) {
+            isAdmin = securityUtil.isAdmin(customUserDetails.getAuthorities());
+        }
 
         Page<Product> products = null;
         products = productRepository.search(customUserDetails, condition, pageable);

@@ -9,9 +9,14 @@
 </head>
 <body>
 
-<!-- Header -->
+<!-- ==================== HEADER ==================== -->
 <div th:insert="~{fragments/header :: siteHeader}"></div>
 
+<!-- ==================== CATEGORY NAV (전역 카테고리) ==================== -->
+<div th:insert="~{fragments/category-nav :: categoryNav}"></div>
+
+
+<!-- ==================== MAIN CONTENT ==================== -->
 <main class="main-container">
 
     <!-- ======== 메인 대형 배너 ======== -->
@@ -19,7 +24,9 @@
         <img src="/images/banner-main.jpg" alt="메인 배너" />
     </section>
 
-    <!-- ======== 카테고리 탭 (정적) ======== -->
+    <!-- ======== 카테고리 탭 (정적 → 지금은 필요 없음) ======== -->
+    <!-- 전역 category-nav가 있으므로 삭제 추천 -->
+    <!--
     <section class="category-section">
         <div class="category-box">
             <a class="category">침대</a>
@@ -29,6 +36,7 @@
             <a class="category">수납장</a>
         </div>
     </section>
+    -->
 
     <!-- ======== 추천 상품 섹션 ======== -->
     <section class="recommend-section">
@@ -67,7 +75,7 @@
 
 </main>
 
-<!-- Footer -->
+<!-- ==================== FOOTER ==================== -->
 <div th:insert="~{fragments/footer :: siteFooter}"></div>
 
 </body>

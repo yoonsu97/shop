@@ -11,5 +11,5 @@ public class CategoryUpdateRequest {
     private String name;
     private Long parentId;
     private int sortOrder;
-    private boolean Visible;
+    private boolean visible;
 }

@@ -45,29 +45,48 @@ public class Category extends SoftDeleteEntity {
     // 생성자
     public Category(String name, Category parent, int sortOrder, boolean visible) {
         this.name = name;
-        this.parent = parent;
         this.sortOrder = sortOrder;
         this.visible = visible;
+
+        if (parent != null) {
+            this.changeParent(parent);
+        } else {
+            this.parent = null;
+        }
     }
 
-    public Category(String name) {
-        this.name = name;
+    public void changeParent(Category newParent) {
+
+        // 기존 부모가 있으면 children 리스트에서 제거
+        if (this.parent != null) {
+            this.parent.children.remove(this);
+        }
+
+        // 새로운 부모 설정
+        this.parent = newParent;
+
+        // 부모의 children 리스트에 추가
+        if (newParent != null) {
+            newParent.children.add(this);
+        }
     }
 
-    // 부모 설정
-    public void setParent(Category parent) {
-        this.parent = parent;
+    // 자식 추가
+    public void addChild(Category child) {
+        this.children.add(child);
+        child.parent = this;
     }
 
     public void setVisible(boolean visible) {
         this.visible = visible;
     }
 
+
     // 카테고리 수정
     public void updateCategory(String name, Category parent, int sortOrder, boolean visible) {
         this.name = name;
-        this.parent = parent;
         this.sortOrder = sortOrder;
         this.visible = visible;
+        this.changeParent(parent);
     }
 }

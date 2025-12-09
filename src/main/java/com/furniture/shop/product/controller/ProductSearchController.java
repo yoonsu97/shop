@@ -1,5 +1,6 @@
 package com.furniture.shop.product.controller;
 
+import com.furniture.shop.category.service.CategoryService;
 import com.furniture.shop.product.dto.request.ProductSearchCondition;
 import com.furniture.shop.product.dto.response.ProductSearchResponse;
 import com.furniture.shop.product.service.ProductSearchService;
@@ -21,6 +22,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 public class ProductSearchController {
 
     private final ProductSearchService productSearchService;
+    private final CategoryService categoryService;
 
     @GetMapping
     public String search(
@@ -32,9 +34,10 @@ public class ProductSearchController {
         Page<ProductSearchResponse> products =
                 productSearchService.searchProducts(customUserDetails, condition, pageable);
 
+        model.addAttribute("mainCategories", categoryService.firstCategory());
         model.addAttribute("products", products.getContent()); // 리스트만 넣기!
         model.addAttribute("page", products); // 페이징 정보 별도로 넣기
-//        model.addAttribute("keyword", keyword);
+        model.addAttribute("keyword", condition.getKeyword());
 
         return "product/search";
     }

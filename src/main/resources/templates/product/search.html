@@ -13,30 +13,52 @@
 
 <div class="page-wrapper">
 
-    <h2>검색 결과: "<span th:text="${keyword}"></span>"</h2>
+    <!-- 🔥 상단 카테고리 네비게이션 -->
+    <div class="category-tabs" th:if="${mainCategories}">
+        <a th:each="c : ${mainCategories}"
+           th:href="@{'/categories/' + ${c.id}}"
+           th:text="${c.name}"
+           class="tab">
+        </a>
+    </div>
 
-    <div class="no-data" th:if="${#lists.isEmpty(products)}">검색결과가 없습니다</div>
+    <!-- 🔥 검색 제목 -->
+    <h2 th:if="${!#strings.isEmpty(keyword)}">
+        검색 결과: "<span th:text="${keyword}"></span>"
+    </h2>
 
+    <h2 th:if="${#strings.isEmpty(keyword)}">
+        전체 검색 결과
+    </h2>
+
+    <!-- 🔍 검색 결과 없을 때 -->
+    <div class="no-data" th:if="${#lists.isEmpty(products)}">
+        검색결과가 없습니다
+    </div>
+
+    <!-- 🔍 검색 결과 있을 때 -->
     <div class="product-grid">
         <div th:each="item : ${products}" class="product-card">
             <a th:href="@{'/products/' + ${item.id}}">
                 <div class="thumbnail-box">
-                    <!-- 검색 DTO에는 이미지 없으므로 기본 이미지 고정 -->
                     <img src="/images/no-image.png" alt="이미지 없음" />
                 </div>
             </a>
 
             <div class="info">
                 <span class="category-label" th:text="${item.categoryName}">카테고리</span>
+
                 <a th:href="@{'/products/' + ${item.id}}">
                     <h4 th:text="${item.name}">상품명</h4>
                 </a>
+
                 <div class="price"
                      th:text="${#numbers.formatInteger(item.price, 3, 'COMMA')} + '원'">
                 </div>
             </div>
         </div>
     </div>
+
 </div>
 
 <div th:insert="~{fragments/footer :: siteFooter}"></div>

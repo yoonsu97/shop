@@ -9,6 +9,9 @@ import java.util.Collection;
 public class SecurityUtil {
 
     public boolean isAdmin(Collection<? extends GrantedAuthority> authorities) {
+        if (authorities == null) {
+            return false;  // 비로그인 사용자는 관리자 아님
+        }
         return authorities.stream()
                 .anyMatch(auth -> auth.getAuthority().equals("ROLE_ADMIN"));
     }
