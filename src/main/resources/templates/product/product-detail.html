@@ -15,187 +15,100 @@
 
 <main class="detail-container">
 
-    <!-- 🔹 왼쪽 (첫 번째 이미지 고정) -->
+    <!-- 🔹 LEFT IMAGE AREA -->
     <div class="left-box">
 
-
-        <div class="main-img-box">
+        <div class="main-img-box" id="zoomContainer">
             <img id="mainImg" th:src="${product.imageUrl}" alt="대표 이미지">
+            <div id="zoomLens"></div>
         </div>
 
-<!--        &lt;!&ndash; 썸네일 목록 &ndash;&gt;-->
-<!--        <div class="thumb-list">-->
-<!--            <img th:each="img : ${product.imageUrl}"-->
-<!--                 th:src="${img}"-->
-<!--                 alt="썸네일"-->
-<!--                 class="thumb">-->
-<!--        </div>-->
-
+        <!-- 🔥 Thumbnails -->
+        <div class="thumb-list">
+            <img class="thumb active"
+                 th:src="${product.imageUrl}"
+                 onclick="document.getElementById('mainImg').src=this.src">
+        </div>
     </div>
 
 
-    <!-- 🔹 오른쪽 정보 -->
+    <!-- 🔹 RIGHT INFO AREA -->
     <div class="right-box">
 
-        <!-- 상품명 -->
-        <h2 th:text="${product.name}"></h2>
+        <h2 th:text="${product.name}" class="pd-title"></h2>
 
-        <!-- 가격 -->
-        <div id="priceBox"
-             class="price"
+        <div class="price"
              th:data-baseprice="${product.price}"
-             th:text="${#numbers.formatInteger(product.price,3,'COMMA')} + '원'">
-        </div>
+             th:text="${#numbers.formatInteger(product.price, 3, 'COMMA')} + '원'"></div>
 
-        <!-- 상품 설명 -->
         <p class="desc" th:text="${product.description}"></p>
 
+        <!-- OPTION -->
+        <div class="option-area">
+            <div class="option-title-row">
+                <span class="opt-title">옵션 선택</span>
+                <span class="opt-count"
+                      th:text="'총 ' + ${#lists.size(product.inventories)} + '개 옵션'"></span>
+            </div>
 
-        <!-- ===================== 옵션 선택 ===================== -->
-        <div class="option-select">
-            <label>옵션 선택</label>
+            <div class="option-card-wrap">
+                <div class="option-card"
+                     th:each="opt : ${product.inventories}"
+                     th:data-id="${opt.id}"
+                     th:data-stock="${opt.optQuantity}">
+                    <div class="opt-name" th:text="${opt.optionName}"></div>
+                    <div class="opt-stock" th:text="'재고 ' + ${opt.optQuantity}"></div>
+                </div>
+            </div>
 
-            <select id="optionSelect">
-                <option value="" disabled selected>옵션을 선택하세요</option>
-
-                <th:block th:each="opt : ${product.inventories}">
-                    <option th:value="${opt.id}"
-                            th:data-stock="${opt.optQuantity}"
-                            th:text="|${opt.optionName} (재고 ${opt.optQuantity})|">
-                    </option>
-                </th:block>
-            </select>
-
-            <div id="stockBox" class="stock-msg"></div>
+            <div id="stockBox" class="stock-msg">옵션을 선택해주세요.</div>
         </div>
 
 
-        <!-- ===================== 수량 선택 ===================== -->
-        <div class="quantity-box">
+        <!-- QUANTITY -->
+        <div class="quantity-area">
             <label>수량</label>
-            <input id="qtyInput" type="number" value="1" min="1">
+
+            <div class="qty-box">
+                <button type="button" class="qty-btn minus">−</button>
+                <input id="qtyInput" type="number" value="1" min="1">
+                <button type="button" class="qty-btn plus">＋</button>
+            </div>
         </div>
 
 
-        <!-- ===================== 장바구니 폼 ===================== -->
-        <form id="cartForm" th:action="@{/cart/add}" method="post">
+        <!-- BUTTON AREA -->
+        <form id="cartForm" th:action="@{/cart/add}" method="post" class="btn-area">
 
-            <input type="hidden" name="productId"   th:value="${product.id}">
+            <input type="hidden" name="productId" th:value="${product.id}">
             <input type="hidden" name="inventoryId" id="inventoryIdInput">
-            <input type="hidden" name="quantity"    id="quantityInput" value="1">
+            <input type="hidden" name="quantity" id="quantityInput" value="1">
 
-            <button type="submit" class="btn-cart">장바구니 담기</button>
-            <button type="button" class="btn-buy" id="buyNowBtn">바로 구매</button>
+            <button type="submit" class="btn-black">장바구니 담기</button>
+            <button type="button" id="buyNowBtn" class="btn-white">바로 구매</button>
         </form>
+
     </div>
-
-
-    <!-- ===================== 옵션/수량 JS ===================== -->
-    <script>
-        window.addEventListener("DOMContentLoaded", function () {
-            const optionSelect = document.getElementById("optionSelect");
-            const inventoryInput = document.getElementById("inventoryIdInput");
-            const quantityInput = document.getElementById("quantityInput");
-            const qtyInput = document.getElementById("qtyInput");
-
-            // 🟢 1) 페이지 로드 시 자동으로 inventoryId 설정
-            if (optionSelect.value) {
-                inventoryInput.value = optionSelect.value;
-            }
-
-            // 🟢 2) 사용자 옵션 변경 시 inventoryId 업데이트
-            optionSelect.addEventListener("change", function () {
-                inventoryInput.value = this.value;
-
-                // 재고 표시
-                const stock = this.options[this.selectedIndex].dataset.stock;
-                document.getElementById("stockBox").textContent = "재고: " + stock;
-            });
-
-            // 🟢 3) 수량 변경 시 hidden input 업데이트
-            qtyInput.addEventListener("change", function () {
-                quantityInput.value = this.value;
-            });
-
-            document.getElementById("cartForm").addEventListener("submit", function(e) {
-                e.preventDefault(); // 화면 이동 막기
-
-                // 옵션 체크
-                if (!inventoryInput.value) {
-                    alert("옵션을 선택해주세요.");
-                    return;   // 여기서 완전히 종료됨
-                }
-
-                const formData = new FormData(this);
-
-                fetch("/cart/add", {
-                    method: "POST",
-                    body: formData
-                })
-                    .then(() => alert("장바구니 담기 완료!"))
-                    .catch(() => alert("실패했습니다"));
-            });
-        });
-        document.getElementById("buyNowBtn").addEventListener("click", buyNow);
-        function buyNow() {
-            const inventoryId = document.getElementById("inventoryIdInput").value;
-            const quantity = document.getElementById("quantityInput").value;
-
-            if (!inventoryId) {
-                alert("옵션을 선택해주세요.");
-                return;
-            }
-
-            const formData = new FormData();
-            formData.append("inventoryId", inventoryId);
-            formData.append("quantity", quantity);
-
-            fetch("/cart/add", {
-                method: "POST",
-                body: formData
-            })
-                .then(() => {
-                    window.location.href = "/orders/new";
-                })
-                .catch(() => alert("바로 구매 처리 실패"));
-        }
-    </script>
-
 </main>
 
-<!-- 🔽 상품 상세 정보 아코디언 -->
-<section class="detail-info-section">
 
+<!-- 상세 정보 -->
+<section class="detail-info-section">
     <h3 class="toggle-title" onclick="toggleDetail()">
         상품 상세 정보
         <span id="toggleIcon" class="toggle-icon">⌄</span>
     </h3>
 
     <div id="detailContent" class="closed">
-
         <p th:text="${product.description}"></p>
 
         <div class="detail-images">
-            <img th:each="img : ${product.imageUrl}"
-                 th:src="${img}"
-                 alt="상세 이미지">
+            <img th:src="${product.imageUrl}">
         </div>
-
-        <!-- 테스트용 텍스트 -->
-        <p style="color:red;">✨ TEST: 아코디언 정상 동작 중 ✨</p>
-
     </div>
-
 </section>
 
-
 <div th:insert="~{fragments/footer :: siteFooter}"></div>
-
-<!-- 이미지 모달 -->
-<div id="imgModal" class="img-modal">
-    <span id="modalClose" class="modal-close">×</span>
-    <img id="modalImg" class="modal-content">
-</div>
 
 </body>
 </html>
