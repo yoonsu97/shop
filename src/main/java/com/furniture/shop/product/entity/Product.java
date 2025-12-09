@@ -80,11 +80,12 @@ public class Product extends SoftDeleteEntity {
     }
 
 
-    public void updateBasicInfo(String name, String description, int price, Boolean isVisible) {
+    public void updateBasicInfo(String name, String description, int price, Boolean isVisible, String imageUrl) {
         this.name = name;
         this.description = description;
         this.price = price;
         this.isVisible = isVisible;
+        this.imageUrl = imageUrl;
     }
 
 

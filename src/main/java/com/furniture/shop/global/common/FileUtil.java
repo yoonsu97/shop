@@ -26,6 +26,6 @@ public class FileUtil {
         File target = new File(dir, savedName);
         file.transferTo(target);
 
-        return savedName;
+        return "/uploads/" + savedName;
     }
 }

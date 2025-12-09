@@ -13,6 +13,7 @@ import com.furniture.shop.product.repository.InventoryRepository;
 import com.furniture.shop.product.service.InventoryService;
 import com.furniture.shop.product.service.ProductService;
 import com.furniture.shop.security.CustomUserDetails;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -79,10 +80,12 @@ public class ProductAdminController {
         temp.setId(product.getId());
         temp.setName(product.getName());
         temp.setDescription(product.getDescription());
-        temp.setPrice(product.getPrice());temp.setIsVisible(product.isVisible()); // 기존 엔티티 값으로 초기화
+        temp.setPrice(product.getPrice());
+        temp.setIsVisible(product.isVisible()); // 기존 엔티티 값으로 초기화
         temp.setCategory(product.getCategory());
         temp.setParentCategory(product.getCategory().getParent());
-        temp.setIsVisible(product.isVisible());
+//        temp.setIsVisible(product.isVisible());
+//        temp.setImageUrl(product.getImageUrl());
 
 
         // Inventory 변환
@@ -95,6 +98,7 @@ public class ProductAdminController {
         }
         temp.setOptions(options);
 
+        model.addAttribute("request", product);
         model.addAttribute("productCreateRequest", temp);
         model.addAttribute("productId", productId);
         model.addAttribute("firstCg", categoryService.firstCategory());
@@ -108,10 +112,10 @@ public class ProductAdminController {
     /* ============= 상품저장처리 ============= */
     @PostMapping
     public String createProduct(
-            @ModelAttribute ProductCreateRequest dto,
             @RequestParam(required = false) MultipartFile image,
-            ProductCreateRequest request,
-            BindingResult bindingResult //서버규칙 준수 확인(@NotBlank 등)
+            @Valid @ModelAttribute ProductCreateRequest request,
+            BindingResult bindingResult, // @Valid 바로 뒤에 BindingResult가 와야 ERROR 발생 안함 / 서버규칙 준수 확인(@NotBlank 등)
+            Model model
     ) {
         if (bindingResult.hasErrors()) {
             // 유효성 검증 실패 시, 입력 폼으로 다시 이동
@@ -119,7 +123,7 @@ public class ProductAdminController {
         }
         if (request.getId() != null) {
             // 수정
-            productService.updateProduct(request.getId(), request);
+            productService.updateProduct(request.getId(), image, request);
         } else {
             // 신규 등록
             productService.createProduct(image, request);

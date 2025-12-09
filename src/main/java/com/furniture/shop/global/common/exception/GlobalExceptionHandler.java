@@ -16,7 +16,7 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
  * - CustomException은 예상된 비즈니스 오류
  * - 그 외 Exception은 서버 오류 → 500 처리
  */
-@RestControllerAdvice
+//@RestControllerAdvice
 public class GlobalExceptionHandler {
 
     /**
