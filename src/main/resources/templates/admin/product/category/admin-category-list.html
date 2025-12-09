@@ -15,7 +15,7 @@
 
 <section class="content-container">
     <!-- aside -->
-    <div th:insert="~{fragments/aside :: siteAside}"></div>
+    <div th:insert="fragments/aside :: siteAside(activeLink=${'categories'})"></div>
 
     <div class="form-wrap">
         <h1>카테고리 관리</h1>
