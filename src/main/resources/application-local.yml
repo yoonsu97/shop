@@ -70,3 +70,11 @@ server:
   servlet:
     session:
       timeout: 24h   # 개발 단계에서 세션 유지 시간 (하루). 사실상 지속 유지됨.
+
+toss:
+  secret-key: test_sk_ma60RZblrqyDozgDjxZ6rwzYWBn1
+  client-key: test_ck_QbgMGZzorzjyYGX9PxZLrl5E1em4
+
+kakao:
+  admin-key: test_admin_key
+  cid: TC0ONETIME

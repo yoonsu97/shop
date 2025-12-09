@@ -25,7 +25,7 @@
 
         <!-- 썸네일 목록 -->
         <div class="thumb-list">
-            <img th:each="img : ${product.imageUrls}"
+            <img th:each="img : ${product.imageUrl}"
                  th:src="${img}"
                  alt="썸네일"
                  class="thumb">
@@ -176,7 +176,7 @@
         <p th:text="${product.description}"></p>
 
         <div class="detail-images">
-            <img th:each="img : ${product.imageUrls}"
+            <img th:each="img : ${product.imageUrl}"
                  th:src="${img}"
                  alt="상세 이미지">
         </div>

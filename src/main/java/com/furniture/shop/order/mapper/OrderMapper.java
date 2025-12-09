@@ -29,15 +29,15 @@ public interface OrderMapper {
 //    @Mapping(target = "productId", expression = "java(item.getInventory().getProduct().getId())")
 //    @Mapping(target = "productImage", qualifiedByName = "thumbnailOrDefault")
 //    @Mapping(target = "optionName", expression = "java(String.valueOf(item.getInventory().getOptionName()))")
+    @Mapping(target = "productImage", expression = "java(orderItem.getInventory().getProduct().getImageUrl())")
     @Mapping(target = "productName", expression = "java(orderItem.getInventory().getProduct().getName())")
-    @Mapping(target = "optionName",
-            expression = "java(orderItem.getInventory().getOptionName())")
+    @Mapping(target = "optionName", expression = "java(orderItem.getInventory().getOptionName())")
     OrderItemResponse toOrderItemResponse(OrderItem orderItem);
 
     List<OrderItemResponse> toOrderItemResponseList(List<OrderItem> items);
 
     Orders toOrders(OrderCreateRequest request);
-    @Mapping(target = "firstThumbnail", expression = "java(getFirstThumbnail(orders))")
+    @Mapping(target = "firstThumbnail", expression = "java(orders.getOrderItems().get(0).getInventory().getProduct().getImageUrl())")
     @Mapping(target = "firstItemName", expression = "java(getFirstItemName(orders))")
     @Mapping(target = "itemCount", expression = "java(orders.getOrderItems().size())")
     @Mapping(target = "memberEmail", source = "member.email")
