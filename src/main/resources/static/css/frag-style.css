@@ -70,17 +70,18 @@ header{
     top: 0;
     width: 100%;
     background-color: #fff;
-    box-shadow: 0 0 5px rgba(0,0,0,0.3);
+    border-bottom: 1px solid #ccc;
 }
 header .header-container{
     width: 1200px;
-    margin: 20px auto;
+    margin: 20px auto 10px;
     display: flex;
     justify-content: space-between;
     align-items: center;
 }
 header .header-container a{text-decoration: none;}
-header .header-container h1 a{color: #ff7400;}
+header .header-container h1 a{color: #7acdbb;}
+header .header-container h1 img{width: 200px;}
 header .header-container nav{
     font-weight: bold;
 }
@@ -92,6 +93,12 @@ header nav ul{
 header .suffix ul{
     display: flex;
     gap: 20px;
+}
+header .suffix ul li{}
+header .suffix ul li button{
+    background: #fff;
+    border: 0;
+    font-size: 16px;
 }
 /* -- //header -- */
 
@@ -143,29 +150,25 @@ footer h3{margin: 0;}
 .header-search-box {
     display: flex;
     align-items: center;
-    gap: 8px;
-    margin-left: 40px;
+    border-bottom: 1px solid #b3b3b3;
 }
 
 .header-search-box input {
     width: 240px;
     height: 32px;
     padding: 0 10px;
-    border: 1px solid #ccc;
-    border-radius: 6px;
+    border: 1px solid #fff;
     font-size: 14px;
     outline: none;
     transition: border-color .2s ease;
 }
 
-.header-search-box input:focus {
-    border-color: #ff7400;
-}
-
 .header-search-box button {
+    display: flex;
+    align-items: center;
     height: 34px;
-    padding: 0 14px;
-    background: #ff7400;
+    padding: 0 6px;
+    background: #fff;
     color: #fff;
     border: none;
     border-radius: 6px;
@@ -173,10 +176,7 @@ footer h3{margin: 0;}
     font-weight: 600;
     transition: background .2s ease;
 }
-
-.header-search-box button:hover {
-    background: #ff5a00;
-}
+.header-search-box button img{width: 20px;}
 
 /* =========== 페이지네이션 ===========*/
 .pagination {
@@ -211,53 +211,49 @@ footer h3{margin: 0;}
 .category-nav-wrapper {
     width: 100%;
     background: #fff;
-    margin-top: 110px; /* header 높이만큼 내려줌 */
-    border-bottom: 1px solid #e5e5e5;
+    margin-top: 80px; /* header 높이만큼 내려줌 */
+    border-bottom: 1px solid #ccc;
 }
 
-.category-tabs {
+.category-tabs{
+    border-bottom: 1px solid #eee;
+}
+.category-tabs,
+.sub-tabs{
     width: 1200px;
     margin: 0 auto;
     display: flex;
     gap: 12px;
-    padding: 14px 0;
+    padding: 6px 0;
 }
 
-.category-tabs a {
-    padding: 6px 14px;
-    background: #f6f6f6;
-    border-radius: 6px;
+.category-tabs a,
+.sub-tabs a{
+    padding: 4px 14px;
     text-decoration: none;
-    color: #333;
     font-size: 15px;
-    border: 1px solid #ddd;
 }
 
-.category-tabs a.active {
-    background: #ff7400;
-    color: #fff;
-    border-color: #ff7400;
+.category-tabs a.active,
+.sub-tabs a.active{
+    color: #7acdbb;
+    font-weight: bold;
 }
 
 /* 소분류 */
-.sub-tabs {
-    width: 1200px;
-    margin: 0 auto;
-    display: flex;
-    gap: 10px;
-    padding: 12px 0 16px 0;
-}
+/*.sub-tabs {*/
+/*    width: 1200px;*/
+/*    margin: 0 auto;*/
+/*    display: flex;*/
+/*    gap: 10px;*/
+/*    padding: 12px 0 16px 0;*/
+/*}*/
 
-.sub-tabs a {
-    padding: 6px 12px;
-    background: #f6f6f6;
-    border-radius: 6px;
-    color: #555;
-    border: 1px solid #ddd;
-    text-decoration: none;
-}
-
-.sub-tabs a.active {
-    background: #000;
-    color: #fff;
-}
+/*.sub-tabs a {*/
+/*    padding: 6px 12px;*/
+/*    background: #f6f6f6;*/
+/*    border-radius: 6px;*/
+/*    color: #555;*/
+/*    border: 1px solid #ddd;*/
+/*    text-decoration: none;*/
+/*}*/

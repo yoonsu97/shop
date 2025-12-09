@@ -1,7 +1,3 @@
-<!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
-<body>
-
 <nav th:fragment="categoryNav" class="category-nav-wrapper">
 
     <!-- 🔥 대분류 탭 -->
@@ -26,8 +22,4 @@
            th:classappend="${selectedCategoryId} == ${sub.id} ? 'active' : ''">
         </a>
     </div>
-
 </nav>
-
-</body>
-</html>
