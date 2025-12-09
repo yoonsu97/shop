@@ -198,16 +198,11 @@ public class ProductService {
         // MultipartFile이 비어있는지 (새 파일이 첨부되지 않았는지) 확인
         if (image != null && !image.isEmpty()) {
             try {
-                // 새 파일이 있다면, 기존 이미지를 삭제할지 결정하고 새 파일을 저장
-
-                // ************ [선택적: 기존 파일 삭제 로직] ************
-            /*
-            // 만약 기존 이미지를 서버에서 삭제하고 싶다면, 아래 주석을 해제하고 구현합니다.
-            if (existingProduct.getImageUrl() != null) {
-                fileUtil.deleteFile(existingProduct.getImageUrl()); // 기존 파일 삭제 함수 호출
-            }
-            */
-                // *******************************************************
+                // 새 파일이 있다면, 기존 이미지를 삭제할지 결정
+                // 기존 이미지 삭제
+                if (existingProduct.getImageUrl() != null) {
+                    fileUtil.deleteFile(existingProduct.getImageUrl()); // 기존 파일 삭제 함수 호출
+                }
 
                 // 새 파일을 저장하고 URL을 얻습니다.
                 newImgUrl = fileUtil.saveFile(image);
