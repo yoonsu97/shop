@@ -1,4 +1,3 @@
-/*
 package com.furniture.shop.global.auth.entity;
 
 import com.furniture.shop.global.common.entity.BaseTimeEntity;
@@ -48,4 +47,3 @@ public class RefreshToken extends BaseTimeEntity {
     @Column(nullable = false)
     private LocalDateTime expiresAt; // 토큰 만료 시간
 }
-*/
