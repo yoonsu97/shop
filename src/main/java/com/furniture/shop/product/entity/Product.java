@@ -44,7 +44,7 @@ public class Product extends SoftDeleteEntity {
     private int totalQuantity;
 
     @Column(nullable = false)
-    private boolean isVisible;
+    private Boolean isVisible;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "category_id")

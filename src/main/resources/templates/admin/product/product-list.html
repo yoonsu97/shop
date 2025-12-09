@@ -61,7 +61,7 @@
                                     <td >
                                         <a th:href="@{/admin/products/{id}(id=${product.id})}" th:text="${product.name}"></a>
                                     </td>
-                                    <td th:text="${product.imageUrls.size()}"></td>
+                                    <td th:text="${product.imageCount}"></td>
                                     <td th:text="${product.totalQuantity}"></td>
                                     <td th:text="${#numbers.formatDecimal(product.price, 0, 'COMMA', 0, 'POINT')}">129,000</td>
                                     <td th:text="${product.isVisible} ? '사용' : '미사용'"></td>

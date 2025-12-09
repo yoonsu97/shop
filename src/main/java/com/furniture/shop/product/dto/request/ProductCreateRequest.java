@@ -34,7 +34,7 @@ public class ProductCreateRequest {
 //    private Category category;;
 
     @NotNull
-    private Boolean isVisible = true;
+    private Boolean isVisible;// 신규 등록 기본값
 
     @NotNull(message = "가격은 필수입니다.")
     @Min(value = 100, message = "상품 가격은 최소 100원 이상이어야 합니다.")
@@ -47,8 +47,8 @@ public class ProductCreateRequest {
     @Valid
     private List<InventoryCreateRequest> options = new ArrayList<>();
 
-    //@NotEmpty(message = "상품 이미지는 필수로 등록해야 합니다.")
 //    private List<String> imageUrls;
+    //@NotEmpty(message = "상품 이미지는 필수로 등록해야 합니다.")
     private String imageUrl;
 
 //    @NotEmpty(message = "상품 이미지는 필수로 등록해야 합니다.")

@@ -76,10 +76,19 @@
                             <li>
                                 <h4>판매상태 (isVisible)</h4>
                                 <div class="radio-box">
-                                    <input type="radio" id="visible" th:field="*{isVisible}" th:value="true"/>
+                                    <input type="radio"
+                                           id="visible"
+                                           name="isVisible"
+                                           value="true"
+                                           th:checked="${productCreateRequest.isVisible == null or productCreateRequest.isVisible == true}" />
                                     <label for="visible">판매중</label>
 
-                                    <input type="radio" id="invisible" th:field="*{isVisible}" th:value="false" />
+                                    <input type="radio"
+                                           id="invisible"
+                                           name="isVisible"
+                                           value="false"
+                                           th:checked="${productCreateRequest.isVisible == false}" />
+
                                     <label for="invisible">미판매중</label>
                                 </div>
                                 <div th:if="${#fields.hasErrors('isVisible')}" th:errors="*{isVisible}"></div>

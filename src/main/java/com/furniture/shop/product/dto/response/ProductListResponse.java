@@ -17,11 +17,13 @@ public class ProductListResponse {
     //private List<CategoryProductResponse> categories;
     private int price;
     private int totalQuantity;
-    private boolean isVisible=true;    //Lombok getter isVisible() vs isIsVisible() 문제 방지
+    private Boolean isVisible;    //Lombok getter isVisible() vs isIsVisible() 문제 방지
     private Long categoryId;
     private String categoryName;
     private List<InventoryResponse> inventories;
     private List<String> imageUrls;
+    private int imageCount;
+    private String imageUrl;
     //후순위
 //    private Double averageRating;
 //    private int reviewCount;

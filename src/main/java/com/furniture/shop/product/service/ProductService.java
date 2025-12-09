@@ -177,12 +177,12 @@ public class ProductService {
     //상품수정
     @Transactional
     public ProductResponse updateProduct(Long productId, MultipartFile image, ProductCreateRequest request) {
-        String imgUrl = null;
-        try {
-            imgUrl = fileUtil.saveFile(image);
-        } catch (IOException e) {
-            throw new RuntimeException(e);
-        }
+//        String imgUrl = null;
+//        try {
+//            imgUrl = fileUtil.saveFile(image);
+//        } catch (IOException e) {
+//            throw new RuntimeException(e);
+//        }
 
         // 기존 상품 조회
         Product existingProduct = productRepository.findById(productId)
@@ -192,7 +192,30 @@ public class ProductService {
 //        if(file.exists()) {
 //            file.deleteOnExit();
 //        }
+        String newImgUrl = existingProduct.getImageUrl(); // ★ 기본적으로 기존 URL로 초기화
 
+        // 2. 새 이미지 파일 처리
+        // MultipartFile이 비어있는지 (새 파일이 첨부되지 않았는지) 확인
+        if (image != null && !image.isEmpty()) {
+            try {
+                // 새 파일이 있다면, 기존 이미지를 삭제할지 결정하고 새 파일을 저장
+
+                // ************ [선택적: 기존 파일 삭제 로직] ************
+            /*
+            // 만약 기존 이미지를 서버에서 삭제하고 싶다면, 아래 주석을 해제하고 구현합니다.
+            if (existingProduct.getImageUrl() != null) {
+                fileUtil.deleteFile(existingProduct.getImageUrl()); // 기존 파일 삭제 함수 호출
+            }
+            */
+                // *******************************************************
+
+                // 새 파일을 저장하고 URL을 얻습니다.
+                newImgUrl = fileUtil.saveFile(image);
+
+            } catch (IOException e) {
+                throw new RuntimeException("파일 저장 중 오류 발생", e);
+            }
+        }
 
         // 카테고리 조회 (단일 카테고리 기준으로 수정)
         Category category = categoryRepository.findById(request.getCategory().getId())
@@ -210,7 +233,7 @@ public class ProductService {
                 request.getDescription(),
                 request.getPrice(),
                 request.getIsVisible(),
-                imgUrl
+                newImgUrl
         );
 
         existingProduct.recalculateTotalQuantity();

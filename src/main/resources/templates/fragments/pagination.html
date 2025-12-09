@@ -1,25 +1,48 @@
 <!-- pagination.html -->
 <div class="pagination" th:fragment="pagenation(page, pageUrl)">
-    <!-- 첫 페이지 -->
-    <a class="first" th:href="@{${pageUrl}(page=0, size=${page.size})}"
-       th:classappend="${page.number == 0} ? 'disabled' : ''"><<</a>
 
-    <!-- 이전 페이지 -->
+    <!-- 맨앞(<<) -->
+    <a class="first"
+       th:href="@{${pageUrl}(page=0, size=${page.size})}"
+       th:classappend="${page.number == 0} ? 'disabled' : ''">«</a>
+
+    <!-- 이전(<) -->
     <a th:href="@{${pageUrl}(page=${page.number - 1 < 0 ? 0 : page.number - 1}, size=${page.size})}"
-       th:classappend="${!page.hasPrevious()} ? 'disabled' : ''"><</a>
+       th:classappend="${!page.hasPrevious()} ? 'disabled' : ''">‹</a>
 
-    <!-- 페이지 번호 -->
-    <span th:each="i : ${#numbers.sequence(0, page.totalPages - 1)}">
-        <a th:href="@{${pageUrl}(page=${i}, size=${page.size})}"
+
+    <!-- ===== 번호 범위 계산 ===== -->
+    <span th:with="
+            current=${page.number},
+            total=${page.totalPages},
+
+            rawStart=${current - 4},
+            rawEnd=${current + 4},
+
+            start=${rawStart < 0 ? 0 : rawStart},
+            end=${rawEnd > total - 1 ? total - 1 : rawEnd},
+
+            start=${end - start < 8 ? (end - 8 > 0 ? end - 8 : 0) : start},
+            end=${end}
+        ">
+
+        <!-- 페이지 번호 (최대 9개) -->
+        <a th:each="i : ${#numbers.sequence(start, end)}"
+           th:href="@{${pageUrl}(page=${i}, size=${page.size})}"
            th:text="${i + 1}"
-           th:classappend="${i == page.number} ? 'current' : ''"></a>
+           th:classappend="${i == page.number} ? 'current' : ''">
+        </a>
+
     </span>
 
-    <!-- 다음 페이지 -->
-    <a th:href="@{${pageUrl}(page=${page.number + 1 >= page.totalPages ? page.totalPages - 1 : page.number + 1}, size=${page.size})}"
-       th:classappend="${!page.hasNext()} ? 'disabled' : ''">></a>
 
-    <!-- 마지막 페이지 -->
-    <a class="last" th:href="@{${pageUrl}(page=${page.totalPages - 1}, size=${page.size})}"
-       th:classappend="${page.number == page.totalPages - 1} ? 'disabled' : ''">>></a>
+    <!-- 다음(>) -->
+    <a th:href="@{${pageUrl}(page=${page.number + 1 >= page.totalPages ? page.totalPages - 1 : page.number + 1}, size=${page.size})}"
+       th:classappend="${!page.hasNext()} ? 'disabled' : ''">›</a>
+
+    <!-- 맨뒤(>>) -->
+    <a class="last"
+       th:href="@{${pageUrl}(page=${page.totalPages - 1}, size=${page.size})}"
+       th:classappend="${page.number == page.totalPages - 1} ? 'disabled' : ''">»</a>
+
 </div>
