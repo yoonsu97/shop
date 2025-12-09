@@ -8,29 +8,23 @@ import com.furniture.shop.global.security.util.SecurityUtil;
 import com.furniture.shop.product.dto.request.InventoryCreateRequest;
 import com.furniture.shop.product.dto.request.ProductCreateRequest;
 import com.furniture.shop.product.dto.request.ProductSearchCondition;
-import com.furniture.shop.product.dto.response.InventoryResponse;
 import com.furniture.shop.product.dto.response.ProductListResponse;
 import com.furniture.shop.product.dto.response.ProductResponse;
 import com.furniture.shop.product.entity.Inventory;
 import com.furniture.shop.product.entity.Product;
-import com.furniture.shop.product.entity.ProductImage;
 import com.furniture.shop.product.mapper.ProductMapper;
 import com.furniture.shop.product.repository.ProductRepository;
 import com.furniture.shop.security.CustomUserDetails;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
-import org.springframework.data.domain.Sort;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
-import java.io.File;
 import java.io.IOException;
-import java.util.ArrayList;
 import java.util.List;
-import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -93,8 +87,12 @@ public class ProductService {
     //상세보기
     @Transactional(readOnly = true)
     public ProductResponse getProductEntity(@AuthenticationPrincipal CustomUserDetails customUserDetails, Long id) {
-        boolean isAdmin = securityUtil.isAdmin(customUserDetails.getAuthorities());
+        // boolean isAdmin = securityUtil.isAdmin(customUserDetails.getAuthorities());
 
+        boolean isAdmin = false;
+        if (customUserDetails != null) {
+            isAdmin = securityUtil.isAdmin(customUserDetails.getAuthorities());
+        }
         Product p;
         if(isAdmin) {
             p = productRepository.findById(id)

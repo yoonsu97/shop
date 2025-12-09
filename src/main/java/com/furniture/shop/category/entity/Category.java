@@ -72,10 +72,10 @@ public class Category extends SoftDeleteEntity {
     }
 
     // 자식 추가
-    public void addChild(Category child) {
-        this.children.add(child);
-        child.parent = this;
-    }
+//    public void addChild(Category child) {
+//        this.children.add(child);
+//        child.parent = this;
+//    }
 
     public void setVisible(boolean visible) {
         this.visible = visible;

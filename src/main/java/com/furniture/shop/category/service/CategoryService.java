@@ -274,18 +274,18 @@ public class CategoryService {
         categoryRepository.deleteAllById(ids);
     }
 
-    // 일괄 미사용 처리
-    public void bulkDisable(List<Long> ids) {
-        List<Category> list = categoryRepository.findAllById(ids);
-        list.forEach(c -> c.setVisible(false));
-        // flush 자동
-    }
-
-    // 일괄 사용 처리
-    public void bulkEnable(List<Long> ids) {
-        List<Category> list = categoryRepository.findAllById(ids);
-        list.forEach(c -> c.setVisible(true));
-    }
+//    // 일괄 미사용 처리
+//    public void bulkDisable(List<Long> ids) {
+//        List<Category> list = categoryRepository.findAllById(ids);
+//        list.forEach(c -> c.setVisible(false));
+//        // flush 자동
+//    }
+//
+//    // 일괄 사용 처리
+//    public void bulkEnable(List<Long> ids) {
+//        List<Category> list = categoryRepository.findAllById(ids);
+//        list.forEach(c -> c.setVisible(true));
+//    }
 
     @Transactional
     public void bulkDisableWithChildren(List<Long> ids) {

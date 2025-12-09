@@ -53,10 +53,33 @@ public class DataInit implements CommandLineRunner {
             memberRepository.save(user);
             System.out.println(">>> 일반 사용자 계정 생성 완료: user@test.com / 1234");
         }
+//
+//        // 3. 테스트용 사용자 계정 300개 생성
+//        MemberGrade[] grades = MemberGrade.values();
+//        for (int i = 1; i <= 20; i++) {
+//            String email = String.format("user%d@test.com", i);
+//
+//            if (memberRepository.findByEmail(email).isEmpty()) {
+//                Member testUser = Member.builder()
+//                        .email(email)
+//                        .password(passwordEncoder.encode("1234"))
+//                        .name("테스트유저" + i)
+//                        .nickname("TestUser" + i)
+//                        .phone(String.format("010-%04d-%04d", i / 10000, i % 10000))
+//                        .role(MemberRole.ROLE_USER)
+//                        .grade(grades[i % grades.length])
+//                        .build();
+//
+//                memberRepository.save(testUser);
+//            }
+//        }
+//        System.out.println(">>> 테스트 사용자 계정 300개 생성 완료");
+
         //PaymentMethod 초기 데이터 생성
         createPaymentMethod("토스페이", "TOSS");
         createPaymentMethod("카카오페이", "KAKAO");
     }
+
     private void createPaymentMethod(String name, String code) {
         if (!paymentMethodRepository.existsByCode(code)) {
             paymentMethodRepository.save(
@@ -70,4 +93,3 @@ public class DataInit implements CommandLineRunner {
         }
     }
 }
-

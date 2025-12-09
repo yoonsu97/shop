@@ -1,3 +1,4 @@
+/*
 package com.furniture.shop.global.auth.repository;
 
 import com.furniture.shop.global.auth.entity.RefreshToken;
@@ -18,3 +19,4 @@ public interface RefreshTokenRepository extends JpaRepository<RefreshToken, Long
 
     Optional<RefreshToken> findByMemberAndDeviceInfo(Member member, String deviceInfo); // 특정 기기 정보 기반 조회. 재로그인 등 세션 관리용
 }
+*/
