@@ -30,6 +30,8 @@ public class CartController {
         Long memberId = user.getMember().getId();
         CartResponse cartResponse = cartService.getCartResponse(memberId);
         model.addAttribute("cart", cartResponse);
+        model.addAttribute("subCategories", null);
+        model.addAttribute("selectedCategoryId", null);
         // 장바구니 페이지 (너가 만들 파일 경로에 따라 수정)
         return "cart/cart";
     }

@@ -70,6 +70,8 @@ public class OrderController {
         model.addAttribute("orderCreateRequest", req);
         model.addAttribute("cartItems", items);
         model.addAttribute("totalPrice", total);
+        model.addAttribute("subCategories", null);
+        model.addAttribute("selectedCategoryId", null);
 //        model.addAttribute("orderCreateRequest", new OrderCreateRequest());
 
         return "order/member/order-form";
