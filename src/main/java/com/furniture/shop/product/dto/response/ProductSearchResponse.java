@@ -15,6 +15,7 @@ public class ProductSearchResponse {
     private String categoryName;
     private List<String> imageUrls;   // 이미지 리스트
     private String thumbnail;         // 대표 이미지
+    private String imageUrl;
 
     public ProductSearchResponse(Product p) {
         this.id = p.getId();
@@ -26,15 +27,8 @@ public class ProductSearchResponse {
                 ? p.getCategory().getName()
                 : "";
 
-        // 이미지 리스트 생성
-        this.imageUrls = p.getProductImages()
-                .stream()
-                .map(img -> img.getUrl())
-                .toList();
-
-        // 대표 이미지 (없으면 기본 이미지)
-        this.thumbnail = imageUrls.isEmpty()
-                ? "/images/no-image.png"
-                : imageUrls.get(0);
+        this.imageUrl = (p.getImageUrl() != null && !p.getImageUrl().isEmpty())
+                ? p.getImageUrl()
+                : "/images/no-image.png";
     }
 }
