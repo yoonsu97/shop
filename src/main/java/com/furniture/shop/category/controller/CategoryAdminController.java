@@ -106,15 +106,19 @@ public class CategoryAdminController {
 
     // 개별 삭제
     @DeleteMapping("/{id}")
-    @ResponseBody  // ← 추가
+    @ResponseBody
     public ResponseEntity<String> deleteCategory(@PathVariable Long id) {
         try {
             categoryService.delete(id);
             return ResponseEntity.ok("카테고리가 삭제되었습니다.");
-        } catch (Exception e) {
+        } catch (DataIntegrityViolationException e) {
             return ResponseEntity
                     .status(HttpStatus.CONFLICT)
                     .body("해당 카테고리에 연결된 상품이 있어 삭제할 수 없습니다.");
+        } catch (Exception e) {
+            return ResponseEntity
+                    .status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body("카테고리 삭제 중 오류가 발생했습니다.");
         }
     }
 

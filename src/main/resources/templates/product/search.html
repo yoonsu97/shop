@@ -10,17 +10,9 @@
 <body>
 
 <div th:insert="~{fragments/header :: siteHeader}"></div>
+<div th:insert="~{fragments/category-nav :: categoryNav}"></div>
 
 <div class="page-wrapper">
-
-    <!-- 🔥 상단 카테고리 네비게이션 -->
-    <div class="category-tabs" th:if="${mainCategories}">
-        <a th:each="c : ${mainCategories}"
-           th:href="@{'/categories/' + ${c.id}}"
-           th:text="${c.name}"
-           class="tab">
-        </a>
-    </div>
 
     <!-- 🔥 검색 제목 -->
     <h2 th:if="${!#strings.isEmpty(keyword)}">

@@ -31,4 +31,6 @@ public interface ProductRepository extends JpaRepository<Product, Long>, Product
 
     // ProductRepository.java에 추가 상품 더미데이터
     Optional<Product> findByName(String name);
+
+    boolean existsByCategoryId(Long categoryId);
 }

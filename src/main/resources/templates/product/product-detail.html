@@ -12,6 +12,7 @@
 <body>
 
 <div th:insert="~{fragments/header :: siteHeader}"></div>
+<div th:insert="~{fragments/category-nav :: categoryNav}"></div>
 
 <main class="detail-container">
 
@@ -57,7 +58,7 @@
                      th:data-id="${opt.id}"
                      th:data-stock="${opt.optQuantity}">
                     <div class="opt-name" th:text="${opt.optionName}"></div>
-                    <div class="opt-stock" th:text="'재고 ' + ${opt.optQuantity}"></div>
+                    <div class="opt-stock" th:text="'재고 ' + ${opt.optQuantity}+'개'"></div>
                 </div>
             </div>
 
