@@ -2,13 +2,12 @@
 <html lang="ko" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
-    <title>관리자 | 카테고리 등록</title>
+    <title th:text="${categoryId == null ? '카테고리 등록' : '카테고리 수정'}"></title>
 
     <link rel="stylesheet" th:href="@{/css/frag-style.css}">
     <link rel="stylesheet" th:href="@{/css/admin-style.css}">
     <link rel="stylesheet" th:href="@{/css/admin-order.css}">
 
-    <!-- JS 분리 -->
     <script defer th:src="@{/js/category-admin-form.js}"></script>
 </head>
 <body>
@@ -20,53 +19,86 @@
 
     <div class="form-wrap">
 
-        <h1>카테고리 등록</h1>
+        <h1 th:text="${categoryId == null ? '카테고리 등록' : '카테고리 수정'}"></h1>
 
-        <form id="categoryForm" th:action="@{/admin/categories}" th:object="${categoryRequest}" method="post">
+        <!-- 등록 / 수정 겸용 폼 -->
+        <form id="categoryForm"
+              th:action="${categoryId == null}
+                         ? @{/admin/categories}
+                         : @{/admin/categories/{id}(id=${categoryId})}"
+              th:object="${categoryRequest}"
+              method="post">
 
-        <!-- 실제 서버로 전달되는 값 (소분류명) -->
+            <!-- 수정일 경우 PUT -->
+            <input type="hidden" name="_method" th:if="${categoryId != null}" value="put">
+
+            <!-- 서버로 전달할 소분류명 -->
             <input type="hidden" id="nameHidden" th:field="*{name}">
 
-            <!-- 실제 서버로 전달되는 값 (새 대분류명) -->
-            <input type="hidden" id="mainCategoryNameHidden" name="mainCategoryName">
+            <!-- ✅ 새 대분류명(hidden) : '등록'에서만 사용 -->
+            <input type="hidden"
+                   id="mainCategoryNameHidden"
+                   name="mainCategoryName"
+                   th:if="${categoryId == null}">
 
             <div class="form-box">
                 <ul class="grid2-2">
 
-                    <!-- 기존 대분류 선택 -->
+                    <!-- ✅ 대분류 선택 -->
                     <li>
                         <label>대분류 선택</label>
                         <select id="parentId" th:field="*{parentId}">
-                            <option value="">(대분류로 등록)</option>
+                            <!-- 📌 (대분류로 등록)은 '등록'에서만 보이게 -->
+                            <option value="" th:if="${categoryId == null}">(대분류로 등록)</option>
+
                             <option th:each="p : ${parents}"
                                     th:value="${p.id}"
-                                    th:text="${p.name}">
+                                    th:text="${p.name}"
+                                    th:selected="${p.id == categoryRequest.parentId}">
                             </option>
                         </select>
                     </li>
 
-                    <!-- 새 대분류명 (화면 입력용) -->
-                    <li>
+                    <!-- ✅ 새 대분류명 : '등록'에서만 노출 -->
+                    <li th:if="${categoryId == null}">
                         <label>새 대분류명</label>
                         <input type="text"
                                id="mainCategoryName"
-                               placeholder="새 대분류명을 입력하세요">
+                               placeholder="새 대분류명을 입력하세요"
+                               maxlength="15">
                     </li>
 
-                    <!-- 소분류명 -->
+                    <!-- 소분류 선택 -->
                     <li>
-                        <label>소분류명</label>
+                        <label>소분류 선택</label>
+
+                        <!-- 등록일 때: 직접 입력 -->
                         <input type="text"
+                               th:if="${categoryId == null}"
                                id="subCategoryName"
                                placeholder="소분류명을 입력하세요"
+                               maxlength="25"
                                required>
+
+                        <!-- 수정일 때: 기존 소분류 선택(dropdown) -->
+                        <select th:if="${categoryId != null}"
+                                id="subCategorySelect"
+                                name="subCategorySelect"
+                                required>
+                            <option th:each="c : ${children}"
+                                    th:value="${c.name}"
+                                    th:text="${c.name}"
+                                    th:selected="${c.id == categoryId}">
+                            </option>
+                        </select>
                     </li>
+
 
                     <!-- 사용 여부 -->
                     <li>
                         <label>사용 여부</label>
                         <div class="radio-box">
-                            <input type="radio" id="visible-true" th:field="*{visible}" value="true" checked>
+                            <input type="radio" id="visible-true" th:field="*{visible}" value="true">
                             <label for="visible-true">사용</label>
 
                             <input type="radio" id="visible-false" th:field="*{visible}" value="false">
@@ -79,7 +111,8 @@
 
             <div class="form-footer">
                 <a href="/admin/categories" class="button sub">취소</a>
-                <button type="submit" class="button primary">등록</button>
+                <button type="submit" class="button primary"
+                        th:text="${categoryId == null ? '등록' : '수정'}"></button>
             </div>
 
         </form>

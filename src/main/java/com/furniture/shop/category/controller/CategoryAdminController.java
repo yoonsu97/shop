@@ -75,8 +75,7 @@ public class CategoryAdminController {
     @GetMapping("/{id}/edit")
     public String editCategory(@PathVariable Long id, Model model) {
 
-        Category category = categoryRepository.findById(id)
-                .orElseThrow(() -> new IllegalArgumentException("카테고리를 찾을 수 없습니다."));
+        Category category = categoryService.getCategory(id);
 
         CategoryUpdateRequest dto = new CategoryUpdateRequest();
         dto.setName(category.getName());
@@ -84,14 +83,19 @@ public class CategoryAdminController {
         dto.setSortOrder(category.getSortOrder());
         dto.setVisible(category.isVisible());
 
-        model.addAttribute("categoryId", category.getId());
+        model.addAttribute("categoryId", id);
         model.addAttribute("categoryRequest", dto);
-        model.addAttribute("parents",
-                categoryService.firstCategory()
-                        .stream()
-                        .filter(p -> !p.getId().equals(id))
-                        .toList()
-        );
+
+        // 대분류 리스트
+        model.addAttribute("parents", categoryService.firstCategory());
+
+        // 선택된 대분류의 소분류 리스트
+        Long parentId = (category.getParent() != null) ? category.getParent().getId() : null;
+        if (parentId != null) {
+            model.addAttribute("children", categoryService.findChildren(parentId));
+        } else {
+            model.addAttribute("children", List.of()); // 대분류면 소분류 없음
+        }
 
         return "admin/product/category/admin-category-form";
     }

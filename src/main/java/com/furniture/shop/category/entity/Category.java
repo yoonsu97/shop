@@ -27,7 +27,7 @@ public class Category extends SoftDeleteEntity {
     private Category parent;
 
     // 자식 카테고리 목록
-    @OneToMany(mappedBy = "parent", cascade = CascadeType.ALL, orphanRemoval = true)
+    @OneToMany(mappedBy = "parent", cascade = CascadeType.ALL)
     private List<Category> children = new ArrayList<>();
 
     // 해당 카테고리에 속한 상품들
