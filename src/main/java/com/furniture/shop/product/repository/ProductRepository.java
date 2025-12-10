@@ -28,4 +28,7 @@ public interface ProductRepository extends JpaRepository<Product, Long>, Product
          AND p.isVisible = true
     """)
     Optional<Product> findDetailById(@Param("id") Long id);
+
+    // ProductRepository.java에 추가 상품 더미데이터
+    Optional<Product> findByName(String name);
 }
