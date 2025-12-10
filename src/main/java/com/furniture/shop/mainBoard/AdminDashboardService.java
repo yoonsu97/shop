@@ -9,6 +9,8 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.LocalTime;
 
 @Service
 @RequiredArgsConstructor
@@ -20,9 +22,13 @@ public class AdminDashboardService {
 
 
     // 오늘 주문 수
-    public long getTodayOrderCount() {
+    public int getTodayOrderCount() {
         LocalDate today = LocalDate.now();
-        return orderRepository.countByOrderDate(today);
+
+        LocalDateTime start = today.atStartOfDay();         // 2025-12-10 00:00:00
+        LocalDateTime end = today.atTime(LocalTime.MAX);    // 2025-12-10 23:59:59.999999
+
+        return orderRepository.countByOrderDateBetween(start, end);
     }
 
     // 총 회원 수

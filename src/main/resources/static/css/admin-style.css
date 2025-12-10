@@ -12,23 +12,39 @@
     padding: 10px 40px;
 }
 .form-box{
-    padding: 20px 0;
+    padding: 10px 0;
     border-radius: 10px;
 }
 .form-box.flex{
     display: flex;
     gap:20px;
 }
+.form-box.flex .prefix {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+.form-box.flex .prefix .previewImg{
+    max-width:200px;
+}
+.form-box.flex .prefix input{
+    border:0;
+    padding: 0;
+}
 .form-box .grid2-2{
     display: grid;
     grid-template-columns: repeat(2, 1fr);
     grid-template-rows: repeat(2, 1fr);
-    gap:10px;
+    row-gap: 20px;
+    column-gap: 10px;
 }
 .form-box .grid2-2 li{
     display: flex;
     flex-direction: column;
     gap:10px;
+}
+.form-box .grid2-2 li.full{
+    grid-column: 1 / 3;
 }
 .form-box .grid2-2 li label,
 .form-box .grid2-2 li h4{
@@ -43,13 +59,19 @@
 }
 .form-box select,
 .form-box input{
-    padding: 10px;
+    padding: 8px 10px;
     font-size: 16px;
     border: 1px solid #7e7e7e;
     border-radius: 6px;
 }
 .form-box button{
     padding: 6px 20px;
+    font-size: 16px;
+}
+.form-box button.remove-btn{
+    padding: 6px 10px;
+    border: 1px solid #ccc;
+    border-radius: 20px;
 }
 
 .form-list-box{padding: 20px 0;}
@@ -64,5 +86,51 @@
 .form-list-top.title{
     justify-content: space-between;
 }
-.form-list-top button{padding: 8px 20px;}
-.form-list-top button a{text-decoration: none}
+.form-list-top button,
+.form-list-top a{
+    padding: 8px 20px;
+    color: #fff;
+    font-size: 14px;
+    font-weight: bold;
+    text-decoration: none;
+    background-color: #4b9384;
+    border: 0;
+    border-radius: 6px;
+}
+.form-list-top button a{
+    padding: 0;
+    color: #fff;
+    text-decoration: none;
+}
+.form-list-top button.sub,
+.form-list-top a.sub{
+    color: #4b9384;
+    background-color: #fff;
+    border: 1px solid #4b9384;
+    padding: 8px 20px;
+    text-decoration: none;
+}
+
+.form-footer{
+    display: flex;
+    gap: 10px;
+    justify-content: end;
+}
+.form-footer button,
+.form-footer a{
+    color: #fff;
+    font-size: 16px;
+    font-weight: bold;
+    background-color: #4b9384;
+    border: 0;
+    border-radius: 6px;
+}
+.form-footer button.sub,
+.form-footer a.sub{
+    color: #4b9384;
+    font-size: 15px;
+    background-color: #fff;
+    border: 1px solid #4b9384;
+    padding: 8px 20px;
+    text-decoration: none;
+}
