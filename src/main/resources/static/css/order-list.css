@@ -1,7 +1,7 @@
 /* 전체 박스 컨테이너 */
 .mypage-container {
     max-width: 1200px;
-    margin: 40px auto 80px;
+    margin: 130px auto 80px;
     padding: 0 20px;
 }
 
@@ -21,7 +21,7 @@
 .order-wrapper {
     background: #fff;
     border-radius: 16px;
-    padding: 30px 40px;
+    padding: 50px 40px;
     box-shadow: 0 4px 14px rgba(0,0,0,0.08);
 }
 
@@ -69,7 +69,7 @@
 
 /* 상품명 */
 .product-area .title {
-    font-size: 15px;
+    font-size: 17px;
     font-weight: 600;
 }
 
