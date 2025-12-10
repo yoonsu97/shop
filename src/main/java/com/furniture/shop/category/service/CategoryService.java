@@ -6,11 +6,14 @@ import com.furniture.shop.category.dto.CategoryTreeResponse;
 import com.furniture.shop.category.dto.CategoryUpdateRequest;
 import com.furniture.shop.category.entity.Category;
 import com.furniture.shop.category.repository.CategoryRepository;
+import com.furniture.shop.product.repository.ProductRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.ArrayList;
@@ -24,6 +27,7 @@ import java.util.stream.Collectors;
 public class CategoryService {
 
     private final CategoryRepository categoryRepository;
+    private final ProductRepository productRepository;
 
     // 전체 카테고리 조회 정렬X 일단 불러오기
     public List<Category> findAll() {
@@ -262,16 +266,27 @@ public class CategoryService {
     }
 
     // 개별 삭제
+    @Transactional(propagation = Propagation.REQUIRES_NEW)
     public void delete(Long id) {
+
+        if (productRepository.existsByCategoryId(id)) {
+            throw new DataIntegrityViolationException(
+                    "상품이 등록된 카테고리는 삭제할 수 없습니다."
+            );
+        }
+
         categoryRepository.deleteById(id);
+        categoryRepository.flush();
     }
 
     /** 쇼핑몰에서 진짜 삭제를 할까?
     그냥 미사용 숨김처리로 계속 보관하지 않을까?*/
 
     // 일괄 삭제
+    @Transactional(propagation = Propagation.REQUIRES_NEW)
     public void bulkDelete(List<Long> ids) {
         categoryRepository.deleteAllById(ids);
+        categoryRepository.flush();
     }
 
 //    // 일괄 미사용 처리

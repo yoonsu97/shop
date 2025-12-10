@@ -10,11 +10,15 @@
         <a th:each="cat : ${globalMainCategories}"
            th:text="${cat.name}"
            th:href="@{'/categories/' + ${cat.id}}"
-           th:classappend="${selectedCategoryId} == ${cat.id} ? 'active' : ''">
+           th:classappend="${
+                (selectedCategoryId == cat.id)
+                or
+                (currentCategory != null and currentCategory.parent?.id == cat.id)
+            } ? 'active' : ''">
         </a>
     </div>
 
-    <!-- 🔥 소분류 탭 (해당 페이지에서만 제공됨) -->
+    <!-- 🔥 소분류 탭 -->
     <div class="sub-tabs" th:if="${subCategories != null}">
         <a th:each="sub : ${subCategories}"
            th:text="${sub.name}"
