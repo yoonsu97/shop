@@ -7,6 +7,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.List;
 
 public interface OrderRepository extends JpaRepository<Orders, Long>, OrderRepositoryCustom {
@@ -21,7 +22,7 @@ public interface OrderRepository extends JpaRepository<Orders, Long>, OrderRepos
     Page<Orders> findAllByOrderByIdDesc(Pageable pageable);
 
     //메인 대시 보드용
-    long countByOrderDate(LocalDate date);
+    int countByOrderDateBetween(LocalDateTime start, LocalDateTime end);
 
     long countByStatus(OrderStatus status);
 

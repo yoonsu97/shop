@@ -76,6 +76,10 @@ public class OrderService {
         for (CartItem cartItem : cartItems) {
             Inventory inventory = cartItem.getInventory();
 //            inventory.decreaseStock(cartItem.getQuantity()); // PG 사 연결하면서 재고차감 시점 변경됨
+            if (cartItem.getQuantity() > inventory.getOptQuantity()) { //재고 검증
+                throw new IllegalArgumentException("재고 부족으로 주문할 수 없습니다.");
+            }
+
             int orderPrice = cartItem.getPrice();
 
             OrderItem orderItem = new OrderItem(
@@ -163,7 +167,10 @@ public class OrderService {
         for (OrderItemRequest itemReq : request.getItems()) {
             Inventory inventory = inventoryRepository.findById(itemReq.getInventoryId())
                     .orElseThrow(() -> new IllegalArgumentException("해당 옵션 상품을 찾을 수 없습니다."));
-
+            //재고 검증
+            if (itemReq.getQuantity() > inventory.getOptQuantity()) {
+                throw new IllegalArgumentException("재고가 부족하여 주문할 수 없습니다.");
+            }
             // 재고 차감
             //inventory.decreaseStock(itemReq.getQuantity()); // PG 사 연결하면서 재고차감 시점 변경됨
             int orderPrice = inventory.getProduct().getPrice(); // 현재 상품 가격 기준

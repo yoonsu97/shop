@@ -17,9 +17,10 @@ public interface CartMapper {
     @Mapping(target = "productName", expression = "java(cartItem.getProduct().getName())")
     @Mapping(target = "totalPrice", expression = "java(cartItem.getPrice() * cartItem.getQuantity())")
     @Mapping(target = "thumbnailUrl", expression = "java(cartItem.getProduct().getImageUrl())")
+    @Mapping(target = "stock", expression = "java(cartItem.getInventory().getOptQuantity())")
     CartItemResponse toCartItemResponse(CartItem cartItem);
 
-
+    @Mapping(target = "items", expression = "java(itemList(cart.getItems()))")
     @Mapping(target = "totalPrice", expression = "java(cart.calculateTotalPrice())")
     @Mapping(target = "totalCount", expression = "java(cart.getItems().size())")
     List<CartItemResponse> toCartItemResponseList(List<CartItem> items);
@@ -37,6 +38,12 @@ public interface CartMapper {
                 .totalPrice(cart.calculateTotalPrice())
                 .totalCount(cart.calculateTotalCount())
                 .build();
+    }
+
+    default List<CartItemResponse> itemList(List<CartItem> items) {
+        return items.stream()
+                .map(this::toCartItemResponse)
+                .toList();
     }
 
     @Named("firstImage")

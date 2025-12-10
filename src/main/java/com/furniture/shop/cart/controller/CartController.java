@@ -10,6 +10,7 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.Map;
 import java.util.stream.Collectors;
 
 @Controller
@@ -93,5 +94,25 @@ public class CartController {
         cartService.addToCart(user.getMember().getId(), inventoryId, quantity);
 
         return "redirect:/cart";
+    }
+    //@@@@@@@ API JSON 반환용 @@@@@@@@@@ 장바구니 비동기용
+    @PostMapping("/api/{cartItemId}/quantity")
+    @ResponseBody
+    public Map<String, Object> updateQuantityApi(
+            @AuthenticationPrincipal CustomUserDetails user,
+            @PathVariable Long cartItemId,
+            @RequestParam int quantity
+    ) {
+        cartService.updateQuantity(user.getMember().getId(), cartItemId, quantity);
+
+        CartResponse cart = cartService.getCartResponse(user.getMember().getId());
+
+        return Map.of(
+                "success", true,
+                "itemTotal", cart.getItems().stream()
+                        .filter(i -> i.getCartItemId().equals(cartItemId))
+                        .findFirst().get().getTotalPrice(),
+                "cartTotal", cart.getTotalPrice()
+        );
     }
 }
