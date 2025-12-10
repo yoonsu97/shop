@@ -71,6 +71,7 @@ header{
     width: 100%;
     background-color: #fff;
     border-bottom: 1px solid #ccc;
+    z-index: 100;
 }
 header .header-container{
     width: 1200px;
