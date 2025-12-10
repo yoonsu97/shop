@@ -14,23 +14,47 @@
 
 <div class="page-wrapper">
 
-    <!-- 🔥 검색 제목 -->
-    <h2 th:if="${!#strings.isEmpty(keyword)}">
-        검색 결과: "<span th:text="${keyword}"></span>"
-    </h2>
+    <!-- ===============================
+         🔥 검색 제목 + 상품 개수 + 정렬 드롭다운
+         =============================== -->
+    <div class="category-path">
 
-    <h2 th:if="${#strings.isEmpty(keyword)}">
-        전체 검색 결과
-    </h2>
+        <!-- 왼쪽: 검색 제목 -->
+        <h2 style="margin: 0;">
+            <span th:if="${!#strings.isEmpty(keyword)}">
+                검색 결과: "<span th:text="${keyword}"></span>"
+            </span>
+
+            <span th:if="${#strings.isEmpty(keyword)}">
+                전체 검색 결과
+            </span>
+        </h2>
+
+        <!-- 오른쪽: 총 상품 개수 + 정렬 -->
+        <div class="sort-box" th:if="${page.totalElements > 0}">
+            <span th:text="${page.totalElements} + '개 상품'"></span>
+
+            <select onchange="location.href='@{/products/search(keyword=${keyword})}' + '&sort=' + this.value">
+            <option value="latest" th:selected="${sort == 'latest'}">최신순</option>
+                <option value="priceAsc" th:selected="${sort == 'priceAsc'}">낮은 가격순</option>
+                <option value="priceDesc" th:selected="${sort == 'priceDesc'}">높은 가격순</option>
+                <option value="popular" th:selected="${sort == 'popular'}">인기순</option>
+            </select>
+        </div>
+
+    </div>
+
 
     <!-- 🔍 검색 결과 없을 때 -->
     <div class="no-data" th:if="${#lists.isEmpty(products)}">
         검색결과가 없습니다
     </div>
 
+
     <!-- 🔍 검색 결과 있을 때 -->
-    <div class="product-grid">
+    <div class="product-grid" th:if="${!#lists.isEmpty(products)}">
         <div th:each="item : ${products}" class="product-card">
+
             <a th:href="@{'/products/' + ${item.id}}">
                 <div class="thumbnail-box">
                     <img th:src="${item.imageUrl != null ? item.imageUrl : '/images/no-image.png'}">
@@ -38,7 +62,10 @@
             </a>
 
             <div class="info">
-                <span class="category-label" th:text="${item.categoryName}">카테고리</span>
+
+                <span class="category-label" th:text="${item.categoryName}">
+                    카테고리
+                </span>
 
                 <a th:href="@{'/products/' + ${item.id}}">
                     <h4 th:text="${item.name}">상품명</h4>
@@ -47,7 +74,9 @@
                 <div class="price"
                      th:text="${#numbers.formatInteger(item.price, 3, 'COMMA')} + '원'">
                 </div>
+
             </div>
+
         </div>
     </div>
 

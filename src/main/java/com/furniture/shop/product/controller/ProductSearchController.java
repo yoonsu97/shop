@@ -35,9 +35,16 @@ public class ProductSearchController {
                 productSearchService.searchProducts(customUserDetails, condition, pageable);
 
         model.addAttribute("mainCategories", categoryService.firstCategory());
-        model.addAttribute("products", products.getContent()); // 리스트만 넣기!
+        model.addAttribute("products", products.getContent()); // 리스트만 넣기
         model.addAttribute("page", products); // 페이징 정보 별도로 넣기
         model.addAttribute("keyword", condition.getKeyword());
+        model.addAttribute("sort", condition.getSort());
+
+        // 페이징 URL용
+        model.addAttribute("pageUrl",
+                "/products/search?keyword=" + condition.getKeyword()
+                        + (condition.getSort() != null ? "&sort=" + condition.getSort() : "")
+        );
 
         return "product/search";
     }

@@ -50,6 +50,9 @@ public class Product extends SoftDeleteEntity {
     @JoinColumn(name = "category_id")
     private Category category;
 
+    @Column(nullable = false, columnDefinition = "int default 0")
+    private int viewCount = 0; // 정렬기능 인기순 넣기 위해 임시 반영
+
     //1:N
     @OneToMany(mappedBy = "product", cascade = CascadeType.ALL, orphanRemoval = true)
     @Builder.Default

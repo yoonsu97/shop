@@ -31,6 +31,7 @@ public class ProductController {
     @GetMapping
     public String getAllProducts(@AuthenticationPrincipal CustomUserDetails customUserDetails,
                                  ProductSearchCondition condition,
+                                 @RequestParam(defaultValue = "latest") String sort,
                                  @PageableDefault(size = 20) Pageable pageable,
                                  Model model) {
 
@@ -41,11 +42,14 @@ public class ProductController {
         model.addAttribute("subCategories", null);
         model.addAttribute("selectedCategoryId", null);
 
+        condition.setSort(sort);
+
         Page<ProductListResponse> products =
                 productService.getAllProducts(customUserDetails, condition, pageable);
 
         model.addAttribute("products", products);
         model.addAttribute("pageUrl", "/products");
+        model.addAttribute("sort", sort);
 
         return "product/product-list";
     }

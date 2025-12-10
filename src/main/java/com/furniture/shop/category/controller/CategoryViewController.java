@@ -14,6 +14,7 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 
 import java.util.List;
 
@@ -30,6 +31,7 @@ public class CategoryViewController {
     public String categoryProducts(
             @PathVariable Long categoryId,
             @PageableDefault(size = 20) Pageable pageable,
+            @RequestParam(defaultValue = "latest") String sort,
             Model model
     ) {
         // 현재 카테고리 조회
@@ -39,12 +41,14 @@ public class CategoryViewController {
             return "redirect:/products";   // 숨김 카테고리 접근 시 상품 전체 노출 방지
         }
         model.addAttribute("currentCategory", current);
+        model.addAttribute("parentCategory", current.getParent());
 
         // 대분류 목록
         model.addAttribute("mainCategories", categoryService.getVisibleMainCategories());
 
         // 상품 필터 조건 생성
         ProductSearchCondition condition = new ProductSearchCondition();
+        condition.setSort(sort);
 
         // =============== 핵심 로직: 대분류 / 소분류 구분 ===============
         if (current.getParent() == null) {
@@ -79,6 +83,7 @@ public class CategoryViewController {
 
         model.addAttribute("products", products);
         model.addAttribute("selectedCategoryId", categoryId);
+        model.addAttribute("sort", sort);
 
         return "category/category-list";
     }
