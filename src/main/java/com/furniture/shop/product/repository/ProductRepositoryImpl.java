@@ -43,6 +43,7 @@ public class ProductRepositoryImpl implements ProductRepositoryCustom {
                 .selectFrom(product)
                 .leftJoin(product.category, category).fetchJoin()
                 .where(builder)
+                .orderBy(product.deletedAt.asc().nullsFirst())  //deletedAt이 NULL인 상품(미삭제)을 먼저
                 .orderBy(product.createdAt.desc())
                 .offset(pageable.getOffset())
                 .limit(pageable.getPageSize())
