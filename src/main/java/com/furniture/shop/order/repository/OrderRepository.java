@@ -6,6 +6,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 
+import java.time.LocalDate;
 import java.util.List;
 
 public interface OrderRepository extends JpaRepository<Orders, Long>, OrderRepositoryCustom {
@@ -17,6 +18,12 @@ public interface OrderRepository extends JpaRepository<Orders, Long>, OrderRepos
     Page<Orders> findByStatusOrderByIdDesc(OrderStatus status, Pageable pageable);
 
     // 관리자용 전체 리스트 조회
-
     Page<Orders> findAllByOrderByIdDesc(Pageable pageable);
+
+    //메인 대시 보드용
+    long countByOrderDate(LocalDate date);
+
+    long countByStatus(OrderStatus status);
+
+    List<Orders> findTop5ByOrderByCreatedAtDesc();
 }

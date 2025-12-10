@@ -22,5 +22,4 @@ public class WebConfig implements WebMvcConfigurer {
             registry.addResourceHandler("/uploads/**") // 브라우저 접근 경로
                 .addResourceLocations(uploadPath); // 실제 폴더
     }
-
 }
