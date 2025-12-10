@@ -84,10 +84,19 @@ public class CartService {
     public void updateQuantity(Long memberId, Long cartItemId, int quantity) {
         Cart cart = getCart(memberId);
 
-        cart.getItems().stream()
+        CartItem cartItem = cart.getItems().stream()
                 .filter(item -> item.getId().equals(cartItemId))
                 .findFirst()
-                .ifPresent(item -> item.updateQuantity(quantity));
+                .orElseThrow(() -> new IllegalArgumentException("장바구니 품목이 존재하지 않습니다."));
+
+        Inventory inventory = cartItem.getInventory();
+
+        // 🔥 재고 검증 추가
+        if (quantity > inventory.getOptQuantity()) {
+            throw new IllegalArgumentException("재고보다 많은 수량입니다.");
+        }
+
+        cartItem.setQuantity(quantity);
     }
 
     @Transactional
@@ -115,12 +124,21 @@ public class CartService {
         Optional<CartItem> existing = cartItemRepository.findByCartIdAndInventoryId(
                 cart.getId(), inventoryId);
 
+        int currentQty = existing.map(CartItem::getQuantity).orElse(0); //기존 장바구니에 있는 수량
+        int newTotal = currentQty + quantity;
+
+        if (inventory.getOptQuantity() <= 0) {
+            throw new IllegalArgumentException("재고가 없어 장바구니에 담을 수 없습니다.");
+        }
+        // 🔥 4) 재고 검증 (기존 수량 + 새 수량)
+        if (newTotal > inventory.getOptQuantity()) {
+            newTotal = inventory.getOptQuantity();
+        }
         if (existing.isPresent()) {
             CartItem ex = existing.get();
-            ex.setQuantity(ex.getQuantity() + quantity);
+            ex.setQuantity(newTotal);
             return;
         }
-
         // 4) 신규 CartItem 생성
         CartItem item = new CartItem();
         item.setCart(cart);

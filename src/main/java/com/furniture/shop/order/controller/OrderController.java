@@ -11,6 +11,9 @@ import com.furniture.shop.order.entity.Orders;
 import com.furniture.shop.order.service.OrderService;
 import com.furniture.shop.payment.entity.Payment;
 import com.furniture.shop.payment.service.PaymentService;
+import com.furniture.shop.product.entity.Inventory;
+import com.furniture.shop.product.entity.Product;
+import com.furniture.shop.product.repository.InventoryRepository;
 import com.furniture.shop.security.CustomUserDetails;
 import jakarta.persistence.EntityNotFoundException;
 import jakarta.validation.Valid;
@@ -42,12 +45,15 @@ public class OrderController {
     private final OrderService orderService;
     private final CartService cartService;
     private final PaymentService paymentService;
+    private final InventoryRepository inventoryRepository;
 
 
     /* ============= 주문 생성 폼 페이지 ============= */
     @GetMapping("/new")
     public String orderForm(
             @RequestParam(value = "itemIds", required = false) List<Long> itemIds,
+            @RequestParam(value = "qty", required = false) Integer qty,  //바로주문하기 js inventoryId 1개만 들어가는 방식으로
+            @RequestParam(defaultValue = "false") boolean direct,
             @AuthenticationPrincipal CustomUserDetails user,
             Model model
     ) {
@@ -55,7 +61,24 @@ public class OrderController {
         List<CartItem> items;
 
         if (itemIds != null && !itemIds.isEmpty()) {
-            items = cartService.getSelectedItems(memberId, itemIds);
+
+            Long inventoryId = itemIds.get(0);
+            Inventory inv = inventoryRepository.findById(inventoryId)
+                    .orElseThrow(() -> new IllegalArgumentException("상품 옵션을 찾을 수 없습니다."));
+
+            Product product = inv.getProduct();
+
+            int quantity = (qty != null ? qty : 1);
+            // “임시 장바구니 아이템” 생성 → 주문폼에 표시 용도
+            CartItem tempItem = CartItem.createCartItem(
+                    product,
+                    inv,
+                    quantity,
+                    product.getPrice()
+            );
+
+            items = List.of(tempItem);
+
         } else {
             items = cartService.getCart(memberId).getItems();
         }
@@ -72,6 +95,11 @@ public class OrderController {
         model.addAttribute("totalPrice", total);
         model.addAttribute("subCategories", null);
         model.addAttribute("selectedCategoryId", null);
+        if (direct) {
+            model.addAttribute("directInventoryId", itemIds.get(0));
+            model.addAttribute("directQty", qty);
+        }
+        model.addAttribute("isDirect", direct);
 //        model.addAttribute("orderCreateRequest", new OrderCreateRequest());
 
         return "order/member/order-form";
@@ -85,15 +113,36 @@ public class OrderController {
             Model model
     ) {
         Long memberId = user.getMember().getId();
-        if (bindingResult.hasErrors()) {
-            List<CartItem> items = cartService.getCart(memberId).getItems();
-            int total = items.stream().mapToInt(CartItem::getTotalPrice).sum();
 
-            model.addAttribute("cartItems", items);
+
+        // 검증 실패 처리
+        if (bindingResult.hasErrors()) {
+            Long invId = request.getItems().get(0).getInventoryId();
+            int qty = request.getItems().get(0).getQuantity();
+
+            Inventory inv = inventoryRepository.findById(invId)
+                    .orElseThrow(() -> new IllegalArgumentException("상품 옵션을 찾을 수 없습니다."));
+            Product product = inv.getProduct();
+            // 바로구매에서는 장바구니 아이템을 불러오지 않음 → temp item 생성
+            CartItem temp = CartItem.createCartItem(
+                    product,
+                    inv,
+                    qty,
+                    product.getPrice()
+            );
+
+            int total = temp.getTotalPrice();
+
+            // GET /orders/new 와 동일한 값 다시 주입
+            model.addAttribute("cartItems", List.of(temp));
             model.addAttribute("totalPrice", total);
+            model.addAttribute("directInventoryId", invId);
+            model.addAttribute("directQty", qty);
+            model.addAttribute("isDirect", true);
+
             return "order/member/order-form";
         }
-
+        // 검증 통과하면 실제 주문 생성
         Long orderId = orderService.createOrderDirect(memberId, request);
         String method = request.getPaymentMethod().name();
 
@@ -103,21 +152,15 @@ public class OrderController {
         else if (method.equals("KAKAO")) {
             return "redirect:/payments/kakao/pay?orderId=" + orderId;
         }
-        else if (method.equals("TEST")) {  // 결제창없이 빠르게 넘어가게 개발자테스트용
-
-            // 🔥 TEST 결제: PG 안 거침 → 바로 결제 완료 처리
+        else if (method.equals("TEST")) {
             Payment payment = paymentService.createPendingPayment(
                     orderService.getOrder(orderId),
                     "TEST"
             );
-
             paymentService.approvePayment(payment.getId(), "TEST-PAYMENT-KEY");
-
             return "redirect:/orders/" + orderId;
         }
-        else {
-            return "redirect:/orders/" + orderId;
-        }
+        return "redirect:/orders/" + orderId;
     }
 
 //    @PostMapping("/cart")
@@ -158,6 +201,7 @@ public class OrderController {
 
             model.addAttribute("cartItems", items);
             model.addAttribute("totalPrice", total);
+            model.addAttribute("isDirect", false);
 
             return "order/member/order-form";
         }

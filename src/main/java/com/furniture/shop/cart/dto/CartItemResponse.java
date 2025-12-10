@@ -21,7 +21,7 @@ public class CartItemResponse {
 
     private Long inventoryId;
     private String optionName;
-
+    private int stock;
     private int quantity;
     private int price;
     private int totalPrice;

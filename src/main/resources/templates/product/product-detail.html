@@ -13,7 +13,8 @@
 
 <div th:insert="~{fragments/header :: siteHeader}"></div>
 <div th:insert="~{fragments/category-nav :: categoryNav}"></div>
-
+<input type="hidden" id="isLoggedIn"
+       th:value="${#authentication.principal != null and #authentication.principal != 'anonymousUser'}">
 <main class="detail-container">
 
     <!-- 🔹 LEFT IMAGE AREA -->
