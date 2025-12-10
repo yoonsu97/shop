@@ -6,13 +6,18 @@
 /* 페이지 전체 폭 고정 */
 .page-wrapper {
     width: 1200px;
-    margin: 0 auto;
+    margin: 40px auto 0;
     min-height: calc(100vh - 280px);
 }
 .page-wrapper .no-data{
     line-height: 300px;
     text-align: center;
 }
+
+.page-wrapper h2 {
+    margin-bottom: 25px;   /* 필요하면 20~40px 조절 */
+}
+
 
 /* =============================
    카테고리 탭

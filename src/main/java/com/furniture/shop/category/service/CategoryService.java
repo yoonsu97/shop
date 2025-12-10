@@ -174,6 +174,11 @@ public class CategoryService {
                 throw new IllegalArgumentException("소분류명을 입력해야 합니다.");
             }
 
+            // 소분류명 길이 제한
+            if (subName.length() > 25) {
+                throw new IllegalArgumentException("소분류 이름은 최대 25자까지 가능합니다.");
+            }
+
             // 동일 이름 소분류 중복 체크
             if (categoryRepository.existsByNameAndParentId(subName, parentId)) {
                 throw new IllegalStateException("이미 존재하는 소분류명입니다.");
@@ -203,6 +208,14 @@ public class CategoryService {
         // 소분류명 필수
         if (subName == null || subName.isBlank()) {
             throw new IllegalArgumentException("소분류명을 입력해야 합니다.");
+        }
+
+        // 길이 제한
+        if (mainName.length() > 15) {
+            throw new IllegalArgumentException("대분류 이름은 최대 15자까지 가능합니다.");
+        }
+        if (subName.length() > 25) {
+            throw new IllegalArgumentException("소분류 이름은 최대 25자까지 가능합니다.");
         }
 
         // 대분류 중복 검사
@@ -243,18 +256,39 @@ public class CategoryService {
         Category category = categoryRepository.findById(id)
                 .orElseThrow(() -> new IllegalArgumentException("카테고리를 찾을 수 없습니다."));
 
-        Category parent = null;
-
-        if (req.getParentId() != null) {
-            parent = categoryRepository.findById(req.getParentId())
-                    .orElseThrow(() -> new IllegalArgumentException("부모 카테고리를 찾을 수 없습니다."));
+        if (req.getParentId() == null) {
+            throw new IllegalArgumentException("수정에서는 대분류로 변경할 수 없습니다.");
         }
 
-        // Category 엔티티의 updateCategory 호출
+        Category parent = categoryRepository.findById(req.getParentId())
+                .orElseThrow(() -> new IllegalArgumentException("부모 카테고리를 찾을 수 없습니다."));
+
+        String newName = req.getName();
+
+        // 이름 길이 제한
+        if (newName != null && newName.length() > 25) {
+            throw new IllegalArgumentException("소분류 이름은 최대 25자까지 가능합니다.");
+        }
+
+        // 업데이트 중복 체크
+        Long currentParentId = (category.getParent() != null) ? category.getParent().getId() : null;
+        boolean parentChanged = !req.getParentId().equals(currentParentId);
+        boolean nameChanged = !category.getName().equals(newName);
+
+        if ((parentChanged || nameChanged)) {
+            if (categoryRepository.existsByNameAndParentId(newName, parent.getId())) {
+                throw new IllegalStateException("이미 해당 대분류에 같은 이름의 소분류가 있습니다.");
+            }
+        }
+
+        // sortOrder 자동 증가
+        int nextSortOrder = categoryRepository.findMaxSortOrderByParent(parent.getId()) + 1;
+
+        // 반영
         category.updateCategory(
-                req.getName(),
+                newName,
                 parent,
-                req.getSortOrder(),
+                nextSortOrder,
                 req.isVisible()
         );
     }
@@ -283,8 +317,15 @@ public class CategoryService {
     그냥 미사용 숨김처리로 계속 보관하지 않을까?*/
 
     // 일괄 삭제
-    @Transactional(propagation = Propagation.REQUIRES_NEW)
+    @Transactional
     public void bulkDelete(List<Long> ids) {
+        for (Long id : ids) {
+            if (productRepository.existsByCategoryId(id)) {
+                throw new DataIntegrityViolationException(
+                        "상품이 등록된 카테고리는 삭제할 수 없습니다."
+                );
+            }
+        }
         categoryRepository.deleteAllById(ids);
         categoryRepository.flush();
     }
