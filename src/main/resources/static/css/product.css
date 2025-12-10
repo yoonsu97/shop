@@ -297,3 +297,33 @@
     margin-top: 15px;
     border-radius: 8px;
 }
+
+.category-path {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 25px;
+    font-size: 16px;
+}
+
+.category-path .left {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 600;
+}
+
+.category-path .right {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+.category-path select {
+    padding: 6px 10px;
+    border-radius: 6px;
+    border: 1px solid #ccc;
+    background: white;
+    font-size: 14px;
+    cursor: pointer;
+}

@@ -13,6 +13,7 @@ public class ProductSearchCondition {
     private Boolean visible;
     private Long categoryId;       // 단일 소분류
     private List<Long> categoryIds; // 대분류 → 다중 소분류
+    private String sort;
 
 //    public String getKeyword() {
 //        this.searchType =  searchType;

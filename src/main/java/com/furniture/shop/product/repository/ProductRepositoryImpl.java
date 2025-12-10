@@ -8,7 +8,7 @@ import com.furniture.shop.product.entity.Product;
 import com.furniture.shop.product.entity.QProduct;
 import com.furniture.shop.security.CustomUserDetails;
 import com.querydsl.core.BooleanBuilder;
-import com.querydsl.core.types.Predicate;
+import com.querydsl.core.types.OrderSpecifier;
 import com.querydsl.jpa.impl.JPAQueryFactory;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Primary;
@@ -44,7 +44,7 @@ public class ProductRepositoryImpl implements ProductRepositoryCustom {
                 .leftJoin(product.category, category).fetchJoin()
                 .where(builder)
                 .orderBy(product.deletedAt.asc().nullsFirst())  //deletedAt이 NULL인 상품(미삭제)을 먼저
-                .orderBy(product.createdAt.desc())
+                .orderBy(getSortOrder(condition.getSort()))
                 .offset(pageable.getOffset())
                 .limit(pageable.getPageSize())
                 .fetch();
@@ -103,6 +103,18 @@ public class ProductRepositoryImpl implements ProductRepositoryCustom {
             builder.and(product.category.visible.isTrue());
         }
         return builder;
+    }
+
+    private OrderSpecifier<?> getSortOrder(String sort) {
+
+        if (sort == null) return product.createdAt.desc(); // 기본 최신순
+
+        return switch (sort) {
+            case "priceAsc" -> product.price.asc();
+            case "priceDesc" -> product.price.desc();
+            case "popular" -> product.viewCount.desc();  // 조회수 기준 (원하는 값으로 변경)
+            default -> product.createdAt.desc();
+        };
     }
 }
 

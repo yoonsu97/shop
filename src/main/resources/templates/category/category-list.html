@@ -18,10 +18,29 @@
     <!-- ================== 상품 리스트 ================== -->
     <main class="product-list-container">
 
+        <!-- 상단 카테고리명 + 정렬 드롭다운 -->
         <div class="category-path">
-            <strong th:text="${currentCategory != null ? currentCategory.name : '전체'}"></strong>
-            <div class="sort-box">
-                <span th:text="${products.totalElements} + '개 상품'"></span>
+            <div class="left">
+
+                <!-- 🔹 대분류명 -->
+                <span th:text="${parentCategory != null ? parentCategory.name : currentCategory.name}"></span>
+
+                <!-- 🔹 소분류명 (있을 때만 표시) -->
+                <span th:if="${parentCategory != null}"> &gt; </span>
+                <span th:if="${parentCategory != null}"
+                      th:text="${currentCategory.name}"></span>
+
+            </div>
+
+            <div class="right">
+                <span class="product-count" th:text="${products.totalElements} + '개 상품'"></span>
+
+                <select id="sortSelect" onchange="changeSort(this.value)">
+                    <option value="latest" th:selected="${sort == 'latest'}">최신순</option>
+                    <option value="priceAsc" th:selected="${sort == 'priceAsc'}">가격 낮은순</option>
+                    <option value="priceDesc" th:selected="${sort == 'priceDesc'}">가격 높은순</option>
+                    <option value="popular" th:selected="${sort == 'popular'}">인기순</option>
+                </select>
             </div>
         </div>
 
@@ -73,17 +92,17 @@
 
                 <!-- 맨앞 (<<) -->
                 <a th:if="${!products.first}"
-                   th:href="@{${pageUrl}(page=0)}"
+                   th:href="@{${pageUrl}(page=0, sort=${sort})}"
                    class="page-btn">«</a>
 
                 <!-- 이전 (<) -->
                 <a th:if="${!products.first}"
-                   th:href="@{${pageUrl}(page=${products.number - 1})}"
+                   th:href="@{${pageUrl}(page=${products.number - 1}, sort=${sort})}"
                    class="page-btn">‹</a>
 
                 <!-- 페이지 번호 -->
                 <a th:each="i : ${#numbers.sequence(start, end)}"
-                   th:href="@{${pageUrl}(page=${i})}"
+                   th:href="@{${pageUrl}(page=${i}, sort=${sort})}"
                    th:text="${i + 1}"
                    th:classappend="${i == products.number} ? 'active'"
                    class="page-btn">
@@ -91,12 +110,12 @@
 
                 <!-- 다음 (>) -->
                 <a th:if="${!products.last}"
-                   th:href="@{${pageUrl}(page=${products.number + 1})}"
+                   th:href="@{${pageUrl}(page=${products.number + 1}, sort=${sort})}"
                    class="page-btn">›</a>
 
                 <!-- 맨뒤 (>>) -->
                 <a th:if="${!products.last}"
-                   th:href="@{${pageUrl}(page=${products.totalPages - 1})}"
+                   th:href="@{${pageUrl}(page=${products.totalPages - 1}, sort=${sort})}"
                    class="page-btn">»</a>
 
             </span>
@@ -109,6 +128,16 @@
 
 <!-- 푸터 -->
 <div th:insert="~{fragments/footer :: siteFooter}"></div>
+
+<!-- 🔽 정렬 스크립트 -->
+<script>
+    function changeSort(value) {
+        const url = new URL(window.location.href);
+        url.searchParams.set("sort", value); // 정렬 값 변경
+        url.searchParams.set("page", 0);     // 페이지 0으로 초기화
+        window.location.href = url.toString();
+    }
+</script>
 
 </body>
 </html>

@@ -21,9 +21,27 @@
 
         <!-- 카테고리 정보 -->
         <div class="category-path">
-            <strong th:text="${currentCategory != null ? currentCategory.name : '전체'}"></strong>
+            <strong th:text="${currentCategory != null ? currentCategory.name : '전체 상품'}"></strong>
+
             <div class="sort-box">
                 <span th:text="${products.totalElements} + '개 상품'"></span>
+
+                <!-- 🔽 정렬 드롭다운 -->
+                <select onchange="location.href='?sort=' + this.value">
+
+                    <option value="latest"
+                            th:selected="${sort == 'latest'}">최신순</option>
+
+                    <option value="priceAsc"
+                            th:selected="${sort == 'priceAsc'}">낮은 가격순</option>
+
+                    <option value="priceDesc"
+                            th:selected="${sort == 'priceDesc'}">높은 가격순</option>
+
+                    <option value="popular"
+                            th:selected="${sort == 'popular'}">인기순</option>
+
+                </select>
             </div>
         </div>
 
