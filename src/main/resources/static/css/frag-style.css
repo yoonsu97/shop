@@ -45,6 +45,7 @@ table tbody td{
     text-align: center;
 }
 table tbody td.left{text-align: left;}
+table tbody td.right{text-align: right}
 textarea{
     resize: none;
     border-radius: 6px;
@@ -76,7 +77,27 @@ textarea:disabled{
     color: #ccc;
     border: 1px solid #ccc !important;
 }
+input.right{
+    text-align: right;
+}
 
+/*상태 스타일*/
+.del{
+    margin: 0 4px;
+    background: #878787;
+    border-radius: 6px;
+    padding: 2px 4px;
+    font-size: 14px;
+    color: #fff;
+}
+
+/*말줄임*/
+.ellip-cell{
+    max-width: 160px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
 /* ----- //basic ----- */
 
 

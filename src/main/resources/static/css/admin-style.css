@@ -9,7 +9,7 @@
 
 .form-wrap{
     flex: 1;
-    padding: 10px 40px;
+    padding: 10px 0px 10px 40px;
 }
 .form-wrap .form-info{
     margin-top: 20px;
@@ -37,6 +37,12 @@
     border:0;
     padding: 1px;
 }
+.form-box li .hasUnit{
+    display: flex;
+    gap:6px;
+    align-items: center;
+}
+.form-box li .hasUnit input{flex:1;}
 .form-box .grid2-2{
     display: grid;
     grid-template-columns: repeat(2, 1fr);

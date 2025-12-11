@@ -109,8 +109,10 @@
                             <!-- ==================== 가격 ==================== -->
                             <li>
                                 <label for="price">가격</label>
-                                <input type="number" id="price" th:field="*{price}">
-                                <div th:if="${#fields.hasErrors('price')}" th:errors="*{price}"></div>
+                                <div class="hasUnit">
+                                    <input type="number" id="price" class="right" th:field="*{price}"> 원
+                                    <div th:if="${#fields.hasErrors('price')}" th:errors="*{price}"></div>
+                                </div>
                             </li>
 
                         </ul>
@@ -119,7 +121,7 @@
                     <!-- ==================== 옵션 재고 ==================== -->
                     <div class="form-list-box">
                         <div class="form-list-top title">
-                            <h4>항목별 재고</h4>
+                            <h4>옵션별 재고</h4>
                             <button type="button" class="button danger" onclick="addOptionField()">옵션추가</button>
                         </div>
 
@@ -140,8 +142,9 @@
                                         <div th:if="${#fields.hasErrors('options[__${iter.index}__].optionName')}" th:errors="*{options[__${iter.index}__].optionName}"></div>
                                     </td>
                                     <td>
-                                        <input type="text" th:field="*{options[__${iter.index}__].optQuantity}" />
+                                        <input type="text" class="right" th:field="*{options[__${iter.index}__].optQuantity}" />
                                         <div th:if="${#fields.hasErrors('options[__${iter.index}__].optQuantity')}" th:errors="*{options[__${iter.index}__].optQuantity}"></div>
+                                        개
                                     </td>
                                 </tr>
                                 </tbody>
