@@ -78,3 +78,7 @@ toss:
 kakao:
   admin-key: test_admin_key
   cid: TC0ONETIME
+
+config:
+  upload:
+    root: file:///C:/upload/files
