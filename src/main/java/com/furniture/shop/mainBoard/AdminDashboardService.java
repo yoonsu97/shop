@@ -11,6 +11,11 @@ import org.springframework.stereotype.Service;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
+import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
 
 @Service
 @RequiredArgsConstructor
@@ -36,14 +41,57 @@ public class AdminDashboardService {
         return memberRepository.count();
     }
 
-    // 배송 대기 수 (배송 준비 중 PREPARING 이거나 READY)
-    public long getPendingDeliveryCount() {
-        return orderRepository.countByStatus(OrderStatus.PREPARING);
-    }
-
     public int getTodayVisitorCount() {
         return visitorRepository.findByVisitDate(LocalDate.now())
                 .map(Visitor::getCount)
-                .orElse(0);
+                .orElse(0L).intValue();
+    }
+
+    /* 🔥 최근 7일 방문자 */
+    public List<Visitor> getLast7DaysVisitors() {
+        LocalDate today = LocalDate.now();
+        return visitorRepository.findByVisitDateBetween(today.minusDays(6), today);
+    }
+
+    /* 🔥 최근 7일 매출 리스트 (일별 매출) */
+    public List<Integer> getLast7DaysSales() {
+        LocalDate today = LocalDate.now();
+        List<Integer> salesList = new ArrayList<>();
+
+        for (int i = 6; i >= 0; i--) {
+            LocalDate d = today.minusDays(i);
+            Integer daily = orderRepository.getSalesBetween(
+                    d.atStartOfDay(),
+                    d.atTime(LocalTime.MAX)
+            );
+            salesList.add(daily);
+        }
+
+        return salesList;
+    }
+
+    /* 🔥 주문 상태별 비율 */
+    public Map<String, Long> getOrderStatusStats() {
+        Map<String, Long> map = new LinkedHashMap<>();
+
+        for (Object[] row : orderRepository.countGroupByStatus()) {
+            OrderStatus status = (OrderStatus) row[0];
+            Long count = (Long) row[1];
+            map.put(status.name(), count);
+        }
+
+        return map;
+    }
+
+    /* 날짜 라벨 */
+    public List<String> getLast7DaysLabels() {
+        List<String> labels = new ArrayList<>();
+        LocalDate today = LocalDate.now();
+
+        for (int i = 6; i >= 0; i--) {
+            LocalDate date = today.minusDays(i);
+            labels.add(date.format(DateTimeFormatter.ofPattern("MM-dd"))); // 🔥 월-일 형식
+        }
+        return labels;
     }
 }

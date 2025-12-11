@@ -9,7 +9,7 @@
     <link rel="stylesheet" th:href="@{/css/admin-order.css}">
 
     <style>
-        /* 대시보드 카드 영역 */
+        /* 대시보드 카드 */
         .dashboard-box {
             display: flex;
             gap: 25px;
@@ -18,26 +18,24 @@
 
         .dash-item {
             flex: 1;
-            min-width: 200px;
             background: #fff;
-            padding: 20px 25px;
-            border-radius: 12px;
-            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+            padding: 25px;
+            border-radius: 16px;
+            box-shadow: 0 5px 14px rgba(0,0,0,0.08);
             border: 1px solid #eee;
             text-align: center;
-            transition: 0.2s ease;
+            transition: 0.25s ease;
         }
 
         .dash-item:hover {
-            transform: translateY(-3px);
-            box-shadow: 0 7px 18px rgba(0,0,0,0.12);
+            transform: translateY(-4px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.15);
         }
 
         .dash-item h3 {
+            font-size: 16px;
+            color: #444;
             margin-bottom: 10px;
-            font-size: 15px;
-            font-weight: 600;
-            color: #333;
         }
 
         .dash-item p {
@@ -46,25 +44,25 @@
             color: #ff6b00;
         }
 
-        /* 그래프 영역 */
+        /* 차트 전체 영역 */
         .chart-container {
             margin-top: 40px;
             display: grid;
             grid-template-columns: 1fr 1fr;
-            gap: 40px;
+            gap: 35px;
         }
 
         .chart-box {
             background: #fff;
-            padding: 20px 25px;
-            border-radius: 12px;
-            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+            padding: 25px;
+            border-radius: 16px;
+            box-shadow: 0 5px 14px rgba(0,0,0,0.08);
         }
 
         .chart-box h3 {
-            margin-bottom: 15px;
             font-size: 17px;
             font-weight: 600;
+            margin-bottom: 15px;
         }
     </style>
 </head>
@@ -99,28 +97,24 @@
                 <p th:text="${totalMemberCount}">0</p>
             </div>
 
-            <div class="dash-item">
-                <h3>배송 준비</h3>
-                <p th:text="${pendingDelivery}">0</p>
-            </div>
         </div>
 
-        <!-- 그래프 3종 -->
+        <!-- 차트 3종 -->
         <div class="chart-container">
 
-            <!-- 최근 7일 방문자 그래프 -->
+            <!-- 최근 7일 방문자 -->
             <div class="chart-box">
                 <h3>최근 7일 방문자 수</h3>
                 <canvas id="visitorChart"></canvas>
             </div>
 
-            <!-- 주간 매출 그래프 -->
+            <!-- 최근 7일 매출 -->
             <div class="chart-box">
                 <h3>최근 7일 매출</h3>
                 <canvas id="salesChart"></canvas>
             </div>
 
-            <!-- 주문 상태별 비율 -->
+            <!-- 주문 상태 비율 -->
             <div class="chart-box" style="grid-column: span 2;">
                 <h3>주문 상태 비율</h3>
                 <canvas id="orderStatusChart"></canvas>
@@ -133,17 +127,19 @@
 
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
-<script>
-    /* -----------------------------
-       최근 7일 방문자 그래프
-    ------------------------------ */
-    const visitorLabels = [[${visitorLabels}]];
-    const visitorCounts = [[${visitorCounts}]];
+<script th:inline="javascript">
+    /* ========================
+       최근 7일 방문자 (LINE)
+    ========================= */
+
+    // 🔥 Thymeleaf가 JS 배열로 변환해줌!
+    const visitorLabels = /*[[${visitorLabels}]]*/ [];
+    const visitorCounts = /*[[${visitorCounts}]]*/ [];
 
     new Chart(document.getElementById("visitorChart"), {
         type: "line",
         data: {
-            labels: visitorLabels,
+            labels: visitorLabels,   // ["12-05","12-06","12-07"...] 이런 형태로 들어옴
             datasets: [{
                 label: "방문자 수",
                 data: visitorCounts,
@@ -152,40 +148,73 @@
                 backgroundColor: "rgba(255, 107, 0, 0.2)",
                 tension: 0.3
             }]
+        },
+        options: {
+            scales: {
+                x: {
+                    type: "category"  // 🔥 문자열 날짜를 x축 카테고리로 사용
+                },
+                y: {
+                    beginAtZero: true,
+                    ticks: {
+                        stepSize: 1,
+                        precision: 0
+                    }
+                }
+            }
         }
     });
 
-    /* -----------------------------
-       최근 7일 매출 그래프
-    ------------------------------ */
-    const salesLabels = [[${salesLabels}]];
-    const salesAmounts = [[${salesAmounts}]];
+    /* ========================
+        최근 7일 매출 (BAR)
+    ========================= */
 
-    new Chart(document.getElementById("salesChart"), {
+    const salesLabels = /*[[${salesLabels}]]*/ [];
+    const salesAmounts = /*[[${salesAmounts}]]*/ [];
+
+    const ctxSales = document.getElementById("salesChart").getContext("2d");
+    const gradient = ctxSales.createLinearGradient(0, 0, 0, 300);
+    gradient.addColorStop(0, "#4e73df");
+    gradient.addColorStop(1, "#a6c1ff");
+
+    new Chart(ctxSales, {
         type: "bar",
         data: {
-            labels: salesLabels,
+            labels: [[${salesLabels}]],
             datasets: [{
                 label: "매출(원)",
-                data: salesAmounts,
-                backgroundColor: "#4e73df",
-                borderWidth: 1
+                data: [[${salesAmounts}]],
+                backgroundColor: gradient,
+                borderWidth: 0
             }]
+        },
+        options: {
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    ticks: {
+                        precision: 0,       // 🔥 소수점 제거
+                        callback: function(value) {
+                            return value.toLocaleString(); // 🔥 천 단위 콤마 표시
+                        }
+                    }
+                }
+            }
         }
     });
 
-    /* -----------------------------
-       주문 상태별 파이차트
-    ------------------------------ */
-    const orderStatusLabels = [[${orderStatusLabels}]];
-    const orderStatusCounts = [[${orderStatusCounts}]];
+    /* ========================
+        주문 상태 비율 (DOUGHNUT)
+    ========================= */
+
+    const orderStatusLabels = /*[[${orderStatusLabels}]]*/ [];
+    const orderStatusCounts = /*[[${orderStatusCounts}]]*/ [];
 
     new Chart(document.getElementById("orderStatusChart"), {
-        type: "pie",
+        type: "doughnut",
         data: {
             labels: orderStatusLabels,
             datasets: [{
-                label: "상태 분포",
                 data: orderStatusCounts,
                 backgroundColor: [
                     "#4e73df",
@@ -193,8 +222,12 @@
                     "#36b9cc",
                     "#f6c23e",
                     "#e74a3b"
-                ]
+                ],
+                borderWidth: 0
             }]
+        },
+        options: {
+            cutout: "55%"
         }
     });
 </script>

@@ -5,6 +5,7 @@ import com.furniture.shop.order.entity.Orders;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -27,4 +28,21 @@ public interface OrderRepository extends JpaRepository<Orders, Long>, OrderRepos
     long countByStatus(OrderStatus status);
 
     List<Orders> findTop5ByOrderByCreatedAtDesc();
+
+    //관리자 메인페이지 그래프용
+    /* 🔥 최근 7일 매출 (finalPrice 합) */
+    @Query("""
+            SELECT COALESCE(SUM(o.finalPrice), 0)
+            FROM Orders o
+            WHERE o.orderDate BETWEEN :start AND :end
+            """)
+    Integer getSalesBetween(LocalDateTime start, LocalDateTime end);
+
+    /* 🔥 주문 상태별 개수 */
+    @Query("""
+            SELECT o.status, COUNT(o)
+            FROM Orders o
+            GROUP BY o.status
+            """)
+    List<Object[]> countGroupByStatus();
 }

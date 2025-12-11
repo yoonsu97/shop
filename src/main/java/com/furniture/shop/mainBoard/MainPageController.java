@@ -1,5 +1,6 @@
 package com.furniture.shop.mainBoard;
 
+import com.furniture.shop.category.service.CategoryService;
 import com.furniture.shop.product.service.ProductService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Controller;
@@ -10,9 +11,11 @@ import org.springframework.web.bind.annotation.RequestParam;
 @Controller
 @RequiredArgsConstructor
 public class MainPageController {
+    private final CategoryService categoryService;
 
-    @GetMapping("/") //임시용
-    public String home() {
+    @GetMapping("/")
+    public String home(Model model) {
+        model.addAttribute("categories", categoryService.getCategoryTree());
         return "main";
     }
 //

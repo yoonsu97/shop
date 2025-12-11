@@ -19,15 +19,28 @@ public class VisitorService {
         LocalDate today = LocalDate.now();
 
         Visitor visitor = visitorRepository.findByVisitDate(today)
-                .orElseGet(() -> new Visitor(today, 0));
+                .orElseGet(() -> new Visitor(today, 0L));
 
-        visitor.increase();
+        visitor.increaseCount();
         visitorRepository.save(visitor);
     }
 
-    public int getTodayVisitorCount() {
-        return visitorRepository.findByVisitDate(LocalDate.now())
-                .map(Visitor::getCount)
-                .orElse(0);
+//    public int getTodayVisitorCount() {
+//        return visitorRepository.findByVisitDate(LocalDate.now())
+//                .map(Visitor::getCount)
+//                .orElse(0);
+//    }
+    // 총 방문자 수 누적
+    @Transactional
+    public void increaseVisitorCount() {
+        LocalDate today = LocalDate.now();
+        // 오늘 날짜 row 찾기
+        Visitor visitor = visitorRepository.findByVisitDate(today)
+                .orElseGet(() -> visitorRepository.save(
+                        new Visitor(today, 0L)
+                ));
+        // 카운트 증가
+        visitor.increaseCount();
+        visitorRepository.save(visitor);
     }
 }
