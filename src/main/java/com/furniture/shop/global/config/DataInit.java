@@ -122,8 +122,8 @@ public class DataInit implements CommandLineRunner {
 //        }
 //        System.out.println(">>> 테스트 상품 생성 완료 (소분류별 10개씩, 총 " + (productCount - 1) + "개)");
 //        // 5. PaymentMethod 초기 데이터 생성
-//        createPaymentMethod("토스페이", "TOSS");
-//        createPaymentMethod("카카오페이", "KAKAO");
+        createPaymentMethod("토스페이", "TOSS");
+        createPaymentMethod("카카오페이", "KAKAO");
   }
 
     private void createPaymentMethod(String name, String code) {
