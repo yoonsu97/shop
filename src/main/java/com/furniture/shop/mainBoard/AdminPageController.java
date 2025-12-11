@@ -25,17 +25,15 @@ public class AdminPageController {
         model.addAttribute("todayOrderCount", dashboardService.getTodayOrderCount());
         model.addAttribute("totalMemberCount", dashboardService.getTotalMemberCount());
 
-        // 🔥 방문자 그래프
+        //방문자
         model.addAttribute("visitorLabels", dashboardService.getLast7DaysLabels());
-        model.addAttribute("visitorCounts",
-                dashboardService.getLast7DaysVisitors()
-                        .stream().map(v -> v.getCount().intValue()).toList());
+        model.addAttribute("visitorCounts", dashboardService.getLast7DaysVisitorCounts());
 
-        // 🔥 매출 그래프
+        //매출 그래프
         model.addAttribute("salesLabels", dashboardService.getLast7DaysLabels());
         model.addAttribute("salesAmounts", dashboardService.getLast7DaysSales());
 
-        // 🔥 주문 상태 비율
+        //주문 상태 비율
         var stats = dashboardService.getOrderStatusStats();
         model.addAttribute("orderStatusLabels", stats.keySet());
         model.addAttribute("orderStatusCounts", stats.values());
