@@ -163,29 +163,6 @@ public class OrderController {
         return "redirect:/orders/" + orderId;
     }
 
-//    @PostMapping("/cart")
-//    public String createCartOrder(
-//            @Valid @ModelAttribute OrderCreateRequest request,
-//            BindingResult bindingResult,
-//            @AuthenticationPrincipal CustomUserDetails user
-//    ) {
-//        Long memberId = user.getMember().getId();
-//        Long orderId = orderService.createOrderFromCart(memberId, request);
-//
-//        String method = request.getPaymentMethod().name();
-//
-//        if (method.equals("TOSS")) {
-//            return "redirect:/orders/" + orderId; // 결제창은 주문폼에서 띄움
-//        }
-//        else if (method.equals("TEST")) {
-//            Payment p = paymentService.createPendingPayment(orderService.getOrder(orderId), "TEST");
-//            paymentService.approvePayment(p.getId(), "TEST_KEY");
-//            return "redirect:/orders/" + orderId;
-//        }
-//
-//        return "redirect:/orders/" + orderId;
-//    }
-
     /* ====== 장바구니 주문 ====== */
     @PostMapping("/cart")
     public String createCartOrder(
@@ -230,7 +207,6 @@ public class OrderController {
     }
 
     /* ============= 주문 상세 페이지 ============= */
-
     @GetMapping("/{orderId}")
 //    @PreAuthorize("isAuthenticated() and ((#writer == principal.username) or hasRole('ADMIN'))")
     public String orderDetail(
@@ -282,27 +258,3 @@ public class OrderController {
         return "redirect:/orders/" + orderId;
     }
 }
-
-
-//@PostMapping("/cart")  //기존
-//public String createCartOrder(
-//        @Valid @ModelAttribute OrderCreateRequest request,
-//        BindingResult bindingResult,
-//        @AuthenticationPrincipal CustomUserDetails user
-//) {
-//    Long memberId = user.getMember().getId();
-//    Long orderId = orderService.createOrderFromCart(memberId, request);
-//    // 결제수단 분기
-//    String method = request.getPaymentMethod().name(); // "TOSS", "KAKAO", etc.
-//
-//    if (method.equals("TOSS")) {
-//        return "redirect:/payments/toss/pay?orderId=" + orderId;
-//    }
-//    else if (method.equals("KAKAO")) {
-//        return "redirect:/payments/kakao/pay?orderId=" + orderId;
-//    }
-//    else {
-//        // 카드 / 무통장 등 PG 사용 안 하는 결제일 경우 → 주문 완료 페이지 이동
-//        return "redirect:/orders/" + orderId;
-//    }
-//}

@@ -23,39 +23,35 @@ import java.util.List;
 
 @Repository
 @RequiredArgsConstructor
-public class OrderRepositoryCustomImpl implements OrderRepositoryCustom{
+public class OrderRepositoryCustomImpl implements OrderRepositoryCustom {
 
     private final JPAQueryFactory jpaQueryFactory;
 
     @Override
     public Page<OrderListResponse> searchOrders(OrderSearchCondition condition, Pageable pageable) {
 
-//        QOrders qOrders = QOrders.orders;
-
-//        이메일 검색
-//        주문 상태별 검색
-//        최신순 / 상태순 / 주문일자 순
-
         QOrders orders = QOrders.orders;
-        QOrderItem orderItem = QOrderItem.orderItem;
+        QOrderItem oi = QOrderItem.orderItem;
 
-        // =========================
-        // 🔥 대표 상품명 서브쿼리
-        // =========================
         Expression<String> firstItemNameExp =
                 JPAExpressions
-                        .select(orderItem.inventory.product.name)
-                        .from(orderItem)
-                        .where(orderItem.order.id.eq(orders.id))
-                        .orderBy(orderItem.id.asc())
-                        .limit(1);
+                        .select(oi.inventory.product.name)
+                        .from(oi)
+                        .where(
+                                oi.id.eq(
+                                        JPAExpressions.select(oi.id.min())
+                                                .from(oi)
+                                                .where(oi.order.id.eq(orders.id))
+                                )
+                        );
+
         // =========================
-        // 🔥 동적 검색 조건
+        // 동적 검색 조건
         // =========================
         BooleanBuilder builder = createSearchCondition(condition);
 
         // =========================
-        // 🔥 정렬 조건
+        // 정렬 조건
         // =========================
         OrderSpecifier<?> orderSpecifier = orders.orderDate.desc();
 
@@ -66,7 +62,7 @@ public class OrderRepositoryCustomImpl implements OrderRepositoryCustom{
         }
 
         // =========================
-        // 🔥 결과 조회
+        // 결과 조회
         // =========================
         List<OrderListResponse> content = jpaQueryFactory
                 .select(Projections.fields(
@@ -78,7 +74,7 @@ public class OrderRepositoryCustomImpl implements OrderRepositoryCustom{
                         orders.member.email.as("memberEmail"),
                         orders.member.name.as("memberName"),
                         orders.orderItems.size().as("itemCount"),
-                        ExpressionUtils.as(firstItemNameExp, "firstItemName")   // 🔥 alias 적용
+                        ExpressionUtils.as(firstItemNameExp, "firstItemName")
                 ))
                 .from(orders)
                 .where(builder)
@@ -96,36 +92,31 @@ public class OrderRepositoryCustomImpl implements OrderRepositoryCustom{
         return new PageImpl<>(content, pageable, total != null ? total : 0);
     }
 
-        private BooleanBuilder createSearchCondition(OrderSearchCondition condition) {
-            QOrders orders = QOrders.orders;
-            BooleanBuilder builder = new BooleanBuilder();
+    private BooleanBuilder createSearchCondition(OrderSearchCondition condition) {
+        QOrders orders = QOrders.orders;
+        BooleanBuilder builder = new BooleanBuilder();
 
-            // 🔹 검색어 있을 때만 처리
-            if (StringUtils.hasText(condition.getKeyword())) {
-                String keyword = condition.getKeyword();
-                String type = condition.getSearchType();
+        if (StringUtils.hasText(condition.getKeyword())) {
+            String keyword = condition.getKeyword();
+            String type = condition.getSearchType();
 
-                if (type == null || type.isBlank() || "email".equals(type)) {
-                    // 이메일 검색
-                    builder.and(orders.member.email.containsIgnoreCase(keyword));
+            if (type == null || type.isBlank() || "email".equals(type)) {
+                builder.and(orders.member.email.containsIgnoreCase(keyword));
 
-                } else if ("name".equals(type)) {
-                    // 회원 이름 검색 (원하면)
-                    builder.and(orders.member.name.containsIgnoreCase(keyword));
+            } else if ("name".equals(type)) {
+                builder.and(orders.member.name.containsIgnoreCase(keyword));
 
-                } else if ("product".equals(type)) {
-                    // 🔥 상품명 검색
-                    builder.and(
-                            orders.orderItems.any()
-                                    .inventory.product.name.containsIgnoreCase(keyword)
-                    );
-                }
+            } else if ("product".equals(type)) {
+                builder.and(
+                        orders.orderItems.any().inventory.product.name.containsIgnoreCase(keyword)
+                );
             }
+        }
 
-            // 🔹 주문 상태 검색
-            if (StringUtils.hasText(condition.getOrderStatus())) {
-                builder.and(orders.status.eq(OrderStatus.valueOf(condition.getOrderStatus())));
-            }
+        if (StringUtils.hasText(condition.getOrderStatus())) {
+            builder.and(orders.status.eq(OrderStatus.valueOf(condition.getOrderStatus())));
+        }
+
         return builder;
     }
 }
