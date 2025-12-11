@@ -9,6 +9,7 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 import org.springframework.web.multipart.MultipartFile;
 
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -53,4 +54,5 @@ public class ProductCreateRequest {
 
 //    @NotEmpty(message = "상품 이미지는 필수로 등록해야 합니다.")
 //    private String image;
+private LocalDateTime deletedAt;
 }

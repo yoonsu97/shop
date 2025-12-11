@@ -11,6 +11,12 @@
     flex: 1;
     padding: 10px 40px;
 }
+.form-wrap .form-info{
+    margin-top: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
 .form-box{
     padding: 10px 0;
     border-radius: 10px;
@@ -25,11 +31,11 @@
     gap: 10px;
 }
 .form-box.flex .prefix .previewImg{
-    max-width:200px;
+    max-width:300px;
 }
 .form-box.flex .prefix input{
     border:0;
-    padding: 0;
+    padding: 1px;
 }
 .form-box .grid2-2{
     display: grid;

@@ -8,7 +8,6 @@
     <link rel="stylesheet" th:href="@{/css/admin-style.css}">
     <script th:src="@{/js/category.js}"></script>
     <script th:src="@{/js/product.js}"></script>
-
 </head>
 <body>
 <div th:insert="fragments/header :: siteHeader"></div>
@@ -16,8 +15,17 @@
     <div th:insert="fragments/aside :: siteAside(activeLink=${'products'})"></div>
     <div class="form-wrap">
         <h1>상품 등록</h1>
+        <div class="form-info">
+            <form method="post" th:if="${request.deletedAt != null}" th:action="@{/admin/products/{productId}/restore(productId=${request.id})}">
+    <!--            <input type="hidden" name="action" value="restore" />-->
+                <button type="submit">복구하기</button>
+                <p>해당 상품은 삭제처리된 상품입니다.<br/> 삭제된 상품은 복구 후 수정 가능합니다.</p>
+            </form>
+        </div>
 
-        <form th:action="@{/admin/products}" method="post" th:object="${productCreateRequest}" enctype="multipart/form-data">
+        <form id="productInfo" th:action="@{/admin/products}" method="post" th:object="${productCreateRequest}" enctype="multipart/form-data">
+            <!--삭제된 상품 disabled처리를 위한 체크용도-->
+            <input type="hidden" id="isDeleted" th:value="${request.deletedAt != null}">
             <input type="hidden" th:field="*{id}" />
             <!-- ⭐ 수정모드에서 기존 소분류 값을 읽기 위해 필요 -->
             <input type="hidden" id="selectedCategory" th:value="${selectedCategory}">
@@ -151,6 +159,21 @@
     </div>
 </section>
 <div th:insert="fragments/footer :: siteFooter"></div>
+
+<script th:if="${request.deletedAt != null}">
+    function disableFormElementsAdvanced() {
+        const form = document.getElementById("productInfo");
+        const disabledElements = form.querySelectorAll('input, select, textarea, button[type]');
+
+        disabledElements.forEach(element => {
+            element.disabled = true;
+        });
+    }
+
+    // 함수 실행 예시
+    disableFormElementsAdvanced();
+</script>
+
 <script>
     function previewImage(event) {
         const preview = document.getElementById("preview");
@@ -164,6 +187,7 @@
 
         preview.src = URL.createObjectURL(file);
         preview.style.display = "block";
-    }</script>
+    }
+</script>
 </body>
 </html>
