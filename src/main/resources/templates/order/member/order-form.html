@@ -246,10 +246,10 @@
                         토스페이
                     </label>
 
-                    <label class="pay-option kakao-option" title="카카오페이는 현재 구현 예정입니다.">
+                    <label class="pay-option kakao-option" title="카카오페이는 준비중입니다.">
                         <input type="radio" class="pay-radio" th:field="*{paymentMethod}" value="KAKAO">
                         카카오페이
-                        <span class="pay-disabled-tag">구현 예정</span>
+                        <span class="pay-disabled-tag">준비중 입니다</span>
                     </label>
 
                     <div class="order-total">
@@ -352,7 +352,7 @@
         kakaoLabel.addEventListener("click", function(e) {
             e.preventDefault();
             kakaoInput.checked = false;
-            alert("카카오페이는 현재 구현 예정입니다.");
+            alert("카카오페이는 준비중입니다.");
         });
     });
 </script>
