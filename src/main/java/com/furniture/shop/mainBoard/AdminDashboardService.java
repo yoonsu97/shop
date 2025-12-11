@@ -11,6 +11,7 @@ import org.springframework.stereotype.Service;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
+import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -47,12 +48,29 @@ public class AdminDashboardService {
                 .orElse(0L).intValue();
     }
 
-    /* 🔥 최근 7일 방문자 */
-    public List<Visitor> getLast7DaysVisitors() {
-        LocalDate today = LocalDate.now();
-        return visitorRepository.findByVisitDateBetween(today.minusDays(6), today);
-    }
+//    /* 🔥 최근 7일 방문자 */
+//    public List<Visitor> getLast7DaysVisitors() {
+//        LocalDate today = LocalDate.now(ZoneId.of("Asia/Seoul"));
+//        return visitorRepository.findByVisitDateBetween(today.minusDays(6), today);
+//    }
+    /* 🔥 최근 7일 방문자 수 (정확히 날짜순으로 배열 생성) */
+    public List<Integer> getLast7DaysVisitorCounts() {
+        LocalDate today = LocalDate.now(ZoneId.of("Asia/Seoul"));
+        List<Integer> counts = new ArrayList<>();
 
+        for (int i = 6; i >= 0; i--) {
+            LocalDate date = today.minusDays(i);
+
+            int count = visitorRepository.findByVisitDate(date)
+                    .map(Visitor::getCount)
+                    .orElse(0L)
+                    .intValue();
+
+            counts.add(count);
+        }
+
+        return counts;
+    }
     /* 🔥 최근 7일 매출 리스트 (일별 매출) */
     public List<Integer> getLast7DaysSales() {
         LocalDate today = LocalDate.now();
@@ -86,7 +104,7 @@ public class AdminDashboardService {
     /* 날짜 라벨 */
     public List<String> getLast7DaysLabels() {
         List<String> labels = new ArrayList<>();
-        LocalDate today = LocalDate.now();
+        LocalDate today = LocalDate.now(ZoneId.of("Asia/Seoul"));
 
         for (int i = 6; i >= 0; i--) {
             LocalDate date = today.minusDays(i);

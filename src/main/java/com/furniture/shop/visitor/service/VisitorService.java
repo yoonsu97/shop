@@ -7,6 +7,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
+import java.time.ZoneId;
 
 @Service
 @RequiredArgsConstructor
@@ -33,7 +34,7 @@ public class VisitorService {
     // 총 방문자 수 누적
     @Transactional
     public void increaseVisitorCount() {
-        LocalDate today = LocalDate.now();
+        LocalDate today = LocalDate.now(ZoneId.of("Asia/Seoul"));
         // 오늘 날짜 row 찾기
         Visitor visitor = visitorRepository.findByVisitDate(today)
                 .orElseGet(() -> visitorRepository.save(
