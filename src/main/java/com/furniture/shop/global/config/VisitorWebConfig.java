@@ -1,4 +1,4 @@
-package com.furniture.shop.visitor.config;
+package com.furniture.shop.global.config;
 
 import com.furniture.shop.visitor.interceptor.VisitorInterceptor;
 import lombok.RequiredArgsConstructor;
@@ -20,7 +20,11 @@ public class VisitorWebConfig implements WebMvcConfigurer {
                         "/css/**",
                         "/js/**",
                         "/images/**",
-                        "/admin/**"
+                        "/admin/**",
+                        "/error",
+                        "/error/**",
+                        "/favicon.ico",
+                        "/.well-known/**"
                 );
     }
 }

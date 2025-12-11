@@ -19,14 +19,14 @@ public class Visitor {
     private LocalDate visitDate;
 
     @Column(nullable = false)
-    private int count;
+    private Long  count;
 
-    public Visitor(LocalDate visitDate, int count) {
+    public Visitor(LocalDate visitDate, Long  count) {
         this.visitDate = visitDate;
         this.count = count;
     }
 
-    public void increase() {
+    public void increaseCount() {
         this.count++;
     }
 }
