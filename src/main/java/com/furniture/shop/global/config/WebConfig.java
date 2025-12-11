@@ -27,6 +27,6 @@ public class WebConfig implements WebMvcConfigurer {
 //        String uploadPath = "file:" + fileConfig.getProductImage();
 
             registry.addResourceHandler("/uploads/**") // 브라우저 접근 경로
-                .addResourceLocations("file:/" + filePath); // 실제 폴더
+                .addResourceLocations("file:///" + filePath); // 실제 폴더
     }
 }
