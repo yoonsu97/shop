@@ -114,7 +114,7 @@ public class ProductAdminController {
     @PostMapping
     public String createProduct(
             @RequestParam(required = false) MultipartFile image,
-            /*@Valid */@ModelAttribute ProductCreateRequest request,
+            @Valid @ModelAttribute ProductCreateRequest request,
             BindingResult bindingResult, // @Valid 바로 뒤에 BindingResult가 와야 ERROR 발생 안함 / 서버규칙 준수 확인(@NotBlank 등)
             Model model
     ) {
