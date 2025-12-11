@@ -102,4 +102,5 @@ public class ProductResponse {
     private List<InventoryResponse> inventories;
     private String imageUrl;
     private LocalDateTime createdAt;
+    private LocalDateTime deletedAt;
 }

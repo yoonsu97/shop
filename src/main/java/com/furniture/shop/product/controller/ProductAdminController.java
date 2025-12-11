@@ -55,38 +55,38 @@ public class ProductAdminController {
     /* ============= 상품등록 폼 ============= */
     @GetMapping("/new")
     public String showCreateForm(Model model) {
-        ProductCreateRequest form = new ProductCreateRequest();
-        List<InventoryCreateRequest> inventoryForms = new ArrayList<>();
-        inventoryForms.add(new InventoryCreateRequest());
-        form.setOptions(inventoryForms);
+        ProductCreateRequest newProductForm = new ProductCreateRequest();
+        newProductForm.getOptions().add(new InventoryCreateRequest()); // 최소 1행 추가
 
-        //model.addAttribute("productCreateRequest", new ProductCreateRequest());
-        ProductCreateRequest request = new ProductCreateRequest();
-        request.getOptions().add(new InventoryCreateRequest()); // 최소 1행 추가
-        model.addAttribute("productCreateRequest", request);
+        // 1. th:object="${productCreateRequest}" 를 위해 추가
+        model.addAttribute("productCreateRequest", newProductForm);
 
+        // ⭐ 2. th:if="${request.deletedAt != null}" 오류 해결을 위해 추가
+        // 템플릿에서 'request' 이름으로 참조되는 객체를 모델에 추가합니다.
+        model.addAttribute("request", newProductForm);
         model.addAttribute("firstCg", categoryService.firstCategory());
-//        model.addAttribute("inventoryName", inventoryService.getInventoryNames());
-        System.out.println("---------------11");
         return "admin/product/product-form";
     }
 
     /* ============= 상품수정 폼 ============= */
     @GetMapping("/{productId}")
-    public String editProduct(@AuthenticationPrincipal CustomUserDetails customUserDetails, @PathVariable("productId") Long productId, Model model) {
+    public String editProduct(
+            @AuthenticationPrincipal CustomUserDetails customUserDetails,
+            @PathVariable("productId") Long productId,
+            Model model) {
 
         ProductResponse product = productService.getProductEntity(customUserDetails, productId); // 엔티티 가져오기
         ProductCreateRequest temp = new ProductCreateRequest();
-        temp.setId(product.getId());
-        temp.setName(product.getName());
-        temp.setDescription(product.getDescription());
-        temp.setPrice(product.getPrice());
-//        temp.setIsVisible(product.isVisible()); // 기존 엔티티 값으로 초기화
-        temp.setIsVisible(product.getIsVisible());
-        temp.setCategory(product.getCategory());
-        temp.setParentCategory(product.getCategory().getParent());
-//        temp.setIsVisible(product.isVisible());
-        temp.setImageUrl(product.getImageUrl());
+            temp.setId(product.getId());
+            temp.setName(product.getName());
+            temp.setDescription(product.getDescription());
+            temp.setPrice(product.getPrice());
+    //        temp.setIsVisible(product.isVisible()); // 기존 엔티티 값으로 초기화
+            temp.setIsVisible(product.getIsVisible());
+            temp.setCategory(product.getCategory());
+            temp.setParentCategory(product.getCategory().getParent());
+    //        temp.setIsVisible(product.isVisible());
+            temp.setImageUrl(product.getImageUrl());
 
 
         // Inventory 변환
@@ -140,5 +140,14 @@ public class ProductAdminController {
         productIds.forEach(productService::deleteProduct);
 
         return "redirect:/admin/products";
+    }
+
+    /* ============= 삭제상품 복구 ============= */
+    @PostMapping(value = "/{productId}/restore") // 또는 @GetMapping을 사용해도 되지만, 상태 변경은 POST 권장
+    public String restoreProduct(@PathVariable Long productId) {
+        productService.restoreProduct(productId);
+
+        // 복구 후 해당상품 상세 페이지로 리다이렉트
+        return "redirect:/admin/products/{productId}";
     }
 }

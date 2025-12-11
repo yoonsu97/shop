@@ -9,10 +9,7 @@ import com.furniture.shop.product.dto.response.ProductResponse;
 import com.furniture.shop.product.entity.Inventory;
 import com.furniture.shop.product.entity.Product;
 import com.furniture.shop.product.entity.ProductImage;
-import org.mapstruct.Mapper;
-import org.mapstruct.Mapping;
-import org.mapstruct.Named;
-import org.mapstruct.ReportingPolicy;
+import org.mapstruct.*;
 import org.springframework.data.domain.Page;
 
 import java.util.ArrayList;
@@ -51,6 +48,14 @@ public interface ProductMapper {
     @Mapping(source = "imageUrl", target = "imageUrl")
     @Mapping(target = "totalQuantity", expression = "java(product.getInventories() != null ? product.getInventories().stream().mapToInt(inv -> inv.getOptQuantity()).sum(): 0)")
     ProductListResponse toListResponse(Product product);
+
+    //상품목록 대분류 추가
+    @AfterMapping
+    default void setParentCategory(Product product, @MappingTarget ProductListResponse dto) {
+        if (product.getCategory() != null && product.getCategory().getParent() != null) {
+            dto.setParentCategory(product.getCategory().getParent().getName());
+        }
+    }
 
 //    @Mapping(source = "productImages", target = "imageUrls", qualifiedByName = "mapImagesToUrls")
     //@Mapping(source = "isVisible", target = "visible")

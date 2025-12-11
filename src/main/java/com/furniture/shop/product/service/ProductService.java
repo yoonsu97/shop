@@ -306,4 +306,14 @@ public class ProductService {
 
         product.markAsDeleted();
     }
+
+    //삭제상품 복구
+    @Transactional
+    public void restoreProduct(Long productId) {
+        Product product = productRepository.findById(productId)
+                .orElseThrow(() -> new RuntimeException("존재하지 않는 상품입니다."));
+        product.restore();
+        System.out.println("DEBUG: Product restored, deletedAt set to NULL: " + product.getDeletedAt());
+
+    }
 }
