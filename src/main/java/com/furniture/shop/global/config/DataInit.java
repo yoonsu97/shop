@@ -85,46 +85,46 @@ public class DataInit implements CommandLineRunner {
 
         // 4. 테스트용 상품 생성 (각 소분류당 10개씩, 이미지 1~17 순환)
         // 기존 상품 모두 삭제
-        productRepository.deleteAll();
-        System.out.println(">>> 기존 상품 데이터 삭제 완료");
-
-        // 모든 대분류 조회
-        List<Category> mainCategories = categoryRepository.findAllByParentIsNull();
-
-        int productCount = 1;
-        int basePrice = 50000;
-
-        for (Category mainCategory : mainCategories) {
-            // 각 대분류의 소분류들 조회
-            List<Category> subCategories = categoryRepository.findAllByParentId(mainCategory.getId());
-
-            for (Category subCategory : subCategories) {
-                // 각 소분류당 10개 상품 생성
-                for (int i = 1; i <= 10; i++) {
-                    // 이미지는 1~17.jpg 순환
-                    int imageNum = ((productCount - 1) % 17) + 1;
-                    String imageUrl = "/images/" + imageNum + ".jpg";
-
-                    Product product = Product.builder()
-                            .name(subCategory.getName() + " " + i + "번")
-                            .description(mainCategory.getName() + " " + subCategory.getName() + " 상품 " + i + "번입니다.")
-                            .price(basePrice + (productCount * 5000))
-                            .imageUrl(imageUrl)
-                            .totalQuantity(0)
-                            .isVisible(true)
-                            .build();
-
-                    product.setCategory(subCategory);
-                    productRepository.save(product);
-                    productCount++;
-                }
-            }
-        }
-        System.out.println(">>> 테스트 상품 생성 완료 (소분류별 10개씩, 총 " + (productCount - 1) + "개)");
-        // 5. PaymentMethod 초기 데이터 생성
-        createPaymentMethod("토스페이", "TOSS");
-        createPaymentMethod("카카오페이", "KAKAO");
-    }
+//        productRepository.deleteAll();
+//        System.out.println(">>> 기존 상품 데이터 삭제 완료");
+//
+//        // 모든 대분류 조회
+//        List<Category> mainCategories = categoryRepository.findAllByParentIsNull();
+//
+//        int productCount = 1;
+//        int basePrice = 50000;
+//
+//        for (Category mainCategory : mainCategories) {
+//            // 각 대분류의 소분류들 조회
+//            List<Category> subCategories = categoryRepository.findAllByParentId(mainCategory.getId());
+//
+//            for (Category subCategory : subCategories) {
+//                // 각 소분류당 10개 상품 생성
+//                for (int i = 1; i <= 10; i++) {
+//                    // 이미지는 1~17.jpg 순환
+//                    int imageNum = ((productCount - 1) % 17) + 1;
+//                    String imageUrl = "/images/" + imageNum + ".jpg";
+//
+//                    Product product = Product.builder()
+//                            .name(subCategory.getName() + " " + i + "번")
+//                            .description(mainCategory.getName() + " " + subCategory.getName() + " 상품 " + i + "번입니다.")
+//                            .price(basePrice + (productCount * 5000))
+//                            .imageUrl(imageUrl)
+//                            .totalQuantity(0)
+//                            .isVisible(true)
+//                            .build();
+//
+//                    product.setCategory(subCategory);
+//                    productRepository.save(product);
+//                    productCount++;
+//                }
+//            }
+//        }
+//        System.out.println(">>> 테스트 상품 생성 완료 (소분류별 10개씩, 총 " + (productCount - 1) + "개)");
+//        // 5. PaymentMethod 초기 데이터 생성
+//        createPaymentMethod("토스페이", "TOSS");
+//        createPaymentMethod("카카오페이", "KAKAO");
+  }
 
     private void createPaymentMethod(String name, String code) {
         if (!paymentMethodRepository.existsByCode(code)) {
