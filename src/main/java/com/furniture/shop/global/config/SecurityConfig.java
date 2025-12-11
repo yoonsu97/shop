@@ -59,6 +59,7 @@ public class SecurityConfig {
                         .requestMatchers("/admin/**").hasRole("ADMIN")
                         .requestMatchers("/cart/**", "/order/**", "/orders/**")
                         .authenticated()
+                        .requestMatchers("/mypage/**").authenticated()
                         .anyRequest().authenticated()
                 )
                 /* 🔥 비회원 → 로그인 페이지 말고 메인으로 이동 */

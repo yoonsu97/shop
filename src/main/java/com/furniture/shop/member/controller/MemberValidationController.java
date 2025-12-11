@@ -8,7 +8,7 @@ import org.springframework.web.bind.annotation.*;
 @RestController
 @RequestMapping("/auth/api")
 @RequiredArgsConstructor
-public class MemberController {
+public class MemberValidationController {
 
     private final MemberService memberService;
 

@@ -9,13 +9,21 @@ import org.springframework.http.HttpStatus;
 public enum ErrorCode {
 
     // ------------------------------
-    // 400 BAD REQUEST (요청 자체가 잘못된 경우)
+    // 400 BAD REQUEST (요청 잘못됨)
     // ------------------------------
-
     EMAIL_ALREADY_EXISTS(HttpStatus.BAD_REQUEST, "이미 사용 중인 이메일입니다."),
     PHONE_ALREADY_EXISTS(HttpStatus.BAD_REQUEST, "이미 사용 중인 전화번호입니다."),
     NICKNAME_ALREADY_EXISTS(HttpStatus.BAD_REQUEST, "이미 사용 중인 닉네임입니다."),
+    SAME_NICKNAME(HttpStatus.BAD_REQUEST, "현재 사용 중인 닉네임입니다."),
+
     INVALID_PASSWORD(HttpStatus.BAD_REQUEST, "비밀번호가 일치하지 않습니다."),
+    PASSWORD_NOT_MATCH(HttpStatus.BAD_REQUEST, "새 비밀번호와 확인 비밀번호가 일치하지 않습니다."),
+    SAME_PASSWORD(HttpStatus.BAD_REQUEST, "새 비밀번호가 현재 비밀번호와 같습니다."),
+
+    INVALID_INPUT(HttpStatus.BAD_REQUEST, "입력값이 올바르지 않습니다."),
+    ADDRESS_INCOMPLETE(HttpStatus.BAD_REQUEST, "주소 정보가 충분하지 않습니다."),
+    DEFAULT_ADDRESS_REQUIRED(HttpStatus.BAD_REQUEST, "기본 배송지를 설정해야 합니다."),
+
     DELETED_MEMBER(HttpStatus.BAD_REQUEST, "탈퇴한 회원입니다."),
     LOGIN_FAILED(HttpStatus.BAD_REQUEST, "아이디 또는 비밀번호가 올바르지 않습니다."),
 
@@ -33,6 +41,7 @@ public enum ErrorCode {
     // 404 NOT FOUND (존재하지 않는 리소스)
     // ------------------------------
     MEMBER_NOT_FOUND(HttpStatus.NOT_FOUND, "회원을 찾을 수 없습니다."),
+    ADDRESS_NOT_FOUND(HttpStatus.NOT_FOUND, "배송지를 찾을 수 없습니다."),
 
     // ------------------------------
     // 409 CONFLICT (데이터 충돌)

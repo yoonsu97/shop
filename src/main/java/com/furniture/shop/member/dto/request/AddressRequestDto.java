@@ -1,0 +1,16 @@
+package com.furniture.shop.member.dto.request;
+
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+
+@Getter
+@Setter
+@NoArgsConstructor
+public class AddressRequestDto {
+
+    private String recipient;
+    private String zipcode;
+    private String address1;
+    private String address2;
+}

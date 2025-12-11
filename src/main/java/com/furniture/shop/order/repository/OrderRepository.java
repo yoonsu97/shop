@@ -6,6 +6,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -29,6 +30,9 @@ public interface OrderRepository extends JpaRepository<Orders, Long>, OrderRepos
 
     List<Orders> findTop5ByOrderByCreatedAtDesc();
 
+    List<Orders> findTop3ByMemberIdOrderByIdDesc(Long memberId);
+
+
     //관리자 메인페이지 그래프용
     /* 🔥 최근 7일 매출 (finalPrice 합) */
     @Query("""
@@ -45,4 +49,15 @@ public interface OrderRepository extends JpaRepository<Orders, Long>, OrderRepos
             GROUP BY o.status
             """)
     List<Object[]> countGroupByStatus();
+
+    // PAID 주문 누적 등급 시스템
+    @Query("""
+    SELECT COALESCE(SUM(o.finalPrice), 0)
+    FROM Orders o
+    WHERE o.member.id = :memberId
+      AND o.status = com.furniture.shop.order.entity.OrderStatus.PAID
+""")
+    long sumPaidTotalPrice(@Param("memberId") Long memberId);
+
+
 }

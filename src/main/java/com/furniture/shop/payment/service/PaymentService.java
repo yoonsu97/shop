@@ -2,6 +2,8 @@ package com.furniture.shop.payment.service;
 
 import com.furniture.shop.cart.entity.Cart;
 import com.furniture.shop.cart.repository.CartRepository;
+import com.furniture.shop.member.entity.Member;
+import com.furniture.shop.member.entity.MemberGrade;
 import com.furniture.shop.order.entity.OrderItem;
 import com.furniture.shop.order.entity.OrderStatus;
 import com.furniture.shop.order.entity.Orders;
@@ -60,6 +62,9 @@ public class PaymentService {
 
         Cart cart = cartRepository.findByMemberId(order.getMember().getId()).orElse(null);
         if (cart != null) cart.clearItems();
+
+        //⭐ 등급 자동 갱신
+        updateMemberGrade(order);
     }
 
     @Transactional
@@ -87,6 +92,18 @@ public class PaymentService {
         return paymentRepository.findByOrderId(orderId)
                 .orElseThrow(() -> new IllegalArgumentException("결제 정보 없음"));
     }
+
+    private void updateMemberGrade(Orders order) {
+
+        Member member = order.getMember();
+
+        long totalPaid = orderRepository.sumPaidTotalPrice(member.getId());
+
+        MemberGrade newGrade = MemberGrade.gradeByTotal(totalPaid);
+
+        member.updateGrade(newGrade);
+    }
+
 }
 
 //    @Transactional(readOnly = true)

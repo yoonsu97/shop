@@ -38,6 +38,8 @@ public interface MemberRepository extends JpaRepository<Member, Long> {
             """)
     List<Member> searchMember(@Param("keyword") String keyword,
                               @Param("role") MemberRole role);
+
+
 }
 
 //    keyword == null → 전체조회	            / 검색 입력 X
