@@ -82,7 +82,7 @@ public class ProductRepositoryImpl implements ProductRepositoryCustom {
 //                <option value="name" th:selected="${searchType == 'name'}">상품명</option>
 //                <!--                        <option value="isVisible" th:selected="${searchType == isVisible}">사용유무</option>-->
 //                </select>
-        if (StringUtils.hasText(condition.getKeyword())) {
+        /*if (StringUtils.hasText(condition.getKeyword())) {
             if (condition.getSearchType() != null) {
                 switch (condition.getSearchType()) {
                     case "categoryName":
@@ -96,7 +96,21 @@ public class ProductRepositoryImpl implements ProductRepositoryCustom {
                         builder.and(product.name.containsIgnoreCase(condition.getKeyword()));
                 }
             }
+        }*/
+        if (StringUtils.hasText(condition.getKeyword())) {
+
+            String keyword = condition.getKeyword().trim();
+            String searchType = condition.getSearchType();
+
+            // searchType 이 null 이거나 비어 있으면 기본: 상품명(name) 검색
+            if (!StringUtils.hasText(searchType) || searchType.equals("name")) {
+                builder.and(product.name.containsIgnoreCase(keyword));
+            }
+            else if (searchType.equals("categoryName")) {
+                builder.and(product.category.name.containsIgnoreCase(keyword));
+            }
         }
+
         if(!isAdmin){ //관리자가 아닐떄(=사용자일때)
             builder.and(product.isVisible.isTrue());
             builder.and(product.deletedAt.isNull());

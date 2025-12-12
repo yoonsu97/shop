@@ -34,13 +34,21 @@
         <div class="sort-box" th:if="${page.totalElements > 0}">
             <span th:text="${page.totalElements} + '개 상품'"></span>
 
-            <select onchange="location.href='@{/products/search(keyword=${keyword})}' + '&sort=' + this.value">
-            <option value="latest" th:selected="${sort == 'latest'}">최신순</option>
-                <option value="priceAsc" th:selected="${sort == 'priceAsc'}">낮은 가격순</option>
-                <option value="priceDesc" th:selected="${sort == 'priceDesc'}">높은 가격순</option>
-                <option value="popular" th:selected="${sort == 'popular'}">인기순</option>
+            <select onchange="location.href=this.value;">
+                <option th:value="@{/products/search(keyword=${keyword}, sort='latest')}"
+                        th:selected="${sort == 'latest'}">최신순</option>
+
+                <option th:value="@{/products/search(keyword=${keyword}, sort='priceAsc')}"
+                        th:selected="${sort == 'priceAsc'}">낮은 가격순</option>
+
+                <option th:value="@{/products/search(keyword=${keyword}, sort='priceDesc')}"
+                        th:selected="${sort == 'priceDesc'}">높은 가격순</option>
+
+                <option th:value="@{/products/search(keyword=${keyword}, sort='popular')}"
+                        th:selected="${sort == 'popular'}">인기순</option>
             </select>
         </div>
+
 
     </div>
 
