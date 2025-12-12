@@ -98,6 +98,7 @@
 /* 상태별 색상 */
 .status-label.PENDING { background: #888; }
 .status-label.PAID { background: #3b82f6; }
+.status-label.FAIL { background: #c5004b; }
 .status-label.PREPARING { background: #f59e0b; }
 .status-label.SHIPPING { background: #6366f1; }
 .status-label.DELIVERED { background: #16a34a; }

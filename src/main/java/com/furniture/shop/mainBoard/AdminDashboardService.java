@@ -48,11 +48,6 @@ public class AdminDashboardService {
                 .orElse(0L).intValue();
     }
 
-//    /* 🔥 최근 7일 방문자 */
-//    public List<Visitor> getLast7DaysVisitors() {
-//        LocalDate today = LocalDate.now(ZoneId.of("Asia/Seoul"));
-//        return visitorRepository.findByVisitDateBetween(today.minusDays(6), today);
-//    }
     /* 🔥 최근 7일 방문자 수 (정확히 날짜순으로 배열 생성) */
     public List<Integer> getLast7DaysVisitorCounts() {
         LocalDate today = LocalDate.now(ZoneId.of("Asia/Seoul"));
