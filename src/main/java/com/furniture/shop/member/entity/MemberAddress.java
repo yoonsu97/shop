@@ -29,4 +29,15 @@ public class MemberAddress extends BaseTimeEntity {
     @Column(nullable = false)
     @Builder.Default
     private boolean isDefault = false; // 기본 배송지 여부 체크
+
+    // 기본 배송지 설정/해제
+    public void setDefault(boolean isDefault) {
+        this.isDefault = isDefault;
+    }
+
+    // 주소 수정
+    public void update(String recipient, Address address) {
+        this.recipient = recipient;
+        this.address = address;
+    }
 }

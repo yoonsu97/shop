@@ -249,6 +249,11 @@ public class OrderService {
                 .orElseThrow(() -> new IllegalArgumentException("주문을 찾을 수 없습니다. id=" + orderId));
     }
 
+    @Transactional(readOnly = true)
+    public List<Orders> getRecent3Orders(Long memberId) {
+        return orderRepository.findTop3ByMemberIdOrderByIdDesc(memberId);
+    }
+
     // ----------------------관리자 ---------------------------------------------------------------//
 
     @Transactional(readOnly = true)

@@ -1,4 +1,4 @@
-package com.furniture.shop.member.controller;
+package com.furniture.shop.global.auth.controller;
 
 import com.furniture.shop.global.common.exception.CustomException;
 import com.furniture.shop.member.dto.request.*;
@@ -16,7 +16,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 @Controller
 @RequestMapping("/auth")
 @RequiredArgsConstructor
-public class MemberViewController {
+public class MemberAuthController {
 
     private final MemberService memberService;
 

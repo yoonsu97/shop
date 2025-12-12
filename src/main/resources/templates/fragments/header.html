@@ -28,7 +28,7 @@
                 <!-- 로그인 사용자 -->
                 <li th:if="${#authentication.principal != 'anonymousUser'}
                             and ${!#authorization.expression('hasRole(''ADMIN'')')}">
-                    <a th:href="@{/members/mypage}">
+                    <a th:href="@{/mypage}">
                         <span th:text="${#authentication.name}"></span> 님
                     </a>
                 </li>

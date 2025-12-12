@@ -6,6 +6,7 @@ import com.furniture.shop.global.auth.repository.RefreshTokenRepository;
 //import com.furniture.shop.global.common.exception.CustomException;
 //import com.furniture.shop.global.auth.util.RefreshTokenHashUtil;
 import com.furniture.shop.global.common.exception.*;
+import com.furniture.shop.global.vo.Address;
 import com.furniture.shop.member.dto.request.LoginRequestDto;
 import com.furniture.shop.member.dto.request.SignupRequestDto;
 import com.furniture.shop.member.dto.request.UpdateMemberRequestDto;
@@ -13,10 +14,15 @@ import com.furniture.shop.member.dto.request.UpdatePasswordRequestDto;
 import com.furniture.shop.member.dto.response.LoginResponseDto;
 import com.furniture.shop.member.dto.response.SignupResponseDto;
 import com.furniture.shop.member.entity.Member;
+import com.furniture.shop.member.entity.MemberAddress;
 import com.furniture.shop.member.entity.MemberGrade;
 import com.furniture.shop.member.entity.MemberRole;
 import com.furniture.shop.member.mapper.MemberMapper;
+import com.furniture.shop.member.repository.MemberAddressRepository;
 import com.furniture.shop.member.repository.MemberRepository;
+import com.furniture.shop.order.repository.OrderRepository;
+import com.furniture.shop.security.CustomUserDetails;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.parameters.P;
 import org.springframework.transaction.annotation.Transactional;
 import lombok.RequiredArgsConstructor;
@@ -25,6 +31,7 @@ import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
 import static com.furniture.shop.global.common.exception.ErrorCode.*; // 코드 간결성 및 가독성 향상 위한 errorcode. 을 생략 가능하다.
@@ -37,6 +44,8 @@ public class MemberService {
     private final MemberRepository memberRepository;
     private final PasswordEncoder passwordEncoder;
     private final MemberMapper memberMapper;
+    private final MemberAddressRepository memberAddressRepository;
+    private final OrderRepository orderRepository;
 //    private final RefreshTokenRepository refreshTokenRepository;
 //    private final JwtProvider jwtProvider;
 
@@ -121,7 +130,7 @@ public class MemberService {
                 .orElseThrow(() -> new CustomException(MEMBER_NOT_FOUND));
     }
 
-    // 회원 수정
+    // 관리자 회원 수정(CS 대비용. 사용자가 직접 바꿔달라고 한 경우 추후 사용할 수도 있기에 일단 넣어둠)
     @Transactional
     public void updateMember(Long memberId, UpdateMemberRequestDto dto) {
 
@@ -200,6 +209,196 @@ public class MemberService {
         // TODO: 주문 진행 중이면 탈퇴 불가 처리 예정
 
         member.softDelete(); // SoftDeleteEntity에 있는 deletedAt 기록
+    }
+
+    // 사용자 현재 로그인 사용자 조회(마이페이지)
+    public Member getCurrentMember() {
+
+        Object principal = SecurityContextHolder.getContext().getAuthentication().getPrincipal();
+
+        if (principal instanceof CustomUserDetails userDetails) {
+            return memberRepository.findById(userDetails.getMemberId())
+                    .orElseThrow(() -> new CustomException(MEMBER_NOT_FOUND));
+        }
+        throw new CustomException(UNAUTHORIZED);
+    }
+
+
+    // 사용자 닉네임 변경 기능 (마이페이지)
+    @Transactional
+    public void updateMyNickname(String nickname) {
+
+        Member member = getCurrentMember();
+
+        if (member.isDeleted()) {
+            throw new CustomException(DELETED_MEMBER);
+        }
+
+        // 자기 자신과 같은 닉네임이면 처리할 필요 없음
+        if (member.getNickname().equals(nickname)) {
+            return;
+        }
+
+        // 닉네임 중복 체크
+        if (memberRepository.existsByNickname(nickname)) {
+            throw new CustomException(NICKNAME_ALREADY_EXISTS);
+        }
+
+        member.updateNickname(nickname);
+    }
+
+    // 사용자 비밀번호 변경 기능 (마이페이지)
+    @Transactional
+    public void updateMyPassword(UpdatePasswordRequestDto dto) {
+
+        Member member = getCurrentMember();
+
+        // dto 내부 검증 (새 비번 = 확인 비번)
+        if (!dto.getNewPassword().equals(dto.getConfirmPassword())) {
+            throw new CustomException(PASSWORD_NOT_MATCH);
+        }
+
+        // 엔티티에 비밀번호 변경 위임
+        member.changePassword(dto.getCurrentPassword(), dto.getNewPassword(), passwordEncoder);
+    }
+
+    @Transactional
+    public void updateNickname(String newNickname) {
+
+        Member member = getCurrentMember();
+
+        if (member.isDeleted()) {
+            throw new CustomException(DELETED_MEMBER);
+        }
+
+        // 기존 닉네임과 동일한 경우
+        if (member.getNickname().equals(newNickname)) {
+            throw new CustomException(ErrorCode.SAME_NICKNAME);
+        }
+
+        // 다른 회원이 사용 중인지 체크
+        if (memberRepository.existsByNickname(newNickname)) {
+            throw new CustomException(NICKNAME_ALREADY_EXISTS);
+        }
+
+        member.updateNickname(newNickname);
+    }
+
+    // 배송지 목록 조회
+    @Transactional(readOnly = true)
+    public List<MemberAddress> getMyAddresses() {
+        Member member = getCurrentMember();
+        return memberAddressRepository.findByMember(member);
+    }
+
+    // 기본 배송지 조회
+    @Transactional(readOnly = true)
+    public Optional<MemberAddress> getDefaultAddress() {
+        Member member = getCurrentMember();
+        return memberAddressRepository.findByMemberAndIsDefaultTrue(member);
+    }
+
+    // 배송지 등록
+    @Transactional
+    public void addAddress(String recipient, Address address) {
+
+        Member member = getCurrentMember();
+
+        // 기존 기본 배송지 여부 확인
+        boolean hasDefault = memberAddressRepository.existsByMemberAndIsDefaultTrue(member);
+
+        MemberAddress newAddress = MemberAddress.builder()
+                .member(member)
+                .recipient(recipient)
+                .address(address)
+                .isDefault(!hasDefault) // 첫 주소면 자동 기본설정
+                .build();
+
+        memberAddressRepository.save(newAddress);
+    }
+
+    // 배송지 수정
+    @Transactional
+    public void updateAddress(Long addressId, String recipient, Address address) {
+
+        Member member = getCurrentMember();
+
+        MemberAddress addr = memberAddressRepository.findByIdAndMember(addressId, member)
+                .orElseThrow(() -> new CustomException(ADDRESS_NOT_FOUND));
+
+        // VO 전체 교체 (update 메서드 만들어도 됨)
+        addr.update(recipient, address);
+    }
+
+    // 배송지 삭제
+    @Transactional
+    public void deleteAddress(Long addressId) {
+
+        Member member = getCurrentMember();
+
+        MemberAddress addr = memberAddressRepository.findByIdAndMember(addressId, member)
+                .orElseThrow(() -> new CustomException(ADDRESS_NOT_FOUND));
+
+        boolean wasDefault = addr.isDefault();
+
+        memberAddressRepository.delete(addr);
+
+        // 기본 배송지 삭제 시 → 다른 배송지 중 하나를 기본으로 설정
+        if (wasDefault) {
+            List<MemberAddress> others = memberAddressRepository.findByMember(member);
+
+            if (!others.isEmpty()) {
+                others.get(0).setDefault(true);
+            }
+        }
+    }
+
+    // 기본 배송지 설정
+    @Transactional
+    public void setDefaultAddress(Long addressId) {
+
+        Member member = getCurrentMember();
+
+        MemberAddress addr = memberAddressRepository.findByIdAndMember(addressId, member)
+                .orElseThrow(() -> new CustomException(ADDRESS_NOT_FOUND));
+
+        // 기존 기본 배송지 해제
+        memberAddressRepository.findByMemberAndIsDefaultTrue(member)
+                .ifPresent(a -> a.setDefault(false));
+
+        // 새로운 기본 배송지 설정
+        addr.setDefault(true);
+    }
+
+    // 남은 금액 계산
+    public long getNextGradeRemaining(Member member) {
+
+        long totalPaid = orderRepository.sumPaidTotalPrice(member.getId());
+        MemberGrade currentGrade = member.getGrade();
+
+        int target = currentGrade.getNextTarget();
+
+        // VIP는 다음 등급 없음
+        if (target == -1) return 0;
+
+        long remaining = target - totalPaid;
+        return Math.max(remaining, 0);
+    }
+
+    public int getNextGradeProgress(Member member) {
+
+        long totalPaid = orderRepository.sumPaidTotalPrice(member.getId());
+        MemberGrade grade = member.getGrade();
+
+        int target = grade.getNextTarget();
+
+        // VIP는 다음 목표 없음
+        if (target == -1) return 100;
+
+        double progress = ((double) totalPaid / target) * 100;
+
+        // 0% ~ 100% 사이 값 보장
+        return (int) Math.min(Math.max(progress, 0), 100);
     }
 
 
