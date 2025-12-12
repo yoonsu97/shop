@@ -407,6 +407,12 @@ document.addEventListener("DOMContentLoaded", () => {
     -------------------------------- */
     document.querySelectorAll(".qty-input").forEach(input => {
 
+        input.addEventListener("keydown", (e) => {
+            if (e.key === "Enter") {
+                e.preventDefault();  // 🔥 폼 submit 시도 자체를 막음
+            }
+        });
+
         input.addEventListener("input", () => {
             input.value = input.value.replace(/[^0-9]/g, "");
         });

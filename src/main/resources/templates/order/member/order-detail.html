@@ -150,7 +150,7 @@
 
                 <div class="price-row total">
                     <span>총 결제 금액</span>
-                    <span th:text="|${#numbers.formatInteger(order.finalPrice + 3000,3,'COMMA')}원|"></span>
+                    <span th:text="|${#numbers.formatInteger(order.finalPrice,3,'COMMA')}원|"></span>
                 </div>
 
                 <p class="price-note">
