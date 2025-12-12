@@ -332,3 +332,12 @@
     text-decoration: none;
     color: inherit;
 }
+
+.product-card .info a {
+    text-decoration: none;
+}
+
+.product-card .info a:hover {
+    text-decoration: underline;
+}
+
