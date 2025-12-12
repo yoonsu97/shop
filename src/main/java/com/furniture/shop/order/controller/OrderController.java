@@ -52,7 +52,8 @@ public class OrderController {
     @GetMapping("/new")
     public String orderForm(
             @RequestParam(value = "itemIds", required = false) List<Long> itemIds,
-            @RequestParam(value = "qty", required = false) Integer qty,  //바로주문하기 js inventoryId 1개만 들어가는 방식으로
+            @RequestParam(value = "inventoryId", required = false) Long inventoryId,
+            @RequestParam(value = "qty", required = false) Integer qty,
             @RequestParam(defaultValue = "false") boolean direct,
             @AuthenticationPrincipal CustomUserDetails user,
             Model model
@@ -60,26 +61,32 @@ public class OrderController {
         Long memberId = user.getMember().getId();
         List<CartItem> items;
 
-        if (itemIds != null && !itemIds.isEmpty()) {
+        // ⭐ 1) direct 모드일 경우 inventoryId 보정
+        // 기존 JS가 itemIds만 보내기 때문에 필요함
+        if (direct) {
+            if (inventoryId == null) {
+                if (itemIds != null && !itemIds.isEmpty()) {
+                    inventoryId = itemIds.get(0); // fallback
+                } else {
+                    throw new IllegalArgumentException("direct 구매인데 inventoryId가 없습니다.");
+                }
+            }
 
-            Long inventoryId = itemIds.get(0);
             Inventory inv = inventoryRepository.findById(inventoryId)
                     .orElseThrow(() -> new IllegalArgumentException("상품 옵션을 찾을 수 없습니다."));
 
             Product product = inv.getProduct();
-
             int quantity = (qty != null ? qty : 1);
-            // “임시 장바구니 아이템” 생성 → 주문폼에 표시 용도
-            CartItem tempItem = CartItem.createCartItem(
-                    product,
-                    inv,
-                    quantity,
-                    product.getPrice()
-            );
 
+            CartItem tempItem = CartItem.createCartItem(product, inv, quantity, product.getPrice());
             items = List.of(tempItem);
 
-        } else {
+            model.addAttribute("directInventoryId", inventoryId);
+            model.addAttribute("directQty", quantity);
+
+        }
+        // ⭐ 2) direct가 아닐 때 → 장바구니 주문
+        else {
             items = cartService.getCart(memberId).getItems();
         }
 
@@ -93,17 +100,64 @@ public class OrderController {
         model.addAttribute("orderCreateRequest", req);
         model.addAttribute("cartItems", items);
         model.addAttribute("totalPrice", total);
-        model.addAttribute("subCategories", null);
-        model.addAttribute("selectedCategoryId", null);
-        if (direct) {
-            model.addAttribute("directInventoryId", itemIds.get(0));
-            model.addAttribute("directQty", qty);
-        }
         model.addAttribute("isDirect", direct);
-//        model.addAttribute("orderCreateRequest", new OrderCreateRequest());
 
         return "order/member/order-form";
     }
+//    @GetMapping("/new")
+//    public String orderForm(
+//            @RequestParam(value = "itemIds", required = false) List<Long> itemIds,
+//            @RequestParam(value = "qty", required = false) Integer qty,  //바로주문하기 js inventoryId 1개만 들어가는 방식으로
+//            @RequestParam(defaultValue = "false") boolean direct,
+//            @AuthenticationPrincipal CustomUserDetails user,
+//            Model model
+//    ) {
+//        Long memberId = user.getMember().getId();
+//        List<CartItem> items;
+//
+//        if (itemIds != null && !itemIds.isEmpty()) {
+//
+//            Long inventoryId = itemIds.get(0);
+//            Inventory inv = inventoryRepository.findById(inventoryId)
+//                    .orElseThrow(() -> new IllegalArgumentException("상품 옵션을 찾을 수 없습니다."));
+//
+//            Product product = inv.getProduct();
+//
+//            int quantity = (qty != null ? qty : 1);
+//            // “임시 장바구니 아이템” 생성 → 주문폼에 표시 용도
+//            CartItem tempItem = CartItem.createCartItem(
+//                    product,
+//                    inv,
+//                    quantity,
+//                    product.getPrice()
+//            );
+//            items = List.of(tempItem);
+//
+//        } else {
+//            items = cartService.getCart(memberId).getItems();
+//        }
+//
+//        int total = items.stream()
+//                .mapToInt(CartItem::getTotalPrice)
+//                .sum();
+//
+//        OrderCreateRequest req = new OrderCreateRequest();
+//        req.setAddress(new Address());
+//
+//        model.addAttribute("orderCreateRequest", req);
+//        model.addAttribute("cartItems", items);
+//        model.addAttribute("totalPrice", total);
+//        model.addAttribute("subCategories", null);
+//        model.addAttribute("selectedCategoryId", null);
+//        if (direct) {
+//            model.addAttribute("directInventoryId", itemIds.get(0));
+//            model.addAttribute("directQty", qty);
+//        }
+//        model.addAttribute("isDirect", direct);
+////        model.addAttribute("orderCreateRequest", new OrderCreateRequest());
+//
+//        return "order/member/order-form";
+//    }
     /* ====== 바로구매 주문 ====== */
     @PostMapping("/direct")
     public String createDirectOrder(
