@@ -18,6 +18,7 @@ public interface CartMapper {
     @Mapping(target = "totalPrice", expression = "java(cartItem.getPrice() * cartItem.getQuantity())")
     @Mapping(target = "thumbnailUrl", expression = "java(cartItem.getProduct().getImageUrl())")
     @Mapping(target = "stock", expression = "java(cartItem.getInventory().getOptQuantity())")
+    @Mapping(target = "productId", expression = "java(cartItem.getProduct().getId())")
     CartItemResponse toCartItemResponse(CartItem cartItem);
 
     @Mapping(target = "items", expression = "java(itemList(cart.getItems()))")

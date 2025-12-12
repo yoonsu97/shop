@@ -235,3 +235,7 @@
 .order-all-btn:hover {
     background: #000;
 }
+
+.product-name {
+    text-decoration: none;
+}

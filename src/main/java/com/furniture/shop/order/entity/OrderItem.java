@@ -23,6 +23,7 @@ public class OrderItem extends BaseTimeEntity {
     @JoinColumn(name = "order_id", nullable = false)
     private Orders order;
 
+    private Long cartItemId;
 //    @ManyToOne(fetch = FetchType.LAZY)
 //    @JoinColumn(name = "product_id", nullable = false)
 //    private Product product;
@@ -52,6 +53,7 @@ public class OrderItem extends BaseTimeEntity {
         this.orderPrice = orderPrice;
     }
 
+
         // 옵션 이름 저장 (옵션 없으면 null → "기본" 등으로 처리)
         //item.optionName = inventory.getOptionName();    //우리 프로젝트는 무조건 옵션있게 하면 주석풀지않기
 
@@ -60,6 +62,9 @@ public class OrderItem extends BaseTimeEntity {
 //        this.order = order;
 //    }
 
+    public void setCartItemId(Long cartItemId) {
+        this.cartItemId = cartItemId;
+    }
 
 //    public void decreaseStock() {    //product 설정후 주석 해제
 //        inventory.decreaseStock(quantity);

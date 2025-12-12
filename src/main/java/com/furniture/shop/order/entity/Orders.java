@@ -35,12 +35,12 @@ public class Orders extends BaseTimeEntity {
 
     @Embedded
     private Address address;
+
     private int totalItemPrice;
     private int finalPrice;
 
     private String receiverName;
     private String receiverPhone;
-
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
@@ -48,6 +48,7 @@ public class Orders extends BaseTimeEntity {
 
     @OneToOne(mappedBy = "order", fetch = FetchType.LAZY)
     private Delivery delivery;
+    private int deliveryFee;
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
@@ -98,6 +99,14 @@ public class Orders extends BaseTimeEntity {
 
     public void cancel() {
         this.status = OrderStatus.CANCELED;
+    }
+
+    public void setDeliveryFee(int deliveryFee) {
+        this.deliveryFee = deliveryFee;
+    }
+
+    public void calculateFinalPrice() {
+        this.finalPrice = this.totalItemPrice + this.deliveryFee;
     }
 //    // 총 상품 금액
 //    public int getTotalPrice() {

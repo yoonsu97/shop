@@ -36,7 +36,7 @@
             <!-- 장바구니 UI (비어있지 않을 때) -->
             <form th:if="${not #lists.isEmpty(cart.items)}"
                   th:action="@{/cart/delete-selected}"
-                  method="post" onsubmit="return false">
+                  method="post">
 
                 <!-- 전체 선택 + 선택삭제 -->
                 <div class="select-all-row">
@@ -72,7 +72,10 @@
 
                     <!-- 정보 -->
                     <div class="cart-info">
-                        <div class="product-name" th:text="${item.productName}"></div>
+                        <a class="product-name"
+                           th:text="${item.productName}"
+                           th:href="@{/products/{id}(id=${item.productId})}">
+                        </a>
                         <div class="product-option"
                              th:text="'옵션: ' + ${item.optionName}"></div>
 

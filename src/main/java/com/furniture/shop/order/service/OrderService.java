@@ -100,7 +100,6 @@ public class OrderService {
 
         return order.getId();
     }
-
     @Transactional
     public Long createOrderFromSelectedItems(Long memberId, OrderCreateRequest request, List<Long> itemIds) {
 
@@ -114,6 +113,7 @@ public class OrderService {
                 request.getReceiverPhone()
         );
         order.setPaymentMethod(request.getPaymentMethod());
+
         List<CartItem> selectedItems = cartService.getSelectedItems(memberId, itemIds);
 
         if (selectedItems.isEmpty()) {
@@ -121,7 +121,15 @@ public class OrderService {
         }
 
         for (CartItem item : selectedItems) {
+
             Inventory inventory = item.getInventory();
+
+            // 🔥 재고 검증 추가
+            if (item.getQuantity() > inventory.getOptQuantity()) {
+                throw new IllegalArgumentException("재고 부족으로 주문할 수 없습니다.");
+            }
+
+            // 🔥 재고 감소(PG 이후 차감할 거면 제거)
             inventory.decreaseStock(item.getQuantity());
 
             OrderItem orderItem = new OrderItem(
@@ -130,21 +138,67 @@ public class OrderService {
                     item.getPrice()
             );
 
+            orderItem.setCartItemId(item.getId());
             order.addOrderItem(orderItem);
         }
 
         order.updatePrice();
+        order.setDeliveryFee(3000);   // 🔥 배송비
+        order.calculateFinalPrice();
         orderRepository.save(order);
+
         Delivery delivery = new Delivery(order);
         deliveryRepository.save(delivery);
 
-        //orderRepository.save(order);
-
-        // 선택된 항목만 카트에서 제거
-        cartService.removeSelectedItems(memberId, itemIds);
+        // 🔥 선택된 항목만 장바구니에서 삭제
+//        cartService.removeSelectedItems(memberId, itemIds);
 
         return order.getId();
     }
+//    @Transactional
+//    public Long createOrderFromSelectedItems(Long memberId, OrderCreateRequest request, List<Long> itemIds) {
+//
+//        Member member = memberRepository.findById(memberId)
+//                .orElseThrow(() -> new IllegalArgumentException("회원 정보를 찾을 수 없습니다."));
+//
+//        Orders order = new Orders(
+//                member,
+//                request.getAddress(),
+//                request.getReceiverName(),
+//                request.getReceiverPhone()
+//        );
+//        order.setPaymentMethod(request.getPaymentMethod());
+//        List<CartItem> selectedItems = cartService.getSelectedItems(memberId, itemIds);
+//
+//        if (selectedItems.isEmpty()) {
+//            throw new IllegalArgumentException("선택된 상품이 없습니다.");
+//        }
+//
+//        for (CartItem item : selectedItems) {
+//            Inventory inventory = item.getInventory();
+//            inventory.decreaseStock(item.getQuantity());
+//
+//            OrderItem orderItem = new OrderItem(
+//                    inventory,
+//                    item.getQuantity(),
+//                    item.getPrice()
+//            );
+//
+//            order.addOrderItem(orderItem);
+//        }
+//
+//        order.updatePrice();
+//        orderRepository.save(order);
+//        Delivery delivery = new Delivery(order);
+//        deliveryRepository.save(delivery);
+//
+//        //orderRepository.save(order);
+//
+//        // 선택된 항목만 카트에서 제거
+//        cartService.removeSelectedItems(memberId, itemIds);
+//
+//        return order.getId();
+//    }
 
     @Transactional
     public Long createOrderDirect(Long memberId, OrderCreateRequest request) { //장바구니 안보내고 단건 바로 오더하기
