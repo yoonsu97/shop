@@ -2,6 +2,7 @@ package com.furniture.shop.payment.service;
 
 import com.furniture.shop.cart.entity.Cart;
 import com.furniture.shop.cart.repository.CartRepository;
+import com.furniture.shop.cart.service.CartService;
 import com.furniture.shop.member.entity.Member;
 import com.furniture.shop.member.entity.MemberGrade;
 import com.furniture.shop.order.entity.OrderItem;
@@ -18,6 +19,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
+import java.util.List;
+import java.util.Objects;
 
 @Service
 @RequiredArgsConstructor
@@ -27,6 +30,7 @@ public class PaymentService {
     private final PaymentMethodRepository paymentMethodRepository;
     private final CartRepository cartRepository;
     private final OrderRepository orderRepository;
+    private final CartService cartService;
     private final TossPaymentService tossPaymentService;
 
 
@@ -60,8 +64,17 @@ public class PaymentService {
             item.getInventory().decreaseStock(item.getCount());
         }
 
-        Cart cart = cartRepository.findByMemberId(order.getMember().getId()).orElse(null);
-        if (cart != null) cart.clearItems();
+        List<Long> cartItemIds = order.getOrderItems().stream()
+                .map(OrderItem::getCartItemId)
+                .filter(Objects::nonNull)
+                .toList();
+
+        if (!cartItemIds.isEmpty()) {
+            cartService.removeSelectedItems(
+                    order.getMember().getId(),
+                    cartItemIds
+            );
+        }
 
         //⭐ 등급 자동 갱신
         updateMemberGrade(order);

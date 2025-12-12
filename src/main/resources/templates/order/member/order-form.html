@@ -172,6 +172,13 @@
             <input type="hidden" name="items[0].quantity" th:value="${directQty}">
         </div>
 
+        <div th:if="${!isDirect}">
+            <input type="hidden"
+                   name="itemIds"
+                   th:each="id : ${itemIds}"
+                   th:value="${id}" />
+        </div>
+
         <div class="container">
 
             <!-- LEFT AREA -->
@@ -298,7 +305,9 @@
 
                         <div class="order-total">
                             총 주문 결제
-                            <span th:text="${#numbers.formatInteger(totalPrice + 3000, 3, 'COMMA')}"></span>원
+                            <span th:text="${totalPrice != null
+    ? #numbers.formatInteger(totalPrice + 3000, 3, 'COMMA')
+    : '0'}"></span>원
                         </div>
                     </div>
                 </div>

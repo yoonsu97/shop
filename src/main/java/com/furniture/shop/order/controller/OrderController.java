@@ -87,7 +87,7 @@ public class OrderController {
         }
         // ⭐ 2) direct가 아닐 때 → 장바구니 주문
         else {
-            items = cartService.getCart(memberId).getItems();
+            items = cartService.getSelectedItems(memberId, itemIds);
         }
 
         int total = items.stream()
@@ -101,6 +101,7 @@ public class OrderController {
         model.addAttribute("cartItems", items);
         model.addAttribute("totalPrice", total);
         model.addAttribute("isDirect", direct);
+        model.addAttribute("itemIds", itemIds);
 
         return "order/member/order-form";
     }
@@ -220,44 +221,34 @@ public class OrderController {
     /* ====== 장바구니 주문 ====== */
     @PostMapping("/cart")
     public String createCartOrder(
+            @RequestParam(value = "itemIds", required = false) List<Long> itemIds,
             @Valid @ModelAttribute OrderCreateRequest request,
             BindingResult bindingResult,
             @AuthenticationPrincipal CustomUserDetails user,
             Model model
     ) {
+        if (itemIds == null || itemIds.isEmpty()) {
+            return "redirect:/cart"; // 방어
+        }
+
         Long memberId = user.getMember().getId();
+
         if (bindingResult.hasErrors()) {
-            List<CartItem> items = cartService.getCart(memberId).getItems();
+            List<CartItem> items = cartService.getSelectedItems(memberId, itemIds);
             int total = items.stream().mapToInt(CartItem::getTotalPrice).sum();
 
             model.addAttribute("cartItems", items);
             model.addAttribute("totalPrice", total);
             model.addAttribute("isDirect", false);
+            model.addAttribute("itemIds", itemIds);
 
             return "order/member/order-form";
         }
-        Long orderId = orderService.createOrderFromCart(memberId, request);
 
-        String method = request.getPaymentMethod().name();
+        Long orderId =
+                orderService.createOrderFromSelectedItems(memberId, request, itemIds);
 
-        if (method.equals("TOSS")) {
-            return "redirect:/payments/toss/pay?orderId=" + orderId;
-        }
-        else if (method.equals("KAKAO")) {
-            return "redirect:/payments/kakao/pay?orderId=" + orderId;
-        }
-        else if (method.equals("TEST")) {
-            // 🔥 TEST 결제 즉시 성공 처리
-            Payment payment = paymentService.createPendingPayment(
-                    orderService.getOrder(orderId),
-                    "TEST"
-            );
-            paymentService.approvePayment(payment.getId(), "TEST-PAYMENT-KEY");
-            return "redirect:/orders/" + orderId;
-        }
-        else {
-            return "redirect:/orders/" + orderId;
-        }
+        return "redirect:/payments/toss/pay?orderId=" + orderId;
     }
 
     /* ============= 주문 상세 페이지 ============= */
