@@ -80,6 +80,18 @@ textarea:disabled{
 input.right{
     text-align: right;
 }
+/* Chrome, Edge, Safari */
+input[type="number"]::-webkit-inner-spin-button,
+input[type="number"]::-webkit-outer-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+}
+
+/* Firefox */
+input[type="number"] {
+    -moz-appearance: textfield;
+}
+
 
 /*상태 스타일*/
 .del{
@@ -89,6 +101,10 @@ input.right{
     padding: 2px 4px;
     font-size: 14px;
     color: #fff;
+}
+.errorTxt{
+    font-size: 14px;
+    color: #ff0000;
 }
 
 /*말줄임*/

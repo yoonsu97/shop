@@ -3,6 +3,7 @@
 =========================== */
 .cart-wrapper {
     padding-top: 50px;
+    min-height: calc(100vh - 280px);
 }
 
 .cart-container {

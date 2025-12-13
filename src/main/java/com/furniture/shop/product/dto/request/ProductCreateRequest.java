@@ -21,10 +21,10 @@ public class ProductCreateRequest {
 
     private Long id;  // ★ 등록/수정 구분용
 
-    //@NotBlank(message = "대분류 카테고리는 필수로 입력되어야 합니다.")
+    @NotNull(message = "대분류 카테고리는 필수로 입력되어야 합니다.")
     private Category parentCategory;
 
-    //@NotBlank(message = "소분류 카테고리는 필수로 입력되어야 합니다.")
+    @NotNull(message = "소분류 카테고리는 필수로 입력되어야 합니다.")
     private Category category;
 
     @NotBlank(message = "상품명은 필수입니다.")
@@ -49,7 +49,7 @@ public class ProductCreateRequest {
     private List<InventoryCreateRequest> options = new ArrayList<>();
 
 //    private List<String> imageUrls;
-    //@NotEmpty(message = "상품 이미지는 필수로 등록해야 합니다.")
+    @NotEmpty(message = "상품 이미지는 필수로 등록해야 합니다.")
     private String imageUrl;
 
 //    @NotEmpty(message = "상품 이미지는 필수로 등록해야 합니다.")
