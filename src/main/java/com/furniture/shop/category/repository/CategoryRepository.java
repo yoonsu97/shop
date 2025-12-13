@@ -40,6 +40,11 @@ public interface CategoryRepository extends JpaRepository<Category, Long> {
     @Query("SELECT COALESCE(MAX(c.sortOrder), 0) FROM Category c WHERE c.parent.id = :parentId")
     int findMaxSortOrderByParent(Long parentId);
 
+    @Query("SELECT c FROM Category c " +
+            "WHERE c.parent IS NOT NULL " +
+            "ORDER BY c.parent.sortOrder ASC, c.sortOrder ASC, c.id ASC")
+    List<Category> findAllChildrenOrderByParentSortOrderAndSortOrder();
+
     // 검색 기능
     List<Category> findByNameContaining(String keyword);
 

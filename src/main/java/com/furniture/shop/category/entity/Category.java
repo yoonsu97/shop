@@ -1,5 +1,6 @@
 package com.furniture.shop.category.entity;
 
+import com.furniture.shop.global.common.entity.BaseTimeEntity;
 import com.furniture.shop.global.common.entity.SoftDeleteEntity;
 import com.furniture.shop.product.entity.Product;
 import jakarta.persistence.*;
@@ -12,7 +13,7 @@ import java.util.List;
 @Entity
 @Getter
 @NoArgsConstructor
-public class Category extends SoftDeleteEntity {
+public class Category extends BaseTimeEntity {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -42,6 +43,9 @@ public class Category extends SoftDeleteEntity {
     @Column(nullable = false)
     private boolean visible = true;
 
+    @Column(name = "global_order", nullable = false)
+    private int globalOrder;
+
     // 생성자
     public Category(String name, Category parent, int sortOrder, boolean visible) {
         this.name = name;
@@ -54,6 +58,15 @@ public class Category extends SoftDeleteEntity {
             this.parent = null;
         }
     }
+
+    public void setGlobalOrder(int globalOrder) {
+        this.globalOrder = globalOrder;
+    }
+
+    public void updateSortOrder(int sortOrder) {
+        this.sortOrder = sortOrder;
+    }
+
 
     public void changeParent(Category newParent) {
 

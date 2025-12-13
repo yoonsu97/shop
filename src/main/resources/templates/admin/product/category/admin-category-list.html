@@ -39,12 +39,22 @@
         </div>
 
         <!-- 상단 버튼 -->
-        <div class="form-list-top" style="display:flex; gap:10px;">
-            <a th:href="@{/admin/categories/new}" class="button primary">카테고리 추가</a>
-            <button type="button" class="button danger" onclick="bulkDelete()">일괄 삭제</button>
-            <button type="button" class="button sub" onclick="bulkDisable()">일괄 미사용</button>
-            <button type="button" class="button primary" onclick="bulkEnable()">일괄 사용</button>
+        <div class="form-list-top category-action-row">
+
+            <!-- 왼쪽: 사용 / 미사용 -->
+            <div class="left-actions">
+                <button type="button" class="button sub" onclick="bulkDisable()">미사용</button>
+                <button type="button" class="button primary" onclick="bulkEnable()">사용</button>
+            </div>
+
+            <!-- 오른쪽: 추가 / 삭제 -->
+            <div class="right-actions">
+                <a th:href="@{/admin/categories/new}" class="button primary">카테고리 추가</a>
+                <button type="button" class="button danger" onclick="bulkDelete()">삭제</button>
+            </div>
+
         </div>
+
 
         <!-- 목록 테이블 -->
         <div class="list-box">
@@ -52,60 +62,55 @@
                 <thead>
                 <tr>
                     <th><input type="checkbox" id="selectAll"></th>
-                    <th>대분류 명</th>
-                    <th>소분류 명</th>
+                    <th>ID</th>
+                    <th>대분류명</th>
+                    <th>소분류명</th>
                     <th>우선순위</th>
-                    <th>사용유무</th>
-                    <th>생성일</th>
-                    <th>관리</th>
+                    <th>총 재고</th>
+                    <th>노출 여부</th>
+                    <th>수정일</th>
                 </tr>
                 </thead>
 
                 <tbody>
-                <!-- 서버 페이징 → page.content -->
                 <tr th:each="cg : ${page.content}">
                     <td>
                         <input type="checkbox" name="categoryIds" th:value="${cg.id}">
                     </td>
 
-                    <!-- 대분류 또는 부모명 -->
-                    <td th:text="${cg.parent == null ? cg.name : cg.parent.name}"></td>
+                    <!-- 🔥 번호 -->
+                    <td th:text="${cg.globalOrder}">1</td>
 
-                    <!-- 소분류명 -->
-                    <td th:text="${cg.parent != null ? cg.name : ''}"></td>
-
-                    <!-- 우선순위 -->
-                    <td th:text="${cg.parent != null
-                                ? cg.parent.sortOrder + '-' + cg.sortOrder
-                                : cg.sortOrder}"></td>
-
-                    <!-- 사용/미사용 -->
-                    <td th:text="${cg.visible} ? '사용' : '미사용'"></td>
-
-                    <!-- 생성일 -->
-                    <td th:text="${#temporals.format(cg.createdAt, 'yyyy.MM.dd')}"></td>
-
-                    <!-- 관리 -->
+                    <td th:text="${cg.parentName}">의자</td>
                     <td>
                         <a th:href="@{/admin/categories/{id}/edit(id=${cg.id})}"
-                           class="button sub">수정</a>
+                           class="link-edit"
+                           th:text="${cg.name}">
+                            사무용 의자
+                        </a>
+                    </td>
 
-                        <button type="button"
-                                class="button danger single-delete-btn"
-                                th:data-id="${cg.id}">
-                            삭제
-                        </button>
+
+                    <!-- 보조 표시 (원하면) -->
+                    <td th:text="${cg.orderLabel}">1-2</td>
+
+                    <td th:text="${cg.productCount + '개'}">10개</td>
+                    <td th:text="${cg.visible ? '사용' : '미사용'}">사용</td>
+
+                    <!-- 수정일 -->
+                    <td th:text="${#temporals.format(cg.updatedAt, 'yyyy.MM.dd')}">
+                        2025.12.12
                     </td>
                 </tr>
 
-                <tr th:if="${page.content.isEmpty()}">
-                    <td colspan="7" style="text-align:center;">등록된 카테고리가 없습니다.</td>
-                </tr>
 
+                <tr th:if="${page.content.isEmpty()}">
+                    <td colspan="8" style="text-align:center;">등록된 카테고리가 없습니다.</td>
+                </tr>
                 </tbody>
             </table>
 
-            <!--  pagination fragment include -->
+            <!-- pagination -->
             <div th:replace="~{fragments/pagination :: pagenation(page=${page}, pageUrl=${pageUrl})}"></div>
         </div>
     </div>

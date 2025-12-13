@@ -1,18 +1,26 @@
 document.addEventListener("DOMContentLoaded", () => {
 
     const parentSelect = document.getElementById("parentId");
-    const subInput = document.getElementById("subCategoryName");     // 등록용 input
-    const subSelect = document.getElementById("subCategorySelect");  // 수정용 select
+    const subInput = document.getElementById("subCategoryName");     // 등록용
     const nameHidden = document.getElementById("nameHidden");
     const mainInput = document.getElementById("mainCategoryName");
     const mainHidden = document.getElementById("mainCategoryNameHidden");
     const form = document.getElementById("categoryForm");
 
-    const isEdit = subSelect !== null;
+    /* ===============================
+       🔥 서버 에러 alert 처리
+    =============================== */
+    const errorBox = document.getElementById("serverErrorMessage");
+    if (errorBox && errorBox.textContent.trim() !== "") {
+        alert(errorBox.textContent.trim());
+    }
+
+    /* ===============================
+       등록 폼 제어
+    =============================== */
+    if (!parentSelect) return;
 
     function updateState() {
-        if (isEdit) return;
-
         const parentId = parentSelect.value.trim();
 
         if (parentId === "") {
@@ -28,21 +36,14 @@ document.addEventListener("DOMContentLoaded", () => {
     parentSelect.addEventListener("change", updateState);
     updateState();
 
-    // 폼 제출 처리
+    /* ===============================
+       등록 submit 처리
+    =============================== */
     form.addEventListener("submit", (e) => {
 
-        // -----------------------
-        // 수정(update) 모드
-        // -----------------------
-        if (isEdit) {
-            const selectedName = subSelect.value; // ⭐ 이름이 value 로 들어있음
-            nameHidden.value = selectedName;
-            return;
-        }
+        // 수정 모드는 JS 개입 ❌ (서버 검증만 사용)
+        if (!subInput) return;
 
-        // -----------------------
-        // 등록(create) 모드
-        //-----------------------
         const parentId = parentSelect.value.trim();
         const mainName = mainInput.value.trim();
         const subName = subInput.value.trim();

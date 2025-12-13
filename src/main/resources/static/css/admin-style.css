@@ -146,3 +146,28 @@
     padding: 8px 20px;
     text-decoration: none;
 }
+
+.category-action-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+}
+
+.left-actions,
+.right-actions {
+    display: flex;
+    gap: 8px;
+}
+
+/* 카테고리 관리 페이지 - 삭제 버튼만 */
+.category-page .right-actions .button.danger {
+    color: #4b9384;
+    background-color: #fff;
+    border: 1px solid #4b9384;
+}
+
+/* hover도 같이 */
+.category-page .right-actions .button.danger:hover {
+    background-color: #f2f8f6;
+}

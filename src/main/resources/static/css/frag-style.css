@@ -278,6 +278,16 @@ footer h3{margin: 0;}
     font-weight: bold;
 }
 
+/* 카테고리 리스트 전용 spacing */
+.content-container .form-wrap .list-box {
+    padding-bottom: 10px;
+}
+
+.content-container .form-wrap .list-box .pagination {
+    margin-top: 20px;
+}
+
+
 /* 소분류 */
 /*.sub-tabs {*/
 /*    width: 1200px;*/

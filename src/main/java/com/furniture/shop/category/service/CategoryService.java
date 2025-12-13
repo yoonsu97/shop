@@ -1,10 +1,8 @@
 package com.furniture.shop.category.service;
 
-import com.furniture.shop.category.dto.CategoryCreateRequest;
-import com.furniture.shop.category.dto.CategoryResponse;
-import com.furniture.shop.category.dto.CategoryTreeResponse;
-import com.furniture.shop.category.dto.CategoryUpdateRequest;
+import com.furniture.shop.category.dto.*;
 import com.furniture.shop.category.entity.Category;
+import com.furniture.shop.category.repository.CategoryQueryRepository;
 import com.furniture.shop.category.repository.CategoryRepository;
 import com.furniture.shop.product.repository.ProductRepository;
 import lombok.RequiredArgsConstructor;
@@ -19,6 +17,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Objects;
 import java.util.stream.Collectors;
 
 @Service
@@ -28,6 +27,7 @@ public class CategoryService {
 
     private final CategoryRepository categoryRepository;
     private final ProductRepository productRepository;
+    private final CategoryQueryRepository categoryQueryRepository;
 
     // 전체 카테고리 조회 정렬X 일단 불러오기
     public List<Category> findAll() {
@@ -47,6 +47,18 @@ public class CategoryService {
         return categoryRepository.findAllByParentIsNullOrderBySortOrderAsc();
     }
 
+
+    /*// 관리자 전용 카테고리 조회
+    public Page<CategoryAdminResponse> findAdminCategoryList(Pageable pageable) {
+        List<CategoryAdminResponse> list = categoryQueryRepository.findAdminCategories();
+
+        int start = (int) pageable.getOffset();
+        int end = Math.min(start + pageable.getPageSize(), list.size());
+
+        List<CategoryAdminResponse> pagedContent = (start > end) ? List.of() : list.subList(start, end);
+
+        return new PageImpl<>(pagedContent, pageable, list.size());
+    }*/
     // 전체 트리 구조 (대분류 + 소분류)
     public List<CategoryTreeResponse> getCategoryTree() {
         List<Category> mainCategories =
@@ -57,11 +69,21 @@ public class CategoryService {
                 .collect(Collectors.toList());
     }
 
-    public Page<Category> findAll(Pageable pageable) {
-        return categoryRepository.findAll(pageable);
+    public Category getCategory(Long id) {
+        return categoryRepository.findById(id)
+                .orElseThrow(() -> new IllegalArgumentException("카테고리를 찾을 수 없습니다."));
     }
 
-    /** ⭐ 관리자 리스트용: 대분류 → 소분류 순서로 평탄화(flat)된 정렬 리스트 만들기 */
+    public List<Category> findChildren(Long parentId) {
+        return categoryRepository.findAllByParentId(parentId);
+    }
+
+    /*public Page<Category> findAll(Pageable pageable) {
+        return categoryRepository.findAll(pageable);
+    }*/
+
+    // ⭐ 관리자 리스트용: 대분류 → 소분류 순서로 평탄화(flat)된 정렬 리스트 만들기 */
+    /*
     public List<Category> findAllOrdered() {
 
         // 1. 대분류 정렬 (sortOrder ASC)
@@ -87,69 +109,55 @@ public class CategoryService {
         }
 
         return result;
+    }*/
+
+    /** 관리자 전용 카테고리 검색 (DTO 기반) */
+    public Page<CategoryAdminResponse> findAdminCategoryList(Pageable pageable) {
+
+        // 1) 전체 관리자용 DTO 조회
+        List<CategoryAdminResponse> list = categoryQueryRepository.findAdminCategories();
+        // 3) 페이징
+        int start = (int) pageable.getOffset();
+        int end = Math.min(start + pageable.getPageSize(), list.size());
+
+        List<CategoryAdminResponse> paged =
+                (start > end) ? List.of() : list.subList(start, end);
+
+        return new PageImpl<>(paged, pageable, list.size());
     }
 
-    // 검색도 flat 구조에서 필터링 + 페이징 적용
-    public Page<Category> search(String keyword, Pageable pageable) {
+    /** 관리자 검색 */
+    public Page<CategoryAdminResponse> searchAdminCategories(String keyword, Pageable pageable) {
 
-        // 1) 대분류 정렬
-        List<Category> parents =
-                categoryRepository.findAllByParentIsNullOrderBySortOrderAsc();
+        List<CategoryAdminResponse> list = categoryQueryRepository.findAdminCategories();
 
-        List<Category> flatList = new ArrayList<>();
-
-        // 2) 소분류만 flat 구조로 생성 (대분류 단독은 제외)
-        for (Category parent : parents) {
-
-            List<Category> children = parent.getChildren().stream()
-                    .sorted(Comparator.comparingInt(Category::getSortOrder))
-                    .collect(Collectors.toList());
-
-            if (children.isEmpty()) {
-                continue; // 자식 없는 대분류는 리스트에서 제외
-            }
-
-            flatList.addAll(children);
-        }
-
-        // 3) 검색 필터 (부모명/자식명 둘 다 검색 대상)
         String lower = keyword.toLowerCase();
 
-        List<Category> filtered = flatList.stream()
+        List<CategoryAdminResponse> filtered = list.stream()
                 .filter(c ->
-                        c.getName().toLowerCase().contains(lower) ||          // 소분류 이름
-                                (c.getParent() != null &&
-                                        c.getParent().getName().toLowerCase().contains(lower)) // 대분류 이름
+                        c.getName().toLowerCase().contains(lower) ||
+                                (c.getParentName() != null &&
+                                        c.getParentName().toLowerCase().contains(lower))
                 )
-                .collect(Collectors.toList());
+                .toList();
 
-        // 4) 페이징 처리
         int start = (int) pageable.getOffset();
         int end = Math.min(start + pageable.getPageSize(), filtered.size());
 
-        List<Category> pagedContent =
+        List<CategoryAdminResponse> paged =
                 (start > end) ? List.of() : filtered.subList(start, end);
 
-        return new PageImpl<>(pagedContent, pageable, filtered.size());
+        return new PageImpl<>(paged, pageable, filtered.size());
     }
 
-
-    public Category getCategory(Long id) {
-        return categoryRepository.findById(id)
-                .orElseThrow(() -> new IllegalArgumentException("카테고리를 찾을 수 없습니다."));
-    }
-
-    public List<Category> findChildren(Long parentId) {
-        return categoryRepository.findAllByParentId(parentId);
-    }
 
     // 소분류ID 리스트
-    public List<Long> getChildCategoryIds(Long parentId) {
+    /*public List<Long> getChildCategoryIds(Long parentId) {
         return categoryRepository.findAllByParentId(parentId)
                 .stream()
                 .map(Category::getId)
                 .toList();
-    }
+    }*/
 
 
     public void create(CategoryCreateRequest req) {
@@ -158,12 +166,222 @@ public class CategoryService {
         String subName = req.getName();
         String mainName = req.getMainCategoryName();
 
+        // CASE 1: 기존 대분류 아래에 소분류 추가
+        if (parentId != null) {
+            Category parent = categoryRepository.findById(parentId)
+                    .orElseThrow(() -> new IllegalArgumentException("부모 카테고리를 찾을 수 없습니다."));
+
+            if (subName == null || subName.isBlank())
+                throw new IllegalArgumentException("소분류명을 입력해야 합니다.");
+
+            if (categoryRepository.existsByNameAndParentId(subName, parentId))
+                throw new IllegalStateException("이미 존재하는 소분류명입니다.");
+
+            int nextSortOrder = categoryRepository.findMaxSortOrderByParent(parentId) + 1;
+
+            Category child = new Category(subName, parent, nextSortOrder, req.isVisible());
+            categoryRepository.save(child);
+
+            reorderGlobalOrder(); // 소분류 생성 후 전역 순번 재정렬
+            return;
+        }
+
+        // CASE 2: 새로운 대분류 + 소분류 생성
+        if (mainName == null || mainName.isBlank())
+            throw new IllegalArgumentException("새 대분류명을 입력해야 합니다.");
+
+        if (categoryRepository.existsByNameAndParentIsNull(mainName))
+            throw new IllegalStateException("이미 존재하는 대분류명입니다.");
+
+        int mainSortOrder = categoryRepository.findMaxSortOrderOfMain() + 1;
+
+        Category mainCategory = new Category(mainName, null, mainSortOrder, req.isVisible());
+        categoryRepository.save(mainCategory);
+
+        int childSortOrder = categoryRepository.findMaxSortOrderByParent(mainCategory.getId()) + 1;
+
+        Category child = new Category(subName, mainCategory, childSortOrder, req.isVisible());
+        categoryRepository.save(child);
+
+        reorderGlobalOrder();
+    }
+
+    public void update(Long id, CategoryUpdateRequest req) {
+
+        Category category = categoryRepository.findById(id)
+                .orElseThrow(() -> new IllegalArgumentException("카테고리를 찾을 수 없습니다."));
+
+        Category parent = categoryRepository.findById(req.getParentId())
+                .orElseThrow(() -> new IllegalArgumentException("부모 카테고리를 찾을 수 없습니다."));
+
+        String newName = req.getName();
+
+        if (!category.getName().equals(newName)) {
+            if (categoryRepository.existsByNameAndParentId(newName, parent.getId())) {
+                throw new IllegalStateException("이미 존재하는 소분류명입니다.");
+            }
+        }
+
+        /*int nextSortOrder = categoryRepository.findMaxSortOrderByParent(parent.getId()) + 1;
+
+        category.updateCategory(newName, parent, nextSortOrder, req.isVisible());*/
+
+        category.updateCategory(
+                newName,
+                parent,
+                category.getSortOrder(), // 기존 값 유지
+                req.isVisible()
+        );
+
+        reorderGlobalOrder();
+    }
+
+
+    // 개별 삭제
+    @Transactional
+    public void delete(Long id) {
+
+        Category category = categoryRepository.findById(id)
+                .orElseThrow(() -> new IllegalArgumentException("카테고리를 찾을 수 없습니다."));
+
+        if (productRepository.existsByCategoryId(id))
+            throw new DataIntegrityViolationException("상품이 등록된 카테고리는 삭제할 수 없습니다.");
+
+        if (category.getParent() != null)
+            category.getParent().getChildren().remove(category);
+
+        categoryRepository.delete(category);
+        categoryRepository.flush();
+
+        reorderGlobalOrder();
+    }
+
+    /** 쇼핑몰에서 진짜 삭제를 할까?
+     그냥 미사용 숨김처리로 계속 보관하지 않을까?*/
+
+    // 일괄 삭제
+    @Transactional
+    public void bulkDelete(List<Long> ids) {
+
+        for (Long id : ids) {
+            if (productRepository.existsByCategoryId(id))
+                throw new DataIntegrityViolationException("상품이 등록된 카테고리는 삭제할 수 없습니다.");
+
+            Category category = categoryRepository.findById(id)
+                    .orElseThrow(() -> new IllegalArgumentException("카테고리를 찾을 수 없습니다."));
+
+            if (category.getParent() != null)
+                category.getParent().getChildren().remove(category);
+
+            categoryRepository.delete(category);
+        }
+        categoryRepository.flush();
+        reorderGlobalOrder();
+    }
+
+
+
+    @Transactional
+    public void bulkDisableWithChildren(List<Long> ids) {
+
+        // ① 선택된 카테고리들 조회
+        List<Category> selected = categoryRepository.findAllById(ids);
+
+        // ② 각 카테고리에 대해 재귀적으로 미사용 처리
+        for (Category category : selected) {
+            disableRecursively(category);
+        }
+        reorderGlobalOrder();
+    }
+
+    private void disableRecursively(Category category) {
+
+        // 본인 미사용
+        category.setVisible(false);
+
+        // 자식들도 전부 미사용
+        for (Category child : category.getChildren()) {
+            disableRecursively(child);
+        }
+    }
+
+    @Transactional
+    public void bulkEnableWithChildren(List<Long> ids) {
+
+        List<Category> selected = categoryRepository.findAllById(ids);
+
+        for (Category category : selected) {
+            enableRecursively(category);
+        }
+        reorderGlobalOrder();
+    }
+
+    private void enableRecursively(Category category) {
+
+        category.setVisible(true);
+
+        for (Category child : category.getChildren()) {
+            enableRecursively(child);
+        }
+    }
+
+    // 전체 소분류의 globalOrder(1,2,3,...)를 다시 매기는 메서드
+    @Transactional
+    public void reorderGlobalOrder() {
+        System.out.println("🔥 reorderGlobalOrder 실행됨");
+
+        List<Category> children =
+                categoryRepository.findAllChildrenOrderByParentSortOrderAndSortOrder();
+
+        int global = 1;
+        Long currentParentId = null;
+        int localSort = 1;
+
+        for (Category c : children) {
+
+            // 부모가 바뀌면 sortOrder 다시 1부터
+            if (!Objects.equals(currentParentId, c.getParent().getId())) {
+                currentParentId = c.getParent().getId();
+                localSort = 1;
+            }
+
+            // ✅ 이 줄이 핵심 (빠져있던 부분)
+            c.updateSortOrder(localSort++);
+
+            // 기존 globalOrder 재정렬
+            c.setGlobalOrder(global++);
+        }
+
+        categoryRepository.flush();
+    }
+
+
+
+    // 사용자용 대분류
+    public List<Category> getVisibleMainCategories() {
+        return categoryRepository.findAllByParentIsNullAndVisibleTrueOrderBySortOrderAsc();
+    }
+
+    // 사용자용 소분류
+    public List<Category> getVisibleChildren(Long parentId) {
+        return categoryRepository.findAllByParentIdAndVisibleTrue(parentId);
+    }
+
+
+
+
+    /*public void create(CategoryCreateRequest req) {
+
+        Long parentId = req.getParentId();
+        String subName = req.getName();
+        String mainName = req.getMainCategoryName();
+
         Category parent = null;
 
-        /* ============================
+        *//* ============================
        CASE 1: 기존 대분류 선택 시
        → 이 경우는 소분류만 생성됨
-       ============================ */
+       ============================ *//*
         if (parentId != null) {
 
             parent = categoryRepository.findById(parentId)
@@ -195,10 +413,10 @@ public class CategoryService {
         }
 
 
-    /* ============================
+    *//* ============================
        CASE 2: 새 대분류 + 소분류 세트 생성
        (parentId == null)
-       ============================ */
+       ============================ *//*
 
         // 대분류명 필수
         if (mainName == null || mainName.isBlank()) {
@@ -248,10 +466,10 @@ public class CategoryService {
         );
 
         categoryRepository.save(child);
-    }
+    }*/
 
 
-    public void update(Long id, CategoryUpdateRequest req) {
+    /*public void update(Long id, CategoryUpdateRequest req) {
 
         Category category = categoryRepository.findById(id)
                 .orElseThrow(() -> new IllegalArgumentException("카테고리를 찾을 수 없습니다."));
@@ -291,44 +509,17 @@ public class CategoryService {
                 nextSortOrder,
                 req.isVisible()
         );
-    }
+    }*/
 
 
-    // 검색
+    /*// 검색
     public List<Category> search(String keyword) {
         return categoryRepository.findByNameContaining(keyword);
-    }
+    }*/
 
-    // 개별 삭제
-    @Transactional(propagation = Propagation.REQUIRES_NEW)
-    public void delete(Long id) {
 
-        if (productRepository.existsByCategoryId(id)) {
-            throw new DataIntegrityViolationException(
-                    "상품이 등록된 카테고리는 삭제할 수 없습니다."
-            );
-        }
 
-        categoryRepository.deleteById(id);
-        categoryRepository.flush();
-    }
 
-    /** 쇼핑몰에서 진짜 삭제를 할까?
-    그냥 미사용 숨김처리로 계속 보관하지 않을까?*/
-
-    // 일괄 삭제
-    @Transactional
-    public void bulkDelete(List<Long> ids) {
-        for (Long id : ids) {
-            if (productRepository.existsByCategoryId(id)) {
-                throw new DataIntegrityViolationException(
-                        "상품이 등록된 카테고리는 삭제할 수 없습니다."
-                );
-            }
-        }
-        categoryRepository.deleteAllById(ids);
-        categoryRepository.flush();
-    }
 
 //    // 일괄 미사용 처리
 //    public void bulkDisable(List<Long> ids) {
@@ -343,49 +534,9 @@ public class CategoryService {
 //        list.forEach(c -> c.setVisible(true));
 //    }
 
-    @Transactional
-    public void bulkDisableWithChildren(List<Long> ids) {
 
-        // ① 선택된 카테고리들 조회
-        List<Category> selected = categoryRepository.findAllById(ids);
 
-        // ② 각 카테고리에 대해 재귀적으로 미사용 처리
-        for (Category category : selected) {
-            disableRecursively(category);
-        }
-    }
-
-    private void disableRecursively(Category category) {
-
-        // 본인 미사용
-        category.setVisible(false);
-
-        // 자식들도 전부 미사용
-        for (Category child : category.getChildren()) {
-            disableRecursively(child);
-        }
-    }
-
-    @Transactional
-    public void bulkEnableWithChildren(List<Long> ids) {
-
-        List<Category> selected = categoryRepository.findAllById(ids);
-
-        for (Category category : selected) {
-            enableRecursively(category);
-        }
-    }
-
-    private void enableRecursively(Category category) {
-
-        category.setVisible(true);
-
-        for (Category child : category.getChildren()) {
-            enableRecursively(child);
-        }
-    }
-
-    public Page<Category> findAllOrderedPaged(Pageable pageable) {
+    /*public Page<Category> findAllOrderedPaged(Pageable pageable) {
 
         // 1) 대분류를 정렬하여 가져오기
         List<Category> parents = categoryRepository.findAllByParentIsNullOrderBySortOrderAsc();
@@ -415,18 +566,6 @@ public class CategoryService {
 
         // 4) PageImpl 생성 후 반환
         return new PageImpl<>(pagedContent, pageable, flatList.size());
-    }
-
-    // 사용자용 대분류
-    public List<Category> getVisibleMainCategories() {
-        return categoryRepository.findAllByParentIsNullAndVisibleTrueOrderBySortOrderAsc();
-    }
-
-    // 사용자용 소분류
-    public List<Category> getVisibleChildren(Long parentId) {
-        return categoryRepository.findAllByParentIdAndVisibleTrue(parentId);
-    }
-
-
+    }*/
 
 }
