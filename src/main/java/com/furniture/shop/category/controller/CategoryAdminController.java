@@ -1,5 +1,6 @@
 package com.furniture.shop.category.controller;
 
+import com.furniture.shop.category.dto.CategoryAdminResponse;
 import com.furniture.shop.category.dto.CategoryCreateRequest;
 import com.furniture.shop.category.dto.CategoryUpdateRequest;
 import com.furniture.shop.category.entity.Category;
@@ -33,14 +34,15 @@ public class CategoryAdminController {
             Model model,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "10") int size,
-            @RequestParam(required = false) String keyword) {
+            @RequestParam(required = false) String keyword
+    ) {
 
-        Pageable pageable = PageRequest.of(page, size, Sort.by("sortOrder").ascending());
+        Pageable pageable = PageRequest.of(page, size);
 
-        Page<Category> categoryPage =
+        Page<CategoryAdminResponse> categoryPage =
                 (keyword == null || keyword.isBlank())
-                        ? categoryService.findAllOrderedPaged(pageable)
-                        : categoryService.search(keyword, pageable);
+                        ? categoryService.findAdminCategoryList(pageable)
+                        : categoryService.searchAdminCategories(keyword, pageable);
 
         model.addAttribute("page", categoryPage);
         model.addAttribute("pageUrl", "/admin/categories");
@@ -48,6 +50,7 @@ public class CategoryAdminController {
 
         return "admin/product/category/admin-category-list";
     }
+
 
     // 등록 폼
     @GetMapping("/new")
@@ -103,8 +106,16 @@ public class CategoryAdminController {
     // 수정 처리
     @PutMapping("/{id}")
     public String updateCategory(@PathVariable Long id,
-                                 @ModelAttribute CategoryUpdateRequest request) {
-        categoryService.update(id, request);
+                                 @ModelAttribute CategoryUpdateRequest request,
+                                 RedirectAttributes redirectAttributes) {
+        try {
+            categoryService.update(id, request);
+            redirectAttributes.addFlashAttribute("successMessage", "카테고리가 수정되었습니다.");
+        } catch (IllegalStateException e) {
+            redirectAttributes.addFlashAttribute("errorMessage", e.getMessage());
+            return "redirect:/admin/categories/" + id + "/edit";
+        }
+
         return "redirect:/admin/categories";
     }
 

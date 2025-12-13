@@ -36,6 +36,7 @@ async function callBulkApi(url, successCallback) {
         }
 
         alert(message || "처리가 완료되었습니다.");
+        location.reload();
 
     } catch (err) {
         console.error("bulk api 호출 오류:", err);
@@ -64,7 +65,7 @@ function bulkDisable() {
             if (checkbox) {
                 const row = checkbox.closest("tr");
                 if (row) {
-                    const statusCell = row.children[4];
+                    const statusCell = row.children[6];
                     if (statusCell) statusCell.textContent = "미사용";
                 }
             }
@@ -80,7 +81,7 @@ function bulkEnable() {
             if (checkbox) {
                 const row = checkbox.closest("tr");
                 if (row) {
-                    const statusCell = row.children[4];
+                    const statusCell = row.children[6];
                     if (statusCell) statusCell.textContent = "사용";
                 }
             }
@@ -110,6 +111,7 @@ document.addEventListener("DOMContentLoaded", function () {
                 .then(result => {
                     if (result.ok) {
                         alert(result.message || "삭제 완료");
+                        location.reload();
 
                         const row = btn.closest("tr");
                         if (row) row.remove();
