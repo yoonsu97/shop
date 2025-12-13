@@ -12,6 +12,7 @@ import com.furniture.shop.member.dto.request.SignupRequestDto;
 import com.furniture.shop.member.dto.request.UpdateMemberRequestDto;
 import com.furniture.shop.member.dto.request.UpdatePasswordRequestDto;
 import com.furniture.shop.member.dto.response.LoginResponseDto;
+import com.furniture.shop.member.dto.response.MemberResponseDto;
 import com.furniture.shop.member.dto.response.SignupResponseDto;
 import com.furniture.shop.member.entity.Member;
 import com.furniture.shop.member.entity.MemberAddress;
@@ -22,6 +23,8 @@ import com.furniture.shop.member.repository.MemberAddressRepository;
 import com.furniture.shop.member.repository.MemberRepository;
 import com.furniture.shop.order.repository.OrderRepository;
 import com.furniture.shop.security.CustomUserDetails;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.parameters.P;
 import org.springframework.transaction.annotation.Transactional;
@@ -104,24 +107,19 @@ public class MemberService {
     }
 
 
-    public List<Member> getAdminMemberList(String keyword, String role) {
-
-        // 검색 조건이 완전히 비어 있으면 전체 조회
-        if ((keyword == null || keyword.isBlank()) &&
-                (role == null || role.isBlank())) {
-            return memberRepository.findAll();
-        }
+    @Transactional(readOnly = true)
+    public Page<MemberResponseDto> getAdminMemberList(String keyword, String role, Pageable pageable) {
 
         // role은 String으로 받아오니 Enum으로 변환
         MemberRole memberRole = null;
 
         if (role != null && !role.isBlank()) {
             // "USER" 또는 "ADMIN" → MemberRole.USER, MemberRole.ADMIN
-            memberRole = MemberRole.valueOf(role);
+            memberRole = MemberRole.valueOf("ROLE_"+role);
         }
 
         // 레포지토리 검색 실행
-        return memberRepository.searchMember(keyword, memberRole);
+        return memberRepository.searchMember(keyword, memberRole, pageable).map(MemberResponseDto::new);
     }
 
     // 관리자 회원 상세조회

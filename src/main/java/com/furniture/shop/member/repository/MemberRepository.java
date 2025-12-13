@@ -2,6 +2,8 @@ package com.furniture.shop.member.repository;
 
 import com.furniture.shop.member.entity.Member;
 import com.furniture.shop.member.entity.MemberRole;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -36,8 +38,11 @@ public interface MemberRepository extends JpaRepository<Member, Long> {
             AND 
                 (:role IS NULL OR m.role = :role)
             """)
-    List<Member> searchMember(@Param("keyword") String keyword,
-                              @Param("role") MemberRole role);
+    Page<Member> searchMember(
+            @Param("keyword") String keyword,
+            @Param("role") MemberRole role,
+            Pageable pageable
+    );
 
 
 }

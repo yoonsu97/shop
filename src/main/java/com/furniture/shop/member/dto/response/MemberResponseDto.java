@@ -3,6 +3,8 @@ package com.furniture.shop.member.dto.response;
 import com.furniture.shop.member.entity.Member;
 import lombok.Getter;
 
+import java.time.LocalDateTime;
+
 @Getter
 public class MemberResponseDto {
 
@@ -14,6 +16,7 @@ public class MemberResponseDto {
     private String phone;
     private String grade;
     private String role;
+    private LocalDateTime createdAt;
 
     public MemberResponseDto(Member member) {
         this.id = member.getId();
@@ -24,6 +27,7 @@ public class MemberResponseDto {
         this.phone = member.getPhone();
         this.grade = member.getGrade().name();
         this.role = member.getRole().name();
+        this.createdAt = member.getCreatedAt();
 
     }
 }
