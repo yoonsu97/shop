@@ -24,24 +24,51 @@
         <form method="get" class="filter-box">
             <div class="filter-row">
 
-                <!-- 키워드 검색 -->
+
+
+                <!-- 2. 권한 -->
+                <select name="role">
+                    <option value="">전체 권한</option>
+                    <option value="USER" th:selected="${role == 'USER'}">일반회원</option>
+                    <option value="ADMIN" th:selected="${role == 'ADMIN'}">관리자</option>
+                </select>
+
+                <!-- 3. 정렬 -->
+                <select name="sort">
+
+                    <option value="createdAt,desc"
+                            th:selected="${param.sort == null || #lists.contains(param.sort, 'createdAt,desc')}">
+                        최신 가입순
+                    </option>
+
+                    <option value="createdAt,asc"
+                            th:selected="${param.sort != null && #lists.contains(param.sort, 'createdAt,asc')}">
+                        가입일 오래된순
+                    </option>
+
+                    <option value="email,asc"
+                            th:selected="${param.sort != null && #lists.contains(param.sort, 'email,asc')}">
+                        이메일순
+                    </option>
+
+                </select>
+
+                <!-- 1. 검색어 -->
                 <input type="text"
                        name="keyword"
                        placeholder="이름 / 이메일 / 닉네임 검색"
                        th:value="${keyword}">
 
-                <!-- 권한 필터 -->
-                <select name="role">
-                    <option value="">전체 권한</option>
-                    <option value="ROLE_USER" th:selected="${role == 'USER'}">일반회원</option>
-                    <option value="ROLE_ADMIN" th:selected="${role == 'ADMIN'}">관리자</option>
-                </select>
 
-                <button type="submit" class="btn-detail" style="margin-left:10px;">
+                <!-- 4. 검색 버튼 -->
+                <button type="submit" class="btn-detail">
                     검색
                 </button>
+
             </div>
         </form>
+
+
 
         <!-- ==================== MEMBER TABLE ==================== -->
         <div class="order-table-wrapper">
@@ -62,7 +89,7 @@
                 </thead>
 
                 <tbody>
-                <tr th:each="m : ${members}">
+                <tr th:each="m : ${members.content}">
                     <td th:text="${m.id}"></td>
                     <td th:text="${m.email}"></td>
                     <td th:text="${m.name}"></td>
@@ -70,9 +97,7 @@
                     <td th:text="${m.phone}"></td>
                     <td th:text="${m.role}"></td>
                     <td th:text="${m.grade}"></td>
-
                     <td th:text="${#temporals.format(m.createdAt, 'yyyy-MM-dd')}"></td>
-
                     <td>
                         <a class="btn-detail"
                            th:href="@{'/admin/members/' + ${m.id}}">
@@ -86,13 +111,8 @@
         </div>
 
         <!-- 페이징 (추후 필요하면 구현) -->
-        <div class="paging">
-            <a>&laquo;</a>
-            <a class="active">1</a>
-            <a>2</a>
-            <a>3</a>
-            <a>&raquo;</a>
-        </div>
+        <div th:replace="~{fragments/pagination :: pagenation(page=${members},pageUrl='/admin/members')}"></div>
+
 
     </section>
 

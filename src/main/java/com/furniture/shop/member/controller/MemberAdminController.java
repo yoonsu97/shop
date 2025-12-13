@@ -1,8 +1,13 @@
 package com.furniture.shop.member.controller;
 
+import com.furniture.shop.member.dto.response.MemberResponseDto;
 import com.furniture.shop.member.entity.Member;
 import com.furniture.shop.member.service.MemberService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.web.PageableDefault;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -22,8 +27,8 @@ public class MemberAdminController {
     @GetMapping
     public String memberList(@RequestParam(required = false) String keyword,
                              @RequestParam(required = false) String role,
-                             Model model) {
-        List<Member> members = memberService.getAdminMemberList(keyword, role);
+                             Model model,  @PageableDefault(size = 10, sort = "createdAt", direction = Sort.Direction.DESC) Pageable pageable) {
+        Page<MemberResponseDto> members = memberService.getAdminMemberList(keyword, role, pageable);
 
         model.addAttribute("members", members);
         model.addAttribute("keyword", keyword);  // 검색 유지
