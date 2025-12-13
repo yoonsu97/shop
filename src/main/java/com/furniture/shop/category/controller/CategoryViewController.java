@@ -58,15 +58,23 @@ public class CategoryViewController {
                     .map(Category::getId)
                     .toList();
 
+            // 소분류 탭 표시 (상품 유무와 관계없이 항상 노출)
+            model.addAttribute("subCategories",
+                    categoryService.getVisibleChildren(categoryId));
+
             if (childIds.isEmpty()) {
                 // 클릭한 대분류의 소분류가 하나도 visible하지 않으면 상품 없음
                 model.addAttribute("products", Page.empty(pageable));
+
+                // 네비 기준 값은 반드시 세팅
+                model.addAttribute("selectedCategoryId", categoryId);
+                model.addAttribute("sort", sort);
+
+                // 상품 조회 로직을 타지 않도록 여기서 종료
                 return "category/category-list";
             }
-            condition.setCategoryIds(childIds);
 
-            // 소분류 탭 표시
-            model.addAttribute("subCategories", categoryService.getVisibleChildren(categoryId));
+            condition.setCategoryIds(childIds);
 
         } else {
             // 소분류 → 자기 자신만 검색
