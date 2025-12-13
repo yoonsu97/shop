@@ -14,9 +14,9 @@
 <section class="content-container">
     <div th:insert="fragments/aside :: siteAside(activeLink=${'products'})"></div>
     <div class="form-wrap">
-        <h1>상품 등록</h1>
+        <h1 th:text="${productId == null ? '상품 등록' : '상품 수정'}"></h1>
         <div class="form-info">
-            <form method="post" th:if="${request.deletedAt != null}" th:action="@{/admin/products/{productId}/restore(productId=${request.id})}">
+            <form method="post" th:if="${request != null and request.deletedAt != null}" th:action="@{/admin/products/{productId}/restore(productId=${request.id})}">
     <!--            <input type="hidden" name="action" value="restore" />-->
                 <button type="submit">복구하기</button>
                 <p>해당 상품은 삭제처리된 상품입니다.<br/> 삭제된 상품은 복구 후 수정 가능합니다.</p>
@@ -38,7 +38,7 @@
                          th:src="@{${request.imageUrl}}">
 
                     <input type="file" th:name="image" accept="image/*" onchange="previewImage(event)">
-                    <div th:if="${#fields.hasErrors('imageUrl')}" th:errors="*{imageUrl}"></div>
+                    <div class="errorTxt" th:if="${#fields.hasErrors('imageUrl')}" th:errors="*{imageUrl}"></div>
                 </div>
 
                 <div class="suffix">
@@ -58,7 +58,7 @@
                                             th:selected="${root.id == selectedParentCategory}">
                                     </option>
                                 </select>
-                                <div th:if="${#fields.hasErrors('parentCategory')}" th:errors="*{parentCategory}" class="invalid"></div>
+                                <div class="errorTxt invalid" th:if="${#fields.hasErrors('parentCategory')}" th:errors="*{parentCategory}"></div>
                             </li>
 
                             <!-- ==================== 소분류 ==================== -->
@@ -67,14 +67,14 @@
                                 <select id="subCategory" th:field="*{category}">
                                     <!-- 소분류 옵션은 JS(loadSubCategories)로 자동 채움 -->
                                 </select>
-                                <div th:if="${#fields.hasErrors('category')}" th:errors="*{category}"></div>
+                                <div class="errorTxt" th:if="${#fields.hasErrors('category')}" th:errors="*{category}"></div>
                             </li>
 
                             <!-- ==================== 상품명 ==================== -->
                             <li>
                                 <label for="name">상품명</label>
                                 <input type="text" id="name" th:field="*{name}">
-                                <div th:if="${#fields.hasErrors('name')}" th:errors="*{name}"></div>
+                                <div class="errorTxt" th:if="${#fields.hasErrors('name')}" th:errors="*{name}"></div>
                             </li>
 
                             <!-- ==================== 판매상태 ==================== -->
@@ -96,14 +96,14 @@
 
                                     <label for="invisible">미판매중</label>
                                 </div>
-                                <div th:if="${#fields.hasErrors('isVisible')}" th:errors="*{isVisible}"></div>
+                                <div class="errorTxt" th:if="${#fields.hasErrors('isVisible')}" th:errors="*{isVisible}"></div>
                             </li>
 
                             <!-- ==================== 설명 ==================== -->
                             <li class="full">
                                 <label for="description">상품 설명</label>
                                 <textarea id="description" th:field="*{description}" rows="3"></textarea>
-                                <div th:if="${#fields.hasErrors('description')}" th:errors="*{description}"></div>
+                                <div class="errorTxt" th:if="${#fields.hasErrors('description')}" th:errors="*{description}"></div>
                             </li>
 
                             <!-- ==================== 가격 ==================== -->
@@ -111,8 +111,8 @@
                                 <label for="price">가격</label>
                                 <div class="hasUnit">
                                     <input type="number" id="price" class="right" th:field="*{price}"> 원
-                                    <div th:if="${#fields.hasErrors('price')}" th:errors="*{price}"></div>
                                 </div>
+                                <div class="errorTxt" th:if="${#fields.hasErrors('price')}" th:errors="*{price}"></div>
                             </li>
 
                         </ul>
@@ -135,18 +135,18 @@
                                 </tr>
                                 </thead>
                                 <tbody>
-                                <tr th:each="opt, iter : *{options}">
-                                    <td><button type="button" class="remove-btn" onclick="addOptionField()">X</button></td>
-                                    <td>
-                                        <input type="text" th:field="*{options[__${iter.index}__].optionName}" />
-                                        <div th:if="${#fields.hasErrors('options[__${iter.index}__].optionName')}" th:errors="*{options[__${iter.index}__].optionName}"></div>
-                                    </td>
-                                    <td>
-                                        <input type="text" class="right" th:field="*{options[__${iter.index}__].optQuantity}" />
-                                        <div th:if="${#fields.hasErrors('options[__${iter.index}__].optQuantity')}" th:errors="*{options[__${iter.index}__].optQuantity}"></div>
-                                        개
-                                    </td>
-                                </tr>
+                                    <tr th:each="opt, iter : *{options}">
+                                        <td><button type="button" class="remove-btn" onclick="addOptionField()">X</button></td>
+                                        <td>
+                                            <input type="text" th:field="*{options[__${iter.index}__].optionName}" />
+                                            <div class="errorTxt" th:if="${#fields.hasErrors('options[__${iter.index}__].optionName')}" th:errors="*{options[__${iter.index}__].optionName}"></div>
+                                        </td>
+                                        <td>
+                                            <input type="text" class="right" th:field="*{options[__${iter.index}__].optQuantity}" />
+                                            개
+                                            <div class="errorTxt" th:if="${#fields.hasErrors('options[__${iter.index}__].optQuantity')}" th:errors="*{options[__${iter.index}__].optQuantity}"></div>
+                                        </td>
+                                    </tr>
                                 </tbody>
                             </table>
                         </div>

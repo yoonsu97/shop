@@ -1,6 +1,7 @@
 /* 전체 박스 컨테이너 */
 .mypage-container {
     max-width: 1200px;
+    min-height: calc(100vh - 280px);
     margin: 130px auto 80px;
     padding: 0 20px;
 }

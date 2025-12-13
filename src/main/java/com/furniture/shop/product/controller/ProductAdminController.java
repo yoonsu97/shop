@@ -119,6 +119,15 @@ public class ProductAdminController {
             Model model
     ) {
         if (bindingResult.hasErrors()) {
+            model.addAttribute("request", request); // 템플릿 안전
+            model.addAttribute("productCreateRequest", request);
+            model.addAttribute("firstCg", categoryService.firstCategory());
+
+            // 수정 화면에서 validation 실패한 경우를 대비
+            if (request.getId() != null) {
+                model.addAttribute("productId", request.getId());
+            }
+
             // 유효성 검증 실패 시, 입력 폼으로 다시 이동
             return "admin/product/product-form";
         }

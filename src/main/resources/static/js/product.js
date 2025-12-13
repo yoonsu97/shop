@@ -6,7 +6,7 @@ function addOptionField() {
     newRow.innerHTML = `
             <td><button type="button" class="remove-btn">X</button></td>
             <td><input type="text" name="options[${index}].optionName" /></td>
-            <td><input type="text" name="options[${index}].optQuantity" /></td>
+            <td><input type="text" name="options[${index}].optQuantity" /> 개</td>            
         `;
 
     tbody.appendChild(newRow);

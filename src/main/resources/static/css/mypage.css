@@ -4,6 +4,7 @@
 .mypage-wrapper {
     width: 1200px;
     margin: 40px auto 80px;
+    min-height: calc(100vh - 280px);
     display: grid;
     grid-template-columns: 3fr 1fr;
     gap: 30px;
