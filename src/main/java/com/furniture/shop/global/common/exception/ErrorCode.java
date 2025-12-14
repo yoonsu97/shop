@@ -23,6 +23,7 @@ public enum ErrorCode {
     INVALID_INPUT(HttpStatus.BAD_REQUEST, "입력값이 올바르지 않습니다."),
     ADDRESS_INCOMPLETE(HttpStatus.BAD_REQUEST, "주소 정보가 충분하지 않습니다."),
     DEFAULT_ADDRESS_REQUIRED(HttpStatus.BAD_REQUEST, "기본 배송지를 설정해야 합니다."),
+    ADDRESS_LIMIT_EXCEEDED(HttpStatus.BAD_REQUEST, "배송지는 최대 5개까지 등록할 수 있습니다."),
 
     DELETED_MEMBER(HttpStatus.BAD_REQUEST, "탈퇴한 회원입니다."),
     LOGIN_FAILED(HttpStatus.BAD_REQUEST, "아이디 또는 비밀번호가 올바르지 않습니다."),
