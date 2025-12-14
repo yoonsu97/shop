@@ -130,5 +130,36 @@ public class ProductRepositoryImpl implements ProductRepositoryCustom {
             default -> product.createdAt.desc();
         };
     }
+
+    @Override
+    public List<Product> findBestProducts(int limit) {
+        return queryFactory
+                .selectFrom(product)
+                .leftJoin(product.category).fetchJoin()
+                .where(
+                        product.deletedAt.isNull(),
+                        product.isVisible.isTrue(),
+                        product.category.visible.isTrue()
+                )
+                .orderBy(product.viewCount.desc())
+                .limit(limit)
+                .fetch();
+    }
+
+    @Override
+    public List<Product> findNewProducts(int limit) {
+        return queryFactory
+                .selectFrom(product)
+                .leftJoin(product.category).fetchJoin()
+                .where(
+                        product.deletedAt.isNull(),
+                        product.isVisible.isTrue(),
+                        product.category.visible.isTrue()
+                )
+                .orderBy(product.createdAt.desc())
+                .limit(limit)
+                .fetch();
+    }
+
 }
 

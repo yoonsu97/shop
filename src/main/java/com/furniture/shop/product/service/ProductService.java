@@ -109,7 +109,7 @@ public class ProductService {
     }
 
     //상세보기
-    @Transactional(readOnly = true)
+    @Transactional
     public ProductResponse getProductEntity(@AuthenticationPrincipal CustomUserDetails customUserDetails, Long id) {
         // boolean isAdmin = securityUtil.isAdmin(customUserDetails.getAuthorities());
 
@@ -125,6 +125,9 @@ public class ProductService {
             p = productRepository.findByIdAndDeletedAtIsNullAndIsVisibleIsTrue(id)
                     .orElseThrow(() -> new RuntimeException("존재하지 않는 상품입니다."));
         }
+
+        // 조회수 증가
+        p.increaseViewCount();
 
         ProductResponse pr = productMapper.toProductResponse(p);
 
@@ -315,5 +318,19 @@ public class ProductService {
         product.restore();
         System.out.println("DEBUG: Product restored, deletedAt set to NULL: " + product.getDeletedAt());
 
+    }
+
+    @Transactional(readOnly = true)
+    public List<ProductListResponse> findBestProducts(int limit) {
+        return productMapper.toProductListResponses(
+                productRepository.findBestProducts(limit)
+        );
+    }
+
+    @Transactional(readOnly = true)
+    public List<ProductListResponse> findNewProducts(int limit) {
+        return productMapper.toProductListResponses(
+                productRepository.findNewProducts(limit)
+        );
     }
 }

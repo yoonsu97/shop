@@ -1,34 +1,55 @@
+/* =============================
+   MAIN LAYOUT
+============================= */
+
 .main-container {
     width: 1200px;
     margin: 30px auto;
     min-height: 68vh;
 }
 
+/* =============================
+   MAIN BANNER
+============================= */
+
 .main-banner img {
     width: 100%;
     border-radius: 12px;
 }
 
-.category-section .category-box {
-    display: flex;
-    gap: 20px;
-    margin-top: 25px;
-}
-
-.category-box .category {
-    padding: 10px 20px;
-    background: #f1f1f1;
-    border-radius: 8px;
-    cursor: pointer;
-}
+/* =============================
+   RECOMMEND SECTION
+============================= */
 
 .recommend-section {
     margin-top: 40px;
 }
 
-.recommend-section h2 {
+.section-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
     margin-bottom: 20px;
 }
+
+.section-header h2 {
+    font-size: 22px;
+    font-weight: 700;
+}
+
+.more-link {
+    font-size: 14px;
+    color: #666;
+    text-decoration: none;
+}
+
+.more-link:hover {
+    text-decoration: underline;
+}
+
+/* =============================
+   PRODUCT GRID (FIXED 4)
+============================= */
 
 .product-grid {
     display: grid;
@@ -36,27 +57,64 @@
     gap: 25px;
 }
 
+/* =============================
+   PRODUCT CARD
+============================= */
+
 .product-card {
-    padding: 15px;
-    background: #fff;
-    border-radius: 12px;
-    box-shadow: 0 2px 8px rgba(0,0,0,0.08);
-    text-align: center;
+    padding: 0;
+    background: transparent;
+    border-radius: 0;
+    box-shadow: none;
+    text-align: left;
 }
+
+/* =============================
+   PRODUCT IMAGE
+============================= */
 
 .product-card img {
     width: 100%;
-    border-radius: 10px;
+    aspect-ratio: 1 / 1;
+    object-fit: cover;
+    border-radius: 12px;
 }
 
+/* =============================
+   PRODUCT INFO
+============================= */
+
 .p-name {
-    margin-top: 10px;
-    font-size: 16px;
-    font-weight: 600;
+    margin-top: 12px;
+    font-size: 15px;
+    font-weight: 500;
+    color: #222;
 }
 
 .p-price {
-    margin-top: 5px;
-    color: #333;
-    font-weight: 700;
+    margin-top: 4px;
+    font-size: 14px;
+    font-weight: 600;
+    color: #111;
 }
+
+/* =============================
+   EMPTY STATE
+============================= */
+
+.empty-msg {
+    padding: 40px 0;
+    text-align: center;
+    font-size: 15px;
+    color: #888;
+}
+
+/* =============================
+   RECOMMEND BOX (SECTION CARD)
+============================= */
+
+.recommend-box {
+    background: #fff;   /* 배경과 동일 */
+    padding: 0;         /* 박스 느낌 제거 */
+}
+

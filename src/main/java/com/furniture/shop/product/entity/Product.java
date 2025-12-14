@@ -121,6 +121,11 @@ public class Product extends SoftDeleteEntity {
         this.productImages.clear();
     }
 
+    public void increaseViewCount() {
+        this.viewCount++;
+    }
+
+
     //연관편의메서드:양방향 연관관계 일관성 유지를 위한 양쪽 값 동시 설정, JPA 연관관계 동기화 보장
 //    public void addCategoryProduct(CategoryProduct categoryProduct) {
 //        this.categoryProducts.add(categoryProduct);
