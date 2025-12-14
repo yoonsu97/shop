@@ -12,62 +12,78 @@
 <!-- ==================== HEADER ==================== -->
 <div th:insert="~{fragments/header :: siteHeader}"></div>
 
-<!-- ==================== CATEGORY NAV (전역 카테고리) ==================== -->
+<!-- ==================== CATEGORY NAV ==================== -->
 <div th:insert="~{fragments/category-nav :: categoryNav}"></div>
-
 
 <!-- ==================== MAIN CONTENT ==================== -->
 <main class="main-container">
 
-    <!-- ======== 메인 대형 배너 ======== -->
+    <!-- ======== 메인 배너 ======== -->
     <section class="main-banner">
         <img src="/images/main02.jpg" alt="메인비주얼">
     </section>
 
-    <!-- ======== 카테고리 탭 (정적 → 지금은 필요 없음) ======== -->
-    <!-- 전역 category-nav가 있으므로 삭제 추천 -->
-    <!--
-    <section class="category-section">
-        <div class="category-box">
-            <a class="category">침대</a>
-            <a class="category">소파</a>
-            <a class="category">테이블</a>
-            <a class="category">의자</a>
-            <a class="category">수납장</a>
-        </div>
-    </section>
-    -->
-
-    <!-- ======== 추천 상품 섹션 ======== -->
+    <!-- ==================== 베스트 상품 ==================== -->
     <section class="recommend-section">
 
-        <h2>추천 상품</h2>
+        <div class="recommend-box">
 
-        <div class="product-grid">
-
-            <!-- ★ 더미 데이터 (나중에 실제 products 반복문으로 교체) -->
-            <div class="product-card">
-                <img src="/images/sample1.jpg" alt="상품 이미지"/>
-                <div class="p-name">샘플 상품명 1</div>
-                <div class="p-price">19,900원</div>
+            <div class="section-header">
+                <h2>베스트 상품</h2>
+                <a th:href="@{/products(sort='popular')}" class="more-link">더보기 →</a>
             </div>
 
-            <div class="product-card">
-                <img src="/images/sample2.jpg" alt="상품 이미지"/>
-                <div class="p-name">샘플 상품명 2</div>
-                <div class="p-price">29,900원</div>
+            <div th:if="${#lists.isEmpty(bestProducts)}" class="empty-msg">
+                상품 준비 중입니다.
             </div>
 
-            <div class="product-card">
-                <img src="/images/sample3.jpg" alt="상품 이미지"/>
-                <div class="p-name">샘플 상품명 3</div>
-                <div class="p-price">39,900원</div>
+            <div class="product-grid">
+                <div th:each="item : ${bestProducts}" class="product-card">
+
+                    <a th:href="@{'/products/' + ${item.id}}">
+                        <img th:src="${item.imageUrl != null ? item.imageUrl : '/images/no-image.png'}"
+                             alt="상품 이미지"/>
+                    </a>
+
+                    <div class="p-name" th:text="${item.name}">상품명</div>
+
+                    <div class="p-price"
+                         th:text="${#numbers.formatInteger(item.price, 3, 'COMMA')} + '원'">
+                        0원
+                    </div>
+
+                </div>
             </div>
 
-            <div class="product-card">
-                <img src="/images/sample4.jpg" alt="상품 이미지"/>
-                <div class="p-name">샘플 상품명 4</div>
-                <div class="p-price">59,900원</div>
+        </div>
+    </section>
+
+    <!-- ==================== 신상품 ==================== -->
+    <section class="recommend-section">
+
+        <div class="recommend-box">
+
+            <div class="section-header">
+                <h2>신상품</h2>
+                <a th:href="@{/products(sort='latest')}" class="more-link">더보기 →</a>
+            </div>
+
+            <div class="product-grid">
+                <div th:each="item : ${newProducts}" class="product-card">
+
+                    <a th:href="@{'/products/' + ${item.id}}">
+                        <img th:src="${item.imageUrl != null ? item.imageUrl : '/images/no-image.png'}"
+                             alt="상품 이미지"/>
+                    </a>
+
+                    <div class="p-name" th:text="${item.name}">상품명</div>
+
+                    <div class="p-price"
+                         th:text="${#numbers.formatInteger(item.price, 3, 'COMMA')} + '원'">
+                        0원
+                    </div>
+
+                </div>
             </div>
 
         </div>

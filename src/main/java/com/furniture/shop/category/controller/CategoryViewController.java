@@ -22,12 +22,15 @@ import java.util.List;
 @RequiredArgsConstructor
 @RequestMapping("/categories")
 public class CategoryViewController {
+    // TODO(UX): 상품이 0개인 카테고리를
+    // 사용자 네비에 노출할지 여부 정책 재검토 필요
+
 
     private final CategoryService categoryService;
     private final ProductService productService;
 
     /* ============= 카테고리별 상품 리스트 ============= */
-    @GetMapping("/{categoryId}")
+    @GetMapping("/{categoryId}/products")
     public String categoryProducts(
             @PathVariable Long categoryId,
             @PageableDefault(size = 20) Pageable pageable,
@@ -94,6 +97,12 @@ public class CategoryViewController {
         model.addAttribute("sort", sort);
 
         return "category/category-list";
+    }
+
+    /* ============= 기존 경로 유지용 redirect ============= */
+    @GetMapping("/{categoryId}")
+    public String categoryRedirect(@PathVariable Long categoryId) {
+        return "redirect:/categories/" + categoryId + "/products";
     }
 
 

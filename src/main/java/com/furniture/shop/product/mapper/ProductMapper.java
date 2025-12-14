@@ -66,6 +66,14 @@ public interface ProductMapper {
         return products.map(this::toListResponse);
     }
 
+    // List → ListResponse 메인페이지 활용용도
+    default List<ProductListResponse> toProductListResponses(List<Product> products) {
+        if (products == null) return Collections.emptyList();
+        return products.stream()
+                .map(this::toListResponse)
+                .collect(Collectors.toList());
+    }
+
 
     InventoryResponse toInventoryResponse(Inventory inventory);
 

@@ -12,10 +12,24 @@ import org.springframework.web.bind.annotation.RequestParam;
 @RequiredArgsConstructor
 public class MainPageController {
     private final CategoryService categoryService;
+    private final ProductService productService;
+
 
     @GetMapping("/")
     public String home(Model model) {
-        model.addAttribute("categories", categoryService.getCategoryTree());
+
+        // 전역 네비용 대분류
+        model.addAttribute("globalMainCategories",
+                categoryService.getVisibleMainCategories());
+
+        // 베스트 상품 (인기순 4개)
+        model.addAttribute("bestProducts",
+                productService.findBestProducts(4));
+
+        // 신상품 (최신순 4개)
+        model.addAttribute("newProducts",
+                productService.findNewProducts(4));
+
         return "main";
     }
 //
