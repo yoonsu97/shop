@@ -1,8 +1,9 @@
 package com.furniture.shop.order.mapper;
 
 import com.furniture.shop.order.dto.request.OrderCreateRequest;
+import com.furniture.shop.order.dto.response.OrderAdminResponse;
 import com.furniture.shop.order.dto.response.OrderItemResponse;
-import com.furniture.shop.order.dto.response.OrderListResponse;
+import com.furniture.shop.order.dto.response.OrderAdminResponse;
 import com.furniture.shop.order.dto.response.OrderResponse;
 import com.furniture.shop.order.entity.OrderItem;
 import com.furniture.shop.order.entity.Orders;
@@ -43,7 +44,7 @@ public interface OrderMapper {
     @Mapping(target = "memberEmail", source = "member.email")
     @Mapping(target = "totalPrice", source = "finalPrice")
     @Mapping(target = "status", source = "status")
-    OrderListResponse toOrderListResponse(Orders orders);
+    OrderAdminResponse toOrderListResponse(Orders orders);
 
     // 첫번째 상품명 추출
     default String getFirstItemName(Orders order) {

@@ -7,7 +7,7 @@ import lombok.Setter;
 import java.time.LocalDateTime;
 
 @Getter @Setter
-public class OrderListResponse {
+public class OrderAdminResponse {
 
     private Long id;
     private String memberEmail;

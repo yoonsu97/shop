@@ -5,13 +5,12 @@ import com.furniture.shop.cart.entity.CartItem;
 import com.furniture.shop.cart.repository.CartRepository;
 import com.furniture.shop.cart.service.CartService;
 import com.furniture.shop.global.security.util.SecurityUtil;
-import com.furniture.shop.global.vo.Address;
 import com.furniture.shop.member.entity.Member;
 import com.furniture.shop.member.repository.MemberRepository;
 import com.furniture.shop.order.dto.request.OrderCreateRequest;
 import com.furniture.shop.order.dto.request.OrderItemRequest;
 import com.furniture.shop.order.dto.request.OrderSearchCondition;
-import com.furniture.shop.order.dto.response.OrderListResponse;
+import com.furniture.shop.order.dto.response.OrderAdminResponse;
 import com.furniture.shop.order.dto.response.OrderResponse;
 import com.furniture.shop.order.entity.Delivery;
 import com.furniture.shop.order.entity.OrderItem;
@@ -258,7 +257,7 @@ public class OrderService {
 
     //마이페이지 - 주문 목록 조회
     @Transactional(readOnly = true)
-    public Page<OrderListResponse> getMyOrders(Long memberId, Pageable pageable) {
+    public Page<OrderAdminResponse> getMyOrders(Long memberId, Pageable pageable) {
 
         return orderRepository.findByMemberIdOrderByIdDesc(memberId, pageable)
                 .map(orderMapper::toOrderListResponse);
@@ -308,7 +307,7 @@ public class OrderService {
     // ----------------------관리자 ---------------------------------------------------------------//
 
     @Transactional(readOnly = true)
-    public Page<OrderListResponse> getAllOrdersForAdmin(Pageable pageable) {
+    public Page<OrderAdminResponse> getAllOrdersForAdmin(Pageable pageable) {
         return orderRepository.findAllByOrderByIdDesc(pageable)
                 .map(orderMapper::toOrderListResponse);
     }
@@ -334,7 +333,7 @@ public class OrderService {
         }
     }
 
-    public Page<OrderListResponse> searchOrders(OrderSearchCondition condition, Pageable pageable) {
+    public Page<OrderAdminResponse> searchOrders(OrderSearchCondition condition, Pageable pageable) {
         return orderRepository.searchOrders(condition, pageable);
     }
 }
