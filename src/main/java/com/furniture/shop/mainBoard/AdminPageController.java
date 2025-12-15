@@ -1,15 +1,11 @@
 package com.furniture.shop.mainBoard;
 
-import com.furniture.shop.visitor.entity.Visitor;
-import com.furniture.shop.visitor.service.VisitorService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 
-import java.util.List;
-import java.util.Map;
 
 @Controller
 @RequestMapping("/admin")

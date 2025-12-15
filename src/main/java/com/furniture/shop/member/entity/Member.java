@@ -1,14 +1,10 @@
 package com.furniture.shop.member.entity;
 
-import com.furniture.shop.global.common.entity.BaseTimeEntity;
 import com.furniture.shop.global.common.entity.SoftDeleteEntity;
 import com.furniture.shop.global.common.exception.CustomException;
 import jakarta.persistence.*;
 import lombok.*;
 import org.springframework.security.crypto.password.PasswordEncoder;
-
-import java.io.Serializable;
-import java.time.LocalDateTime;
 
 import static com.furniture.shop.global.common.exception.ErrorCode.INVALID_PASSWORD;
 import static com.furniture.shop.global.common.exception.ErrorCode.SAME_PASSWORD;

@@ -1,7 +1,6 @@
 package com.furniture.shop.category.entity;
 
 import com.furniture.shop.global.common.entity.BaseTimeEntity;
-import com.furniture.shop.global.common.entity.SoftDeleteEntity;
 import com.furniture.shop.product.entity.Product;
 import jakarta.persistence.*;
 import lombok.Getter;

@@ -1,7 +1,6 @@
 package com.furniture.shop.member.controller;
 
 import com.furniture.shop.member.dto.response.MemberResponseDto;
-import com.furniture.shop.member.entity.Member;
 import com.furniture.shop.member.service.MemberService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;

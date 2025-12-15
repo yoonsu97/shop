@@ -1,6 +1,5 @@
 package com.furniture.shop.global.config;
 
-import com.furniture.shop.category.entity.Category;
 import com.furniture.shop.category.repository.CategoryRepository;
 import com.furniture.shop.member.entity.Member;
 import com.furniture.shop.member.entity.MemberGrade;
@@ -8,14 +7,12 @@ import com.furniture.shop.member.entity.MemberRole;
 import com.furniture.shop.member.repository.MemberRepository;
 import com.furniture.shop.payment.entity.PaymentMethod;
 import com.furniture.shop.payment.repository.PaymentMethodRepository;
-import com.furniture.shop.product.entity.Product;
 import com.furniture.shop.product.repository.ProductRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 
-import java.util.List;
 
 @Component
 @RequiredArgsConstructor

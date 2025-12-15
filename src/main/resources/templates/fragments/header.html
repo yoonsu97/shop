@@ -5,8 +5,8 @@
         </div>
 
         <!-- 관리자 페이지가 아닐 때만 검색창 표시 -->
-        <form th:if="${!isAdminPage}"
-              th:action="@{/products/search}" method="get"
+        <form th:action="@{/products/search}"
+              method="get"
               class="header-search-box">
             <input type="text" name="keyword" placeholder="검색어를 입력하세요" />
             <button type="submit" class="search-button">
