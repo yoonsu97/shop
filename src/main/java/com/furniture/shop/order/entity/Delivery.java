@@ -36,8 +36,6 @@ public class Delivery extends BaseTimeEntity {
         order.setDelivery(this);
     }
 
-
-
     public void markAsShipped(String trackingNumber, String carrier) {
         this.status = DeliveryStatus.SHIPPING;
         this.trackingNumber = trackingNumber;
@@ -47,7 +45,4 @@ public class Delivery extends BaseTimeEntity {
     public void markAsDelivered() {
         this.status = DeliveryStatus.DELIVERED;
     }
-//    public void setOrder(Orders orders) {                               //단방향 매핑이라 딱히 필요 x
-//        this.orders = orders;
-//    }
 }

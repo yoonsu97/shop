@@ -53,7 +53,6 @@ public class OrderService {
         Member member = memberRepository.findById(memberId)
                 .orElseThrow(() -> new IllegalArgumentException("회원 정보를 찾을 수 없습니다."));
 
-//        Address address = request.getAddress();
         Orders order = new Orders(
                 member,
                 request.getAddress(),
@@ -64,7 +63,6 @@ public class OrderService {
 //        order.setOrderDate(LocalDateTime.now());
 
         //  주문 상품 생성
-        // 4) 장바구니 조회
         Cart cart = cartService.getCart(memberId);
 
         List<CartItem> cartItems = cart.getItems();
@@ -72,7 +70,7 @@ public class OrderService {
             throw new IllegalArgumentException("장바구니에 상품이 없습니다.");
         }
 
-        // 5) CartItem → OrderItem 변환
+        //  CartItem → OrderItem 변환
         for (CartItem cartItem : cartItems) {
             Inventory inventory = cartItem.getInventory();
 //            inventory.decreaseStock(cartItem.getQuantity()); // PG 사 연결하면서 재고차감 시점 변경됨
@@ -91,7 +89,6 @@ public class OrderService {
         }
         order.updatePrice();
         orderRepository.save(order);
-        // 8) 배송 엔티티 생성 (status=PREPARING)
         Delivery delivery = new Delivery(order);
         deliveryRepository.save(delivery);
 
@@ -124,12 +121,12 @@ public class OrderService {
 
             Inventory inventory = item.getInventory();
 
-            // 🔥 재고 검증 추가
+            // 재고 검증 추가
             if (item.getQuantity() > inventory.getOptQuantity()) {
                 throw new IllegalArgumentException("재고 부족으로 주문할 수 없습니다.");
             }
 
-            // 🔥 재고 감소(PG 이후 차감할 거면 제거)
+            // 재고 감소(PG 이후 차감할 거면 제거)
             inventory.decreaseStock(item.getQuantity());
 
             OrderItem orderItem = new OrderItem(
@@ -150,7 +147,7 @@ public class OrderService {
         Delivery delivery = new Delivery(order);
         deliveryRepository.save(delivery);
 
-        // 🔥 선택된 항목만 장바구니에서 삭제
+        // 선택된 항목만 장바구니에서 삭제
 //        cartService.removeSelectedItems(memberId, itemIds);
 
         return order.getId();
@@ -355,9 +352,6 @@ public class OrderService {
 //    }
 //}
 //
-//
-//
-//
 //@Transactional
 //public void deletePost(Long postId, Long userId, Collection<? extends GrantedAuthority> authorities) {
 //
@@ -375,7 +369,7 @@ public class OrderService {
 //
 //    postRepository.delete(post);
 //}
-//--------
+//
 //@Service
 //@RequiredArgsConstructor
 //@Transactional(readOnly = true) // 기본은 읽기 전용으로 성능 최적화

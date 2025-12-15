@@ -25,7 +25,6 @@ public class Orders extends BaseTimeEntity {
     @JoinColumn(name = "member_id", nullable = false)
     private Member member;
 
-
     // 옵션 조합 SKU의 묶음
     @OneToMany(mappedBy = "order", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<OrderItem> orderItems = new ArrayList<>();
@@ -62,21 +61,15 @@ public class Orders extends BaseTimeEntity {
         this.receiverPhone = receiverPhone;
         this.orderDate = LocalDateTime.now();
     }
-//    public void setOrderDate(LocalDateTime orderDate) {
-//        this.orderDate = orderDate;
-//    }
+
     public static Orders create(Member member, Address address, String receiverName, String receiverPhone) {
         return new Orders(member, address, receiverName, receiverPhone);
     }
-    public void setDelivery(Delivery delivery) {
-        this.delivery = delivery;
-    }
-    // 주문 상태 변경
+
     public void changeStatus(OrderStatus status) {
         this.status = status;
     }
 
-    // 연관 관계
     public void addOrderItem(OrderItem orderItem) {
         this.orderItems.add(orderItem);
         orderItem.assignOrder(this);
@@ -89,9 +82,6 @@ public class Orders extends BaseTimeEntity {
 
         this.finalPrice = this.totalItemPrice; // 쿠폰이 없다면 동일
     }
-    public void setPaymentMethod(PaymentMethod paymentMethod) {
-        this.paymentMethod = paymentMethod;
-    }
 
     public void cancelByPayment() {
         this.status = OrderStatus.CANCELED;
@@ -101,17 +91,20 @@ public class Orders extends BaseTimeEntity {
         this.status = OrderStatus.CANCELED;
     }
 
-    public void setDeliveryFee(int deliveryFee) {
-        this.deliveryFee = deliveryFee;
-    }
 
     public void calculateFinalPrice() {
         this.finalPrice = this.totalItemPrice + this.deliveryFee;
     }
-//    // 총 상품 금액
-//    public int getTotalPrice() {
-//        return orderItems.stream()
-//                .mapToInt(item -> item.getOrderPrice() * item.getQuantity())
-//                .sum();
-//    }
+
+    public void setPaymentMethod(PaymentMethod paymentMethod) {
+        this.paymentMethod = paymentMethod;
+    }
+
+    public void setDeliveryFee(int deliveryFee) {
+        this.deliveryFee = deliveryFee;
+    }
+
+    public void setDelivery(Delivery delivery) {
+        this.delivery = delivery;
+    }
 }
