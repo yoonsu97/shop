@@ -1,7 +1,6 @@
 package com.furniture.shop.global.security.dto;
 
 import com.furniture.shop.member.entity.Member;
-import com.furniture.shop.member.entity.MemberGrade;
 import com.furniture.shop.member.entity.MemberRole;
 import lombok.Getter;
 

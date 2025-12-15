@@ -1,17 +1,10 @@
 package com.furniture.shop.member.service;
 
-import com.furniture.shop.global.auth.entity.RefreshToken;
-//import com.furniture.shop.global.auth.jwt.JwtProvider;
-import com.furniture.shop.global.auth.repository.RefreshTokenRepository;
-//import com.furniture.shop.global.common.exception.CustomException;
-//import com.furniture.shop.global.auth.util.RefreshTokenHashUtil;
 import com.furniture.shop.global.common.exception.*;
 import com.furniture.shop.global.vo.Address;
-import com.furniture.shop.member.dto.request.LoginRequestDto;
 import com.furniture.shop.member.dto.request.SignupRequestDto;
 import com.furniture.shop.member.dto.request.UpdateMemberRequestDto;
 import com.furniture.shop.member.dto.request.UpdatePasswordRequestDto;
-import com.furniture.shop.member.dto.response.LoginResponseDto;
 import com.furniture.shop.member.dto.response.MemberResponseDto;
 import com.furniture.shop.member.dto.response.SignupResponseDto;
 import com.furniture.shop.member.entity.Member;
@@ -26,13 +19,11 @@ import com.furniture.shop.security.CustomUserDetails;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.security.core.context.SecurityContextHolder;
-import org.springframework.security.core.parameters.P;
 import org.springframework.transaction.annotation.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
-import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;

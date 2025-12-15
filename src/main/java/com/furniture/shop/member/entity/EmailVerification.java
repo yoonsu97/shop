@@ -4,8 +4,6 @@ import com.furniture.shop.global.common.entity.BaseTimeEntity;
 import jakarta.persistence.*;
 import lombok.*;
 
-
-import java.time.LocalDate;
 import java.time.LocalDateTime;
 
 @Getter

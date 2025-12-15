@@ -1,0 +1,46 @@
+<header th:fragment="siteHeader">
+    <div class="header-container">
+        <div class="prefix">
+            <h1><a th:href="@{/}"><img src="/images/icon/logo2.png" alt="로고"></a></h1>
+        </div>
+
+        <div class="suffix">
+            <ul>
+                <!-- 비로그인 -->
+                <li th:if="${#authentication.principal == 'anonymousUser'}">
+                    <a th:href="@{/auth/login}">로그인</a>
+                </li>
+                <li th:if="${#authentication.principal == 'anonymousUser'}">
+                    <a th:href="@{/auth/login}">장바구니</a>
+                </li>
+
+                <!-- 로그인 사용자 -->
+                <li th:if="${#authentication.principal != 'anonymousUser'}
+                            and ${!#authorization.expression('hasRole(''ADMIN'')')}">
+                    <a th:href="@{/mypage}">
+                        <span th:text="${#authentication.name}"></span> 님
+                    </a>
+                </li>
+                <li th:if="${#authentication.principal != 'anonymousUser'}
+                            and ${!#authorization.expression('hasRole(''ADMIN'')')}">
+                    <a th:href="@{/cart}">장바구니</a>
+                </li>
+
+                <!-- 관리자 -->
+                <li th:if="${#authorization.expression('hasRole(''ADMIN'')')}">
+                    <a th:href="@{/admin}">
+                        <span th:text="${#authentication.name}"></span>
+                    </a>
+                </li>
+
+                <!-- 로그아웃 -->
+                <li th:if="${#authentication.principal != 'anonymousUser'}">
+                    <form th:action="@{/logout}" method="post">
+                        <button type="submit">로그아웃</button>
+                    </form>
+                </li>
+            </ul>
+        </div>
+    </div>
+</header>
+
