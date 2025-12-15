@@ -13,6 +13,7 @@ public class AddressRequestDto {
     private String zipcode;
     private String address1;
     private String address2;
+    private String phone;
 
     private boolean setAsDefault; // 기본배송지로 설정
 }

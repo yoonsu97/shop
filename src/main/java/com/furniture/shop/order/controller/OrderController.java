@@ -4,6 +4,8 @@ import com.furniture.shop.cart.entity.Cart;
 import com.furniture.shop.cart.entity.CartItem;
 import com.furniture.shop.cart.service.CartService;
 import com.furniture.shop.global.vo.Address;
+import com.furniture.shop.member.entity.MemberAddress;
+import com.furniture.shop.member.service.MemberService;
 import com.furniture.shop.order.dto.request.OrderCreateRequest;
 import com.furniture.shop.order.dto.response.OrderListResponse;
 import com.furniture.shop.order.dto.response.OrderResponse;
@@ -35,6 +37,7 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.Collection;
 import java.util.List;
+import java.util.Optional;
 
 @Slf4j
 @Controller
@@ -46,6 +49,7 @@ public class OrderController {
     private final CartService cartService;
     private final PaymentService paymentService;
     private final InventoryRepository inventoryRepository;
+    private final MemberService memberService;
 
 
     /* ============= 주문 생성 폼 페이지 ============= */
@@ -96,6 +100,24 @@ public class OrderController {
 
         OrderCreateRequest req = new OrderCreateRequest();
         req.setAddress(new Address());
+
+        // ⭐ 기본 배송지 조회
+        Optional<MemberAddress> defaultAddressOpt =
+                memberService.getDefaultAddress();
+
+        defaultAddressOpt.ifPresent(defaultAddress -> {
+            Address addr = new Address();
+
+            addr.setZipcode(defaultAddress.getAddress().getZipcode());
+            addr.setAddress1(defaultAddress.getAddress().getAddress1());
+            addr.setAddress2(defaultAddress.getAddress().getAddress2());
+            addr.setPhone(defaultAddress.getAddress().getPhone());
+
+            // 주문 쪽에서 수령인 따로 쓰고 있으면
+            // req.setReceiver(defaultAddress.getRecipient());
+
+            req.setAddress(addr);
+        });
 
         model.addAttribute("orderCreateRequest", req);
         model.addAttribute("cartItems", items);
