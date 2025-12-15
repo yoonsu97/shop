@@ -45,14 +45,10 @@ public class OrderRepositoryCustomImpl implements OrderRepositoryCustom {
                                 )
                         );
 
-        // =========================
         // 동적 검색 조건
-        // =========================
         BooleanBuilder builder = createSearchCondition(condition);
 
-        // =========================
         // 정렬 조건
-        // =========================
         OrderSpecifier<?> orderSpecifier = orders.orderDate.desc();
 
         if ("status".equals(condition.getSort())) {
@@ -61,9 +57,7 @@ public class OrderRepositoryCustomImpl implements OrderRepositoryCustom {
             orderSpecifier = orders.finalPrice.desc();
         }
 
-        // =========================
         // 결과 조회
-        // =========================
         List<OrderListResponse> content = jpaQueryFactory
                 .select(Projections.fields(
                         OrderListResponse.class,
