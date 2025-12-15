@@ -120,7 +120,6 @@ public class MemberService {
     }
 
     // 관리자 회원 수정(CS 대비용. 사용자가 직접 바꿔달라고 한 경우 추후 사용할 수도 있기에 일단 넣어둠)
-    @Transactional
     public void updateMember(Long memberId, UpdateMemberRequestDto dto) {
 
         Member member = memberRepository.findById(memberId)
@@ -148,7 +147,6 @@ public class MemberService {
     }
 
     // 비밀번호 수정
-    @Transactional
     public void updatePassword(Long memberId, UpdatePasswordRequestDto dto) {
 
         Member member = memberRepository.findById(memberId)
@@ -167,7 +165,6 @@ public class MemberService {
         member.updatePassword(passwordEncoder.encode(dto.getNewPassword()));
     }
 
-    @Transactional
     public String resetPassword(String email) {
         Member member = memberRepository.findByEmail(email)
                 .orElseThrow(() -> new CustomException(MEMBER_NOT_FOUND));
@@ -214,7 +211,6 @@ public class MemberService {
 
 
     // 사용자 닉네임 변경 기능 (마이페이지)
-    @Transactional
     public void updateMyNickname(String nickname) {
 
         Member member = getCurrentMember();
@@ -237,7 +233,6 @@ public class MemberService {
     }
 
     // 사용자 비밀번호 변경 기능 (마이페이지)
-    @Transactional
     public void updateMyPassword(UpdatePasswordRequestDto dto) {
 
         Member member = getCurrentMember();
@@ -251,7 +246,6 @@ public class MemberService {
         member.changePassword(dto.getCurrentPassword(), dto.getNewPassword(), passwordEncoder);
     }
 
-    @Transactional
     public void updateNickname(String newNickname) {
 
         Member member = getCurrentMember();
@@ -289,7 +283,6 @@ public class MemberService {
     }
 
     // 배송지 등록
-    @Transactional
     public void addAddress(String recipient, Address address, boolean setAsDefault) {
 
         Member member = getCurrentMember();
@@ -322,7 +315,6 @@ public class MemberService {
     }
 
     // 배송지 수정
-    @Transactional
     public void updateAddress(Long addressId,
                               String recipient,
                               Address address,
@@ -350,7 +342,6 @@ public class MemberService {
 
 
     // 배송지 삭제
-    @Transactional
     public void deleteAddress(Long addressId) {
 
         Member member = getCurrentMember();
@@ -374,7 +365,6 @@ public class MemberService {
     }
 
     // 기본 배송지 설정
-    @Transactional
     public void setDefaultAddress(Long addressId) {
 
         Member member = getCurrentMember();
