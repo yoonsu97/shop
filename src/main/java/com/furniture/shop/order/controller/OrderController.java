@@ -2,6 +2,8 @@ package com.furniture.shop.order.controller;
 
 import com.furniture.shop.cart.entity.CartItem;
 import com.furniture.shop.cart.service.CartService;
+import com.furniture.shop.global.common.exception.CustomException;
+import com.furniture.shop.global.common.exception.ErrorCode;
 import com.furniture.shop.global.vo.Address;
 import com.furniture.shop.member.entity.MemberAddress;
 import com.furniture.shop.member.service.MemberService;
@@ -66,12 +68,12 @@ public class OrderController {
                 if (itemIds != null && !itemIds.isEmpty()) {
                     inventoryId = itemIds.get(0); // fallback
                 } else {
-                    throw new IllegalArgumentException("direct 구매인데 inventoryId가 없습니다.");
+                    throw new CustomException(ErrorCode.DIRECT_PURCHASE_INVENTORY_REQUIRED);
                 }
             }
 
             Inventory inv = inventoryRepository.findById(inventoryId)
-                    .orElseThrow(() -> new IllegalArgumentException("상품 옵션을 찾을 수 없습니다."));
+                    .orElseThrow(() -> new CustomException(ErrorCode.INVENTORY_NOT_FOUND));
 
             Product product = inv.getProduct();
             int quantity = (qty != null ? qty : 1);
@@ -191,7 +193,7 @@ public class OrderController {
             int qty = request.getItems().get(0).getQuantity();
 
             Inventory inv = inventoryRepository.findById(invId)
-                    .orElseThrow(() -> new IllegalArgumentException("상품 옵션을 찾을 수 없습니다."));
+                    .orElseThrow(() -> new CustomException(ErrorCode.INVENTORY_NOT_FOUND));
             Product product = inv.getProduct();
             // 바로구매에서는 장바구니 아이템을 불러오지 않음 → temp item 생성
             CartItem temp = CartItem.createCartItem(

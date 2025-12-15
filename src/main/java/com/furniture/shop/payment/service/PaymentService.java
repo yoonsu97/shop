@@ -3,6 +3,8 @@ package com.furniture.shop.payment.service;
 import com.furniture.shop.cart.entity.Cart;
 import com.furniture.shop.cart.repository.CartRepository;
 import com.furniture.shop.cart.service.CartService;
+import com.furniture.shop.global.common.exception.CustomException;
+import com.furniture.shop.global.common.exception.ErrorCode;
 import com.furniture.shop.member.entity.Member;
 import com.furniture.shop.member.entity.MemberGrade;
 import com.furniture.shop.order.entity.OrderItem;
@@ -40,7 +42,7 @@ public class PaymentService {
         return paymentRepository.findByOrder(order)
                 .orElseGet(() -> {
                     PaymentMethod method = paymentMethodRepository.findByCode(methodCode)
-                            .orElseThrow(() -> new IllegalArgumentException("결제수단 없음: " + methodCode));
+                            .orElseThrow(() -> new CustomException(ErrorCode.PAYMENT_METHOD_REQUIRED));
 
                     Payment payment = Payment.createPayment(order, method);
                     return paymentRepository.save(payment);
@@ -51,7 +53,7 @@ public class PaymentService {
     public void approvePayment(Long paymentId, String pgKey) {
 
         Payment payment = paymentRepository.findById(paymentId)
-                .orElseThrow(() -> new IllegalArgumentException("결제 정보 없음"));
+                .orElseThrow(() -> new CustomException(ErrorCode.PAYMENT_NOT_FOUND));
 
         if (payment.getPaymentStatus() == PaymentStatus.SUCCESS) return;
 
@@ -91,7 +93,7 @@ public class PaymentService {
     public void cancelPayment(Long orderId) {
 
         Payment payment = paymentRepository.findByOrderId(orderId)
-                .orElseThrow(() -> new IllegalArgumentException("결제 정보를 찾을 수 없습니다."));
+                .orElseThrow(() -> new CustomException(ErrorCode.PAYMENT_NOT_FOUND));
 
         payment.setPaymentStatus(PaymentStatus.CANCELED);
         payment.setCancelledAt(LocalDateTime.now());
@@ -103,7 +105,7 @@ public class PaymentService {
     @Transactional(readOnly = true)
     public Payment getPaymentByOrderId(Long orderId) {
         return paymentRepository.findByOrderId(orderId)
-                .orElseThrow(() -> new IllegalArgumentException("결제 정보 없음"));
+                .orElseThrow(() -> new CustomException(ErrorCode.PAYMENT_NOT_FOUND));
     }
 
     private void updateMemberGrade(Orders order) {
