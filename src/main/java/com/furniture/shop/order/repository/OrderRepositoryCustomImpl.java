@@ -1,7 +1,7 @@
 package com.furniture.shop.order.repository;
 
 import com.furniture.shop.order.dto.request.OrderSearchCondition;
-import com.furniture.shop.order.dto.response.OrderListResponse;
+import com.furniture.shop.order.dto.response.OrderAdminResponse;
 import com.furniture.shop.order.entity.OrderStatus;
 import com.furniture.shop.order.entity.QOrderItem;
 import com.furniture.shop.order.entity.QOrders;
@@ -28,7 +28,7 @@ public class OrderRepositoryCustomImpl implements OrderRepositoryCustom {
     private final JPAQueryFactory jpaQueryFactory;
 
     @Override
-    public Page<OrderListResponse> searchOrders(OrderSearchCondition condition, Pageable pageable) {
+    public Page<OrderAdminResponse> searchOrders(OrderSearchCondition condition, Pageable pageable) {
 
         QOrders orders = QOrders.orders;
         QOrderItem oi = QOrderItem.orderItem;
@@ -58,9 +58,9 @@ public class OrderRepositoryCustomImpl implements OrderRepositoryCustom {
         }
 
         // 결과 조회
-        List<OrderListResponse> content = jpaQueryFactory
+        List<OrderAdminResponse> content = jpaQueryFactory
                 .select(Projections.fields(
-                        OrderListResponse.class,
+                        OrderAdminResponse.class,
                         orders.id,
                         orders.orderDate,
                         orders.finalPrice.as("totalPrice"),

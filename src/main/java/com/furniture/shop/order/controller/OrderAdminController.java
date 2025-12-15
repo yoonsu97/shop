@@ -1,7 +1,7 @@
 package com.furniture.shop.order.controller;
 
 import com.furniture.shop.order.dto.request.OrderSearchCondition;
-import com.furniture.shop.order.dto.response.OrderListResponse;
+import com.furniture.shop.order.dto.response.OrderAdminResponse;
 import com.furniture.shop.order.dto.response.OrderResponse;
 import com.furniture.shop.order.entity.OrderStatus;
 import com.furniture.shop.order.service.OrderService;
@@ -31,13 +31,13 @@ public class OrderAdminController {
     @GetMapping
     public String searchOrders(
             @ModelAttribute OrderSearchCondition condition,
-            @PageableDefault(size = 10) Pageable pageable,
+            Pageable pageable,
             Model model) {
 
-        Page<OrderListResponse> orders = orderService.searchOrders(condition, pageable);
+        Page<OrderAdminResponse> orders = orderService.searchOrders(condition, pageable);
 
         model.addAttribute("orders", orders);
-        model.addAttribute("condition", condition);
+        model.addAttribute("condition", condition);  // 여기랑 37번 주석?
 
         return "order/admin/order-list";
     }
