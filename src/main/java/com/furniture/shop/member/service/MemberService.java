@@ -286,7 +286,8 @@ public class MemberService {
     @Transactional(readOnly = true)
     public List<MemberAddress> getMyAddresses() {
         Member member = getCurrentMember();
-        return memberAddressRepository.findByMember(member);
+        return memberAddressRepository
+                .findByMemberOrderByIsDefaultDescCreatedAtDesc(member);
     }
 
     // 기본 배송지 조회
@@ -298,18 +299,32 @@ public class MemberService {
 
     // 배송지 등록
     @Transactional
-    public void addAddress(String recipient, Address address) {
+    public void addAddress(String recipient, Address address, boolean setAsDefault) {
 
         Member member = getCurrentMember();
 
-        // 기존 기본 배송지 여부 확인
-        boolean hasDefault = memberAddressRepository.existsByMemberAndIsDefaultTrue(member);
+        // 주소 개수 제한
+        long count = memberAddressRepository.countByMember(member);
+        if (count >= 5) {
+            throw new CustomException(ADDRESS_LIMIT_EXCEEDED);
+        }
 
+        // 첫 주소면 무조건 기본배송지
+        boolean isFirstAddress = (count == 0);
+
+        boolean makeDefault = isFirstAddress || setAsDefault;
+
+        // 기본배송지로 설정할 경우 기존 기본배송지 전부 해제
+        if (makeDefault) {
+            memberAddressRepository.clearDefaultByMember(member);
+        }
+
+        // 주소 저장
         MemberAddress newAddress = MemberAddress.builder()
                 .member(member)
                 .recipient(recipient)
                 .address(address)
-                .isDefault(!hasDefault) // 첫 주소면 자동 기본설정
+                .isDefault(makeDefault) // 첫 주소면 자동 기본설정
                 .build();
 
         memberAddressRepository.save(newAddress);
@@ -317,16 +332,31 @@ public class MemberService {
 
     // 배송지 수정
     @Transactional
-    public void updateAddress(Long addressId, String recipient, Address address) {
+    public void updateAddress(Long addressId,
+                              String recipient,
+                              Address address,
+                              boolean setAsDefault) {
 
         Member member = getCurrentMember();
 
         MemberAddress addr = memberAddressRepository.findByIdAndMember(addressId, member)
                 .orElseThrow(() -> new CustomException(ADDRESS_NOT_FOUND));
 
-        // VO 전체 교체 (update 메서드 만들어도 됨)
+        // 1. 주소 / 수령인 수정
         addr.update(recipient, address);
+
+        // 2. 기본 배송지로 설정 요청이 있는 경우만 처리
+        if (setAsDefault && !addr.isDefault()) {
+
+            // 기존 기본 배송지 해제
+            memberAddressRepository.findByMemberAndIsDefaultTrue(member)
+                    .ifPresent(a -> a.setDefault(false));
+
+            // 현재 주소를 기본 배송지로 설정
+            addr.setDefault(true);
+        }
     }
+
 
     // 배송지 삭제
     @Transactional
@@ -343,10 +373,11 @@ public class MemberService {
 
         // 기본 배송지 삭제 시 → 다른 배송지 중 하나를 기본으로 설정
         if (wasDefault) {
-            List<MemberAddress> others = memberAddressRepository.findByMember(member);
+            List<MemberAddress> others = memberAddressRepository.findByMemberOrderByIsDefaultDescCreatedAtDesc(member);
 
             if (!others.isEmpty()) {
-                others.get(0).setDefault(true);
+                MemberAddress nextDefault = others.get(0);
+                nextDefault.setDefault(true);
             }
         }
     }
@@ -360,6 +391,11 @@ public class MemberService {
         MemberAddress addr = memberAddressRepository.findByIdAndMember(addressId, member)
                 .orElseThrow(() -> new CustomException(ADDRESS_NOT_FOUND));
 
+
+        // 이미 기본 배송지면 아무 것도 하지 않음
+        if (addr.isDefault()) {
+            return;
+        }
         // 기존 기본 배송지 해제
         memberAddressRepository.findByMemberAndIsDefaultTrue(member)
                 .ifPresent(a -> a.setDefault(false));

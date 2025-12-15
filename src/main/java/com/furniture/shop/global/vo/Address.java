@@ -23,9 +23,13 @@ public class Address {
     @NotBlank(message = "상세 주소를 입력해주세요.")
     private String address2;
 
-    public Address(String zipcode, String address1, String address2) {
+    @Column(length = 20)
+    private String phone;
+
+
+    /*public Address(String zipcode, String address1, String address2) {
         this.zipcode = zipcode;
         this.address1 = address1;
         this.address2 = address2;
-    }
+    }*/
 }

@@ -27,21 +27,41 @@ public class MemberAddressController {
 
     @PostMapping
     public ResponseEntity<Void> address(@RequestBody AddressRequestDto dto) {
-        Address address = new Address(dto.getZipcode(), dto.getAddress1(), dto.getAddress2());
-        memberService.addAddress(dto.getRecipient(), address);
+        Address address = new Address();
+        address.setZipcode(dto.getZipcode());
+        address.setAddress1(dto.getAddress1());
+        address.setAddress2(dto.getAddress2());
+        address.setPhone(dto.getPhone());
+
+        memberService.addAddress(
+                dto.getRecipient(),
+                address,
+                dto.isSetAsDefault()
+        );
 
         return ResponseEntity.created(URI.create("/mypage")).build();
     }
 
-    @PutMapping
+    @PutMapping("/{id}")
     public ResponseEntity<Void> updateAddress(@PathVariable Long id,
                                               @RequestBody AddressRequestDto dto) {
 
-        Address address = new Address(dto.getZipcode(), dto.getAddress1(), dto.getAddress2());
-        memberService.updateAddress(id, dto.getRecipient(), address);
+        Address address = new Address();
+        address.setZipcode(dto.getZipcode());
+        address.setAddress1(dto.getAddress1());
+        address.setAddress2(dto.getAddress2());
+        address.setPhone(dto.getPhone());
+
+        memberService.updateAddress(
+                id,
+                dto.getRecipient(),
+                address,
+                dto.isSetAsDefault()
+        );
 
         return ResponseEntity.ok().build();
     }
+
 
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteAddress(@PathVariable Long id) {
