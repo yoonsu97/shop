@@ -36,7 +36,7 @@ public class ProductController {
                                  Model model) {
 
         // 대분류 목록
-        model.addAttribute("mainCategories", categoryService.firstCategory());
+        model.addAttribute("globalMainCategories", categoryService.getVisibleMainCategories());
 
         // 전체 보기 = 소분류 없음
         model.addAttribute("subCategories", null);

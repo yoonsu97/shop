@@ -6,6 +6,7 @@ import com.furniture.shop.category.dto.CategoryUpdateRequest;
 import com.furniture.shop.category.entity.Category;
 import com.furniture.shop.category.repository.CategoryRepository;
 import com.furniture.shop.category.service.CategoryService;
+import com.furniture.shop.global.common.exception.CustomException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.domain.Page;
@@ -65,7 +66,7 @@ public class CategoryAdminController {
                                  RedirectAttributes redirectAttributes) {
         try {
             categoryService.create(request);
-        } catch (IllegalStateException e) {
+        } catch (CustomException e) {
             redirectAttributes.addFlashAttribute("errorMessage", e.getMessage());
             return "redirect:/admin/categories/new";
         }
@@ -110,7 +111,7 @@ public class CategoryAdminController {
         try {
             categoryService.update(id, request);
             redirectAttributes.addFlashAttribute("successMessage", "카테고리가 수정되었습니다.");
-        } catch (IllegalStateException e) {
+        } catch (CustomException e) {
             redirectAttributes.addFlashAttribute("errorMessage", e.getMessage());
             return "redirect:/admin/categories/" + id + "/edit";
         }
@@ -125,7 +126,7 @@ public class CategoryAdminController {
         try {
             categoryService.delete(id);
             return ResponseEntity.ok("카테고리가 삭제되었습니다.");
-        } catch (DataIntegrityViolationException e) {
+        } catch (CustomException e) {
             return ResponseEntity
                     .status(HttpStatus.CONFLICT)
                     .body("해당 카테고리에 연결된 상품이 있어 삭제할 수 없습니다.");
@@ -144,7 +145,7 @@ public class CategoryAdminController {
         try {
             categoryService.bulkDelete(ids);
             return ResponseEntity.ok("선택한 카테고리가 삭제되었습니다.");
-        } catch (DataIntegrityViolationException e) {
+        } catch (CustomException e) {
             // 상품이 묶여 있어서 삭제 불가
             return ResponseEntity
                     .status(HttpStatus.CONFLICT)

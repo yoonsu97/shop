@@ -3,6 +3,7 @@ package com.furniture.shop.order.controller;
 import com.furniture.shop.cart.entity.Cart;
 import com.furniture.shop.cart.entity.CartItem;
 import com.furniture.shop.cart.service.CartService;
+import com.furniture.shop.category.service.CategoryService;
 import com.furniture.shop.global.vo.Address;
 import com.furniture.shop.member.entity.MemberAddress;
 import com.furniture.shop.member.service.MemberService;
@@ -50,6 +51,7 @@ public class OrderController {
     private final PaymentService paymentService;
     private final InventoryRepository inventoryRepository;
     private final MemberService memberService;
+    private final CategoryService categoryService;
 
 
     /* ============= 주문 생성 폼 페이지 ============= */
@@ -62,6 +64,10 @@ public class OrderController {
             @AuthenticationPrincipal CustomUserDetails user,
             Model model
     ) {
+        // 전역 네비용 대분류
+        model.addAttribute("globalMainCategories",
+                categoryService.getVisibleMainCategories());
+
         Long memberId = user.getMember().getId();
         List<CartItem> items;
 

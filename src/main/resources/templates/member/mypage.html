@@ -215,6 +215,20 @@
                             </button>
                         </div>
                     </div>
+                    <!-- 우측 등급 카드 -->
+                    <aside class="mypage-right">
+                        <div class="grade-card">
+                            <h3>회원 등급</h3>
+
+                            <div class="grade-content">
+                                <img class="grade-icon"
+                                     th:src="@{'/images/grade/' + ${member.grade.name().toLowerCase()} + '.png'}"
+                                     alt="등급 아이콘">
+                                <div class="grade-name" th:text="${member.grade.korName}"></div>
+                                <div class="grade-code" th:text="${member.grade}"></div>
+                            </div>
+                        </div>
+                    </aside>
 
                 </div>
 

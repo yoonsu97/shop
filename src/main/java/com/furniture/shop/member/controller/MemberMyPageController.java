@@ -1,5 +1,6 @@
 package com.furniture.shop.member.controller;
 
+import com.furniture.shop.category.service.CategoryService;
 import com.furniture.shop.member.dto.request.UpdatePasswordRequestDto;
 import com.furniture.shop.member.entity.Member;
 import com.furniture.shop.member.entity.MemberAddress;
@@ -26,6 +27,7 @@ public class MemberMyPageController {
 
     private final MemberService memberService;
     private final OrderService orderService;
+    private final CategoryService categoryService;
 
     @GetMapping
     public String myPage(Model model,
@@ -35,6 +37,10 @@ public class MemberMyPageController {
         // 로그인한 사용자 정보
         Member member = memberService.getCurrentMember();
         model.addAttribute("member", member);
+
+        // 전역 네비용 대분류
+        model.addAttribute("globalMainCategories",
+                categoryService.getVisibleMainCategories());
 
         if (error != null) model.addAttribute("error", error);
         if (success != null) model.addAttribute("success", success);
