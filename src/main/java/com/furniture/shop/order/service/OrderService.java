@@ -4,14 +4,15 @@ import com.furniture.shop.cart.entity.Cart;
 import com.furniture.shop.cart.entity.CartItem;
 import com.furniture.shop.cart.repository.CartRepository;
 import com.furniture.shop.cart.service.CartService;
+import com.furniture.shop.global.common.exception.CustomException;
+import com.furniture.shop.global.common.exception.ErrorCode;
 import com.furniture.shop.global.security.util.SecurityUtil;
-import com.furniture.shop.global.vo.Address;
 import com.furniture.shop.member.entity.Member;
 import com.furniture.shop.member.repository.MemberRepository;
 import com.furniture.shop.order.dto.request.OrderCreateRequest;
 import com.furniture.shop.order.dto.request.OrderItemRequest;
 import com.furniture.shop.order.dto.request.OrderSearchCondition;
-import com.furniture.shop.order.dto.response.OrderListResponse;
+import com.furniture.shop.order.dto.response.OrderAdminResponse;
 import com.furniture.shop.order.dto.response.OrderResponse;
 import com.furniture.shop.order.entity.Delivery;
 import com.furniture.shop.order.entity.OrderItem;
@@ -51,9 +52,8 @@ public class OrderService {
     public Long createOrderFromCart(Long memberId, OrderCreateRequest request) { //장바구니에서 오더하기
         // 1) 회원 조회
         Member member = memberRepository.findById(memberId)
-                .orElseThrow(() -> new IllegalArgumentException("회원 정보를 찾을 수 없습니다."));
+                .orElseThrow(() -> new CustomException(ErrorCode.MEMBER_NOT_FOUND));
 
-//        Address address = request.getAddress();
         Orders order = new Orders(
                 member,
                 request.getAddress(),
@@ -64,20 +64,19 @@ public class OrderService {
 //        order.setOrderDate(LocalDateTime.now());
 
         //  주문 상품 생성
-        // 4) 장바구니 조회
         Cart cart = cartService.getCart(memberId);
 
         List<CartItem> cartItems = cart.getItems();
         if (cartItems.isEmpty()) {
-            throw new IllegalArgumentException("장바구니에 상품이 없습니다.");
+            throw new CustomException(ErrorCode.CART_EMPTY);
         }
 
-        // 5) CartItem → OrderItem 변환
+        //  CartItem → OrderItem 변환
         for (CartItem cartItem : cartItems) {
             Inventory inventory = cartItem.getInventory();
 //            inventory.decreaseStock(cartItem.getQuantity()); // PG 사 연결하면서 재고차감 시점 변경됨
             if (cartItem.getQuantity() > inventory.getOptQuantity()) { //재고 검증
-                throw new IllegalArgumentException("재고 부족으로 주문할 수 없습니다.");
+                throw new CustomException(ErrorCode.OUT_OF_STOCK);
             }
 
             int orderPrice = cartItem.getPrice();
@@ -91,7 +90,6 @@ public class OrderService {
         }
         order.updatePrice();
         orderRepository.save(order);
-        // 8) 배송 엔티티 생성 (status=PREPARING)
         Delivery delivery = new Delivery(order);
         deliveryRepository.save(delivery);
 
@@ -104,7 +102,7 @@ public class OrderService {
     public Long createOrderFromSelectedItems(Long memberId, OrderCreateRequest request, List<Long> itemIds) {
 
         Member member = memberRepository.findById(memberId)
-                .orElseThrow(() -> new IllegalArgumentException("회원 정보를 찾을 수 없습니다."));
+                .orElseThrow(() -> new CustomException(ErrorCode.MEMBER_NOT_FOUND));
 
         Orders order = new Orders(
                 member,
@@ -117,19 +115,19 @@ public class OrderService {
         List<CartItem> selectedItems = cartService.getSelectedItems(memberId, itemIds);
 
         if (selectedItems.isEmpty()) {
-            throw new IllegalArgumentException("선택된 상품이 없습니다.");
+            throw new CustomException(ErrorCode.NO_SELECTED_ITEMS);
         }
 
         for (CartItem item : selectedItems) {
 
             Inventory inventory = item.getInventory();
 
-            // 🔥 재고 검증 추가
+            // 재고 검증 추가
             if (item.getQuantity() > inventory.getOptQuantity()) {
-                throw new IllegalArgumentException("재고 부족으로 주문할 수 없습니다.");
+                throw new CustomException(ErrorCode.OUT_OF_STOCK);
             }
 
-            // 🔥 재고 감소(PG 이후 차감할 거면 제거)
+            // 재고 감소(PG 이후 차감할 거면 제거)
             inventory.decreaseStock(item.getQuantity());
 
             OrderItem orderItem = new OrderItem(
@@ -143,14 +141,14 @@ public class OrderService {
         }
 
         order.updatePrice();
-        order.setDeliveryFee(3000);   // 🔥 배송비
+        order.setDeliveryFee(3000);
         order.calculateFinalPrice();
         orderRepository.save(order);
 
         Delivery delivery = new Delivery(order);
         deliveryRepository.save(delivery);
 
-        // 🔥 선택된 항목만 장바구니에서 삭제
+        // 선택된 항목만 장바구니에서 삭제
 //        cartService.removeSelectedItems(memberId, itemIds);
 
         return order.getId();
@@ -204,7 +202,7 @@ public class OrderService {
     public Long createOrderDirect(Long memberId, OrderCreateRequest request) { //장바구니 안보내고 단건 바로 오더하기
 
         Member member = memberRepository.findById(memberId)
-                .orElseThrow(() -> new IllegalArgumentException("회원 정보를 찾을 수 없습니다."));
+                .orElseThrow(() -> new CustomException(ErrorCode.MEMBER_NOT_FOUND));
 
         Orders order = new Orders(
                 member,
@@ -216,14 +214,14 @@ public class OrderService {
         order.setPaymentMethod(request.getPaymentMethod());
 
         if (request.getItems() == null || request.getItems().isEmpty()) {
-            throw new IllegalArgumentException("주문 상품이 없습니다.");
+            throw new CustomException(ErrorCode.ORDER_ITEM_NOT_FOUND);
         }
         for (OrderItemRequest itemReq : request.getItems()) {
             Inventory inventory = inventoryRepository.findById(itemReq.getInventoryId())
-                    .orElseThrow(() -> new IllegalArgumentException("해당 옵션 상품을 찾을 수 없습니다."));
+                    .orElseThrow(() -> new CustomException(ErrorCode.INVENTORY_NOT_FOUND));
             //재고 검증
             if (itemReq.getQuantity() > inventory.getOptQuantity()) {
-                throw new IllegalArgumentException("재고가 부족하여 주문할 수 없습니다.");
+                throw new CustomException(ErrorCode.OUT_OF_STOCK);
             }
             // 재고 차감
             //inventory.decreaseStock(itemReq.getQuantity()); // PG 사 연결하면서 재고차감 시점 변경됨
@@ -250,7 +248,7 @@ public class OrderService {
     @Transactional
     public void cancelOrder(Long orderId) {
         Orders order = orderRepository.findById(orderId)
-                .orElseThrow(() -> new IllegalArgumentException("주문을 찾을 수 없습니다."));
+                .orElseThrow(() -> new CustomException(ErrorCode.ORDER_ITEM_NOT_FOUND));
 
         // 재고 복구
         order.getOrderItems().forEach(item ->
@@ -261,7 +259,7 @@ public class OrderService {
 
     //마이페이지 - 주문 목록 조회
     @Transactional(readOnly = true)
-    public Page<OrderListResponse> getMyOrders(Long memberId, Pageable pageable) {
+    public Page<OrderAdminResponse> getMyOrders(Long memberId, Pageable pageable) {
 
         return orderRepository.findByMemberIdOrderByIdDesc(memberId, pageable)
                 .map(orderMapper::toOrderListResponse);
@@ -276,7 +274,7 @@ public class OrderService {
     ) {
 
         Orders order = orderRepository.findById(orderId)
-                .orElseThrow(() -> new IllegalArgumentException("주문을 찾을 수 없습니다."));
+                .orElseThrow(() -> new CustomException(ErrorCode.ORDER_ITEM_NOT_FOUND));
 
         boolean isOwner = order.getMember().getId().equals(currentUserId);
         boolean isAdmin = authorities.stream()
@@ -300,7 +298,7 @@ public class OrderService {
     @Transactional(readOnly = true)   //결제 요청용 메서드라 접근 권한 체크는 하지말자 ??
     public Orders getOrder(Long orderId) {
         return orderRepository.findById(orderId)
-                .orElseThrow(() -> new IllegalArgumentException("주문을 찾을 수 없습니다. id=" + orderId));
+                .orElseThrow(() -> new CustomException(ErrorCode.ORDER_ACCESS_DENIED));
     }
 
     @Transactional(readOnly = true)
@@ -311,7 +309,7 @@ public class OrderService {
     // ----------------------관리자 ---------------------------------------------------------------//
 
     @Transactional(readOnly = true)
-    public Page<OrderListResponse> getAllOrdersForAdmin(Pageable pageable) {
+    public Page<OrderAdminResponse> getAllOrdersForAdmin(Pageable pageable) {
         return orderRepository.findAllByOrderByIdDesc(pageable)
                 .map(orderMapper::toOrderListResponse);
     }
@@ -320,7 +318,7 @@ public class OrderService {
     public void updateStatus(Long orderId, OrderStatus status) {
 
         Orders order = orderRepository.findById(orderId)
-                .orElseThrow(() -> new IllegalArgumentException("주문을 찾을 수 없습니다."));
+                .orElseThrow(() -> new CustomException(ErrorCode.ORDER_ITEM_NOT_FOUND));
         // 상태 변경
         order.changeStatus(status);
         orderRepository.save(order);
@@ -330,14 +328,14 @@ public class OrderService {
     @Transactional(readOnly = true)
     public void validateUserOrder(Long orderId, Long memberId) {
         Orders order = orderRepository.findById(orderId)
-                .orElseThrow(() -> new IllegalArgumentException("주문을 찾을 수 없습니다."));
+                .orElseThrow(() -> new CustomException(ErrorCode.ORDER_ITEM_NOT_FOUND));
 
         if (!order.getMember().getId().equals(memberId)) {
-            throw new AccessDeniedException("이 주문에 접근할 수 없습니다.");
+            throw new CustomException(ErrorCode.ORDER_ACCESS_DENIED);
         }
     }
 
-    public Page<OrderListResponse> searchOrders(OrderSearchCondition condition, Pageable pageable) {
+    public Page<OrderAdminResponse> searchOrders(OrderSearchCondition condition, Pageable pageable) {
         return orderRepository.searchOrders(condition, pageable);
     }
 }
@@ -354,9 +352,6 @@ public class OrderService {
 //        throw new AccessDeniedException("이 주문에 접근할 수 없습니다.");
 //    }
 //}
-//
-//
-//
 //
 //@Transactional
 //public void deletePost(Long postId, Long userId, Collection<? extends GrantedAuthority> authorities) {
@@ -375,7 +370,7 @@ public class OrderService {
 //
 //    postRepository.delete(post);
 //}
-//--------
+//
 //@Service
 //@RequiredArgsConstructor
 //@Transactional(readOnly = true) // 기본은 읽기 전용으로 성능 최적화

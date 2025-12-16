@@ -30,18 +30,21 @@ public class ProductRepositoryImpl implements ProductRepositoryCustom {
     private final JPAQueryFactory queryFactory;
     private final SecurityUtil securityUtil;
 
+    QProduct product = QProduct.product;
+    QCategory category = QCategory.category;
+    QCategory parentCategory = new QCategory("parentCategory");
 
     @Override
     public Page<Product> search(CustomUserDetails customUserDetails, ProductSearchCondition condition, Pageable pageable) {
 
-        QProduct product = QProduct.product;
-        QCategory category = QCategory.category;
+
 
         BooleanBuilder builder = createSearchCondition(customUserDetails, condition);
 
         List<Product> content = queryFactory
                 .selectFrom(product)
                 .leftJoin(product.category, category).fetchJoin()
+                .leftJoin(category.parent, parentCategory)
                 .where(builder)
                 .orderBy(product.deletedAt.asc().nullsFirst())  //deletedAt이 NULL인 상품(미삭제)을 먼저
                 .orderBy(getSortOrder(condition.getSort()))
@@ -53,6 +56,7 @@ public class ProductRepositoryImpl implements ProductRepositoryCustom {
                 .select(product.count())
                 .from(product)
                 .leftJoin(product.category, category)
+                .leftJoin(category.parent, parentCategory)
                 .where(builder)
                 .fetchOne();
 
@@ -103,11 +107,21 @@ public class ProductRepositoryImpl implements ProductRepositoryCustom {
             String searchType = condition.getSearchType();
 
             // searchType 이 null 이거나 비어 있으면 기본: 상품명(name) 검색
-            if (!StringUtils.hasText(searchType) || searchType.equals("name")) {
+            if (!StringUtils.hasText(searchType)) {
+                builder.and(
+                        product.name.containsIgnoreCase(keyword)
+                                .or(category.name.containsIgnoreCase(keyword))
+                                .or(parentCategory.name.containsIgnoreCase(keyword))
+                );
+            }
+            else if (searchType.equals("name")) {
                 builder.and(product.name.containsIgnoreCase(keyword));
             }
             else if (searchType.equals("categoryName")) {
-                builder.and(product.category.name.containsIgnoreCase(keyword));
+                builder.and(
+                        category.name.containsIgnoreCase(keyword)
+                                .or(parentCategory.name.containsIgnoreCase(keyword))
+                );
             }
         }
 

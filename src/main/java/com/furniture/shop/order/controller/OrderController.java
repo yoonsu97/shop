@@ -1,16 +1,17 @@
 package com.furniture.shop.order.controller;
 
-import com.furniture.shop.cart.entity.Cart;
 import com.furniture.shop.cart.entity.CartItem;
 import com.furniture.shop.cart.service.CartService;
 import com.furniture.shop.category.service.CategoryService;
+import com.furniture.shop.global.common.exception.CustomException;
+import com.furniture.shop.global.common.exception.ErrorCode;
 import com.furniture.shop.global.vo.Address;
 import com.furniture.shop.member.entity.MemberAddress;
 import com.furniture.shop.member.service.MemberService;
 import com.furniture.shop.order.dto.request.OrderCreateRequest;
-import com.furniture.shop.order.dto.response.OrderListResponse;
+import com.furniture.shop.order.dto.response.OrderAdminResponse;
+import com.furniture.shop.order.dto.response.OrderAdminResponse;
 import com.furniture.shop.order.dto.response.OrderResponse;
-import com.furniture.shop.order.entity.Orders;
 import com.furniture.shop.order.service.OrderService;
 import com.furniture.shop.payment.entity.Payment;
 import com.furniture.shop.payment.service.PaymentService;
@@ -18,7 +19,6 @@ import com.furniture.shop.product.entity.Inventory;
 import com.furniture.shop.product.entity.Product;
 import com.furniture.shop.product.repository.InventoryRepository;
 import com.furniture.shop.security.CustomUserDetails;
-import jakarta.persistence.EntityNotFoundException;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -26,17 +26,13 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.web.PageableDefault;
 import org.springframework.security.access.AccessDeniedException;
-import org.springframework.security.access.prepost.PreAuthorize;
-import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.stereotype.Controller;
-import org.springframework.stereotype.Service;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
 
 
-import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 
@@ -71,19 +67,19 @@ public class OrderController {
         Long memberId = user.getMember().getId();
         List<CartItem> items;
 
-        // ⭐ 1) direct 모드일 경우 inventoryId 보정
+        // direct 모드일 경우 inventoryId 보정
         // 기존 JS가 itemIds만 보내기 때문에 필요함
         if (direct) {
             if (inventoryId == null) {
                 if (itemIds != null && !itemIds.isEmpty()) {
                     inventoryId = itemIds.get(0); // fallback
                 } else {
-                    throw new IllegalArgumentException("direct 구매인데 inventoryId가 없습니다.");
+                    throw new CustomException(ErrorCode.DIRECT_PURCHASE_INVENTORY_REQUIRED);
                 }
             }
 
             Inventory inv = inventoryRepository.findById(inventoryId)
-                    .orElseThrow(() -> new IllegalArgumentException("상품 옵션을 찾을 수 없습니다."));
+                    .orElseThrow(() -> new CustomException(ErrorCode.INVENTORY_NOT_FOUND));
 
             Product product = inv.getProduct();
             int quantity = (qty != null ? qty : 1);
@@ -95,7 +91,7 @@ public class OrderController {
             model.addAttribute("directQty", quantity);
 
         }
-        // ⭐ 2) direct가 아닐 때 → 장바구니 주문
+        // direct가 아닐 때 → 장바구니 주문
         else {
             items = cartService.getSelectedItems(memberId, itemIds);
         }
@@ -107,7 +103,7 @@ public class OrderController {
         OrderCreateRequest req = new OrderCreateRequest();
         req.setAddress(new Address());
 
-        // ⭐ 기본 배송지 조회
+        // 기본 배송지 조회
         Optional<MemberAddress> defaultAddressOpt =
                 memberService.getDefaultAddress();
 
@@ -121,7 +117,6 @@ public class OrderController {
 
             // 주문 쪽에서 수령인 따로 쓰고 있으면
             // req.setReceiver(defaultAddress.getRecipient());
-
             req.setAddress(addr);
         });
 
@@ -204,7 +199,7 @@ public class OrderController {
             int qty = request.getItems().get(0).getQuantity();
 
             Inventory inv = inventoryRepository.findById(invId)
-                    .orElseThrow(() -> new IllegalArgumentException("상품 옵션을 찾을 수 없습니다."));
+                    .orElseThrow(() -> new CustomException(ErrorCode.INVENTORY_NOT_FOUND));
             Product product = inv.getProduct();
             // 바로구매에서는 장바구니 아이템을 불러오지 않음 → temp item 생성
             CartItem temp = CartItem.createCartItem(
@@ -309,7 +304,7 @@ public class OrderController {
                            @PageableDefault(size = 10) Pageable pageable) {
 
         Long memberId = user.getMember().getId();
-        Page<OrderListResponse> orders = orderService.getMyOrders(memberId, pageable);
+        Page<OrderAdminResponse> orders = orderService.getMyOrders(memberId, pageable);
         model.addAttribute("orders", orders);
         model.addAttribute("page", pageable);
 

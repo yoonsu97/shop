@@ -1,5 +1,7 @@
 package com.furniture.shop.payment.service;
 
+import com.furniture.shop.global.common.exception.CustomException;
+import com.furniture.shop.global.common.exception.ErrorCode;
 import com.furniture.shop.order.entity.OrderStatus;
 import com.furniture.shop.order.entity.Orders;
 import com.furniture.shop.order.service.OrderService;
@@ -28,7 +30,7 @@ public class PaymentFacadeService {
 
         // 🔥 3) 주문 상태 검증
         if (order.getStatus() != OrderStatus.PENDING) {
-            throw new IllegalStateException("이미 결제 처리된 주문입니다.");
+            throw new CustomException(ErrorCode.ALREADY_PAID_ORDER);
         }
 
         // 🔥 4) DB 금액 조회 (브라우저 금액은 절대 사용 X)

@@ -1,7 +1,7 @@
 package com.furniture.shop.order.controller;
 
 import com.furniture.shop.order.dto.request.OrderSearchCondition;
-import com.furniture.shop.order.dto.response.OrderListResponse;
+import com.furniture.shop.order.dto.response.OrderAdminResponse;
 import com.furniture.shop.order.dto.response.OrderResponse;
 import com.furniture.shop.order.entity.OrderStatus;
 import com.furniture.shop.order.service.OrderService;
@@ -28,27 +28,16 @@ public class OrderAdminController {
 
     private final OrderService orderService;
 
-//    /* 관리자용 전체 주문 목록 */
-//    @GetMapping
-//    public String adminOrderList(Model model, Pageable pageable) {
-//
-//        Page<OrderListResponse> orders = orderService.getAllOrdersForAdmin(pageable); // 서비스 메서드 만들면 됨
-//        model.addAttribute("orders", orders);
-//        model.addAttribute("page", pageable);
-//
-//        return "order/admin/order-list"; // templates/admin/order/order-list.html
-//    }  //쿼리dsl로 밑에 새로 생성@@@@@@@@@@@@@@@@@@
-
     @GetMapping
     public String searchOrders(
             @ModelAttribute OrderSearchCondition condition,
-            @PageableDefault(size = 10) Pageable pageable,
+            Pageable pageable,
             Model model) {
 
-        Page<OrderListResponse> orders = orderService.searchOrders(condition, pageable);
+        Page<OrderAdminResponse> orders = orderService.searchOrders(condition, pageable);
 
         model.addAttribute("orders", orders);
-        model.addAttribute("condition", condition);
+        model.addAttribute("condition", condition);  // 여기랑 37번 주석?
 
         return "order/admin/order-list";
     }

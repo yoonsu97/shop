@@ -7,6 +7,8 @@ import com.furniture.shop.cart.entity.CartItem;
 import com.furniture.shop.cart.mapper.CartMapper;
 import com.furniture.shop.cart.repository.CartItemRepository;
 import com.furniture.shop.cart.repository.CartRepository;
+import com.furniture.shop.global.common.exception.CustomException;
+import com.furniture.shop.global.common.exception.ErrorCode;
 import com.furniture.shop.member.entity.Member;
 import com.furniture.shop.member.repository.MemberRepository;
 import com.furniture.shop.product.entity.Inventory;
@@ -16,6 +18,7 @@ import com.furniture.shop.product.repository.ProductRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.servlet.View;
 
 import java.util.List;
 import java.util.Optional;
@@ -30,6 +33,7 @@ public class CartService {
     private final CartMapper cartMapper;
     private final ProductRepository productRepository;
     private final InventoryRepository inventoryRepository;
+    private final View error;
 
 
     @Transactional
@@ -38,7 +42,7 @@ public class CartService {
         return cartRepository.findByMemberId(memberId)
                 .orElseGet(() -> {
                     Member member = memberRepository.findById(memberId)
-                            .orElseThrow(() -> new IllegalArgumentException("회원 정보를 찾을 수 없습니다."));
+                            .orElseThrow(() -> new CustomException(ErrorCode.MEMBER_NOT_FOUND));
                     Cart newCart = new Cart(member);
                     return cartRepository.save(newCart);
                 });
@@ -76,7 +80,7 @@ public class CartService {
                 .removeIf(item -> item.getId().equals(cartItemId));
 
         if (!removed) {
-            throw new IllegalArgumentException("장바구니 품목이 존재하지 않습니다.");
+            throw new CustomException(ErrorCode.CART_EMPTY);
         }
     }
 
@@ -87,13 +91,13 @@ public class CartService {
         CartItem cartItem = cart.getItems().stream()
                 .filter(item -> item.getId().equals(cartItemId))
                 .findFirst()
-                .orElseThrow(() -> new IllegalArgumentException("장바구니 품목이 존재하지 않습니다."));
+                .orElseThrow(() -> new CustomException(ErrorCode.CART_EMPTY));
 
         Inventory inventory = cartItem.getInventory();
 
         // 🔥 재고 검증 추가
         if (quantity > inventory.getOptQuantity()) {
-            throw new IllegalArgumentException("재고보다 많은 수량입니다.");
+            throw new CustomException(ErrorCode.EXCEED_STOCK_QUANTITY);
         }
 
         cartItem.setQuantity(quantity);
@@ -110,7 +114,7 @@ public class CartService {
 
         // 0) Member 엔티티 조회
         Member member = memberRepository.findById(memberId)
-                .orElseThrow(() -> new RuntimeException("회원 없음"));
+                .orElseThrow(() -> new CustomException(ErrorCode.MEMBER_NOT_FOUND));
 
         // 1) 사용자 장바구니 조회 or 생성
         Cart cart = cartRepository.findByMember(member)
@@ -118,7 +122,7 @@ public class CartService {
 
         // 2) 재고 조회
         Inventory inventory = inventoryRepository.findById(inventoryId)
-                .orElseThrow(() -> new RuntimeException("옵션 재고가 존재하지 않습니다."));
+                .orElseThrow(() -> new CustomException(ErrorCode.INVENTORY_NOT_FOUND));
 
         // 3) 기존 CartItem 유무 확인
         Optional<CartItem> existing = cartItemRepository.findByCartIdAndInventoryId(
@@ -128,7 +132,7 @@ public class CartService {
         int newTotal = currentQty + quantity;
 
         if (inventory.getOptQuantity() <= 0) {
-            throw new IllegalArgumentException("재고가 없어 장바구니에 담을 수 없습니다.");
+            throw new CustomException(ErrorCode.CART_OUT_OF_STOCK);
         }
         // 🔥 4) 재고 검증 (기존 수량 + 새 수량)
         if (newTotal > inventory.getOptQuantity()) {
