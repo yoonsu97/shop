@@ -47,7 +47,7 @@ public class CategoryViewController {
         model.addAttribute("parentCategory", current.getParent());
 
         // 대분류 목록
-        model.addAttribute("mainCategories", categoryService.getVisibleMainCategories());
+        model.addAttribute("globalMainCategories", categoryService.getVisibleMainCategories());
 
         // 상품 필터 조건 생성
         ProductSearchCondition condition = new ProductSearchCondition();

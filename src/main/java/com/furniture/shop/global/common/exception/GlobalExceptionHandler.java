@@ -5,17 +5,11 @@ import org.springframework.http.ResponseEntity;
 import com.furniture.shop.global.common.exception.dto.ErrorResponse;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 
-/**
- * [GlobalExceptionHandler]
- * - ControllerAdvice를 사용하여 전체 API 예외를 한곳에서 관리
- * - 각 예외 타입에 맞춘 @ExceptionHandler 추가 가능
- * - 일관된 JSON 형태로 오류 응답 제공
- *
+/*
  * [실무 기준]
  * - CustomException은 예상된 비즈니스 오류
  * - 그 외 Exception은 서버 오류 → 500 처리
  */
-//@RestControllerAdvice
 public class GlobalExceptionHandler {
 
     /**

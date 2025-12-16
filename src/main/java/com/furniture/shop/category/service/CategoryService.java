@@ -4,9 +4,10 @@ import com.furniture.shop.category.dto.*;
 import com.furniture.shop.category.entity.Category;
 import com.furniture.shop.category.repository.CategoryQueryRepository;
 import com.furniture.shop.category.repository.CategoryRepository;
+import com.furniture.shop.global.common.exception.CustomException;
+import com.furniture.shop.global.common.exception.ErrorCode;
 import com.furniture.shop.product.repository.ProductRepository;
 import lombok.RequiredArgsConstructor;
-import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
@@ -22,6 +23,12 @@ import java.util.stream.Collectors;
 @Transactional
 public class CategoryService {
 
+    // TODO: [REFACTOR]
+    // 현재 모든 변경마다 전체 globalOrder 재정렬 수행
+    // → 데이터 증가 시 성능 이슈 가능
+    // → 부모 단위 재정렬 또는 특정 이벤트에서만 호출하도록 개선 필요
+
+
     private final CategoryRepository categoryRepository;
     private final ProductRepository productRepository;
     private final CategoryQueryRepository categoryQueryRepository;
@@ -31,6 +38,9 @@ public class CategoryService {
         return categoryRepository.findAll();
     }
 
+    // TODO: [REFACTOR]
+    // 메서드명이 실제 역할과 불일치
+    // findChildrenByParentId 로 변경 고려
     // parentId의 자식 카테고리만 조회 -> api
     public List<CategoryResponse> findById(Long id) {
         List<Category> children = categoryRepository.findAllByParentId(id);
@@ -68,7 +78,7 @@ public class CategoryService {
 
     public Category getCategory(Long id) {
         return categoryRepository.findById(id)
-                .orElseThrow(() -> new IllegalArgumentException("카테고리를 찾을 수 없습니다."));
+                .orElseThrow(() -> new CustomException(ErrorCode.CATEGORY_NOT_FOUND));
     }
 
     public List<Category> findChildren(Long parentId) {
@@ -166,13 +176,17 @@ public class CategoryService {
         // CASE 1: 기존 대분류 아래에 소분류 추가
         if (parentId != null) {
             Category parent = categoryRepository.findById(parentId)
-                    .orElseThrow(() -> new IllegalArgumentException("부모 카테고리를 찾을 수 없습니다."));
+                    .orElseThrow(() -> new CustomException(ErrorCode.PARENT_CATEGORY_NOT_FOUND));
 
             if (subName == null || subName.isBlank())
-                throw new IllegalArgumentException("소분류명을 입력해야 합니다.");
+                throw new CustomException(ErrorCode.SUB_CATEGORY_NAME_REQUIRED);
 
             if (categoryRepository.existsByNameAndParentId(subName, parentId))
-                throw new IllegalStateException("이미 존재하는 소분류명입니다.");
+                throw new CustomException(ErrorCode.DUPLICATE_SUB_CATEGORY);
+
+            // TODO: [REFACTOR]
+            // 동시 생성 시 sortOrder 충돌 가능성
+            // 운영 단계에서 Lock / Unique 제약 / Optimistic Lock 고려
 
             int nextSortOrder = categoryRepository.findMaxSortOrderByParent(parentId) + 1;
 
@@ -185,10 +199,10 @@ public class CategoryService {
 
         // CASE 2: 새로운 대분류 + 소분류 생성
         if (mainName == null || mainName.isBlank())
-            throw new IllegalArgumentException("새 대분류명을 입력해야 합니다.");
+            throw new CustomException(ErrorCode.MAIN_CATEGORY_NAME_REQUIRED);
 
         if (categoryRepository.existsByNameAndParentIsNull(mainName))
-            throw new IllegalStateException("이미 존재하는 대분류명입니다.");
+            throw new CustomException(ErrorCode.DUPLICATE_MAIN_CATEGORY);
 
         int mainSortOrder = categoryRepository.findMaxSortOrderOfMain() + 1;
 
@@ -203,19 +217,23 @@ public class CategoryService {
         reorderGlobalOrder();
     }
 
+    // TODO: [REFACTOR] update
+    // 이름/visible 변경만 있을 경우 재정렬 불필요
+    // 부모 변경 시에만 재정렬하도록 분기 가능
+
     public void update(Long id, CategoryUpdateRequest req) {
 
         Category category = categoryRepository.findById(id)
-                .orElseThrow(() -> new IllegalArgumentException("카테고리를 찾을 수 없습니다."));
+                .orElseThrow(() -> new CustomException(ErrorCode.CATEGORY_NOT_FOUND));
 
         Category parent = categoryRepository.findById(req.getParentId())
-                .orElseThrow(() -> new IllegalArgumentException("부모 카테고리를 찾을 수 없습니다."));
+                .orElseThrow(() -> new CustomException(ErrorCode.PARENT_CATEGORY_NOT_FOUND));
 
         String newName = req.getName();
 
         if (!category.getName().equals(newName)) {
             if (categoryRepository.existsByNameAndParentId(newName, parent.getId())) {
-                throw new IllegalStateException("이미 존재하는 소분류명입니다.");
+                throw new CustomException(ErrorCode.DUPLICATE_SUB_CATEGORY);
             }
         }
 
@@ -230,7 +248,7 @@ public class CategoryService {
                 req.isVisible()
         );
 
-        reorderGlobalOrder();
+        // reorderGlobalOrder();
     }
 
 
@@ -239,10 +257,10 @@ public class CategoryService {
     public void delete(Long id) {
 
         Category category = categoryRepository.findById(id)
-                .orElseThrow(() -> new IllegalArgumentException("카테고리를 찾을 수 없습니다."));
+                .orElseThrow(() -> new CustomException(ErrorCode.CATEGORY_NOT_FOUND));
 
         if (productRepository.existsByCategoryId(id))
-            throw new DataIntegrityViolationException("상품이 등록된 카테고리는 삭제할 수 없습니다.");
+            throw new CustomException(ErrorCode.CATEGORY_HAS_PRODUCTS);
 
         if (category.getParent() != null)
             category.getParent().getChildren().remove(category);
@@ -262,10 +280,10 @@ public class CategoryService {
 
         for (Long id : ids) {
             if (productRepository.existsByCategoryId(id))
-                throw new DataIntegrityViolationException("상품이 등록된 카테고리는 삭제할 수 없습니다.");
+                throw new CustomException(ErrorCode.CATEGORY_HAS_PRODUCTS);
 
             Category category = categoryRepository.findById(id)
-                    .orElseThrow(() -> new IllegalArgumentException("카테고리를 찾을 수 없습니다."));
+                    .orElseThrow(() -> new CustomException(ErrorCode.CATEGORY_NOT_FOUND));
 
             if (category.getParent() != null)
                 category.getParent().getChildren().remove(category);
@@ -277,7 +295,11 @@ public class CategoryService {
     }
 
 
+    // TODO: [POLICY]
+    // 상품이 연결된 카테고리도 미사용 처리 허용 (현재 정책)
+    // 정책 변경 시 상품 존재 여부 검증 추가 필요
 
+    // 상품이 있어도 미사용 처리 허용.(관리자 측에서 한 카테고리 전체 숨김하고싶을때 사용)
     @Transactional
     public void bulkDisableWithChildren(List<Long> ids) {
 
@@ -288,7 +310,7 @@ public class CategoryService {
         for (Category category : selected) {
             disableRecursively(category);
         }
-        reorderGlobalOrder();
+        // reorderGlobalOrder();
     }
 
     private void disableRecursively(Category category) {
@@ -310,7 +332,7 @@ public class CategoryService {
         for (Category category : selected) {
             enableRecursively(category);
         }
-        reorderGlobalOrder();
+        // reorderGlobalOrder();
     }
 
     private void enableRecursively(Category category) {
@@ -322,10 +344,13 @@ public class CategoryService {
         }
     }
 
+    // TODO: [REFACTOR]
+    // System.out → logger(debug)로 교체
+
     // 전체 소분류의 globalOrder(1,2,3,...)를 다시 매기는 메서드
     @Transactional
     public void reorderGlobalOrder() {
-        System.out.println("🔥 reorderGlobalOrder 실행됨");
+        System.out.println("🔥 reorderGlobalOrder 실행됨"); // 운영단계에선 시스템 로그 찍기X
 
         List<Category> children =
                 categoryRepository.findAllChildrenOrderByParentSortOrderAndSortOrder();
@@ -342,7 +367,7 @@ public class CategoryService {
                 localSort = 1;
             }
 
-            // ✅ 이 줄이 핵심 (빠져있던 부분)
+            //
             c.updateSortOrder(localSort++);
 
             // 기존 globalOrder 재정렬

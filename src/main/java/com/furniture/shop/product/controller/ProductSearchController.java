@@ -34,7 +34,7 @@ public class ProductSearchController {
         Page<ProductSearchResponse> products =
                 productSearchService.searchProducts(customUserDetails, condition, pageable);
 
-        model.addAttribute("mainCategories", categoryService.firstCategory());
+        model.addAttribute("globalMainCategories", categoryService.getVisibleMainCategories());
         model.addAttribute("products", products.getContent()); // 리스트만 넣기
         model.addAttribute("page", products); // 페이징 정보 별도로 넣기
         model.addAttribute("keyword", condition.getKeyword());

@@ -2,6 +2,7 @@ package com.furniture.shop.cart.controller;
 
 import com.furniture.shop.cart.dto.CartResponse;
 import com.furniture.shop.cart.service.CartService;
+import com.furniture.shop.category.service.CategoryService;
 import com.furniture.shop.security.CustomUserDetails;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -19,12 +20,17 @@ import java.util.stream.Collectors;
 public class CartController {
 
     private final CartService cartService;
+    private final CategoryService categoryService;
 
     @GetMapping
     public String cartPage(
             @AuthenticationPrincipal CustomUserDetails user,
             Model model
     ) {
+        // 전역 네비용 대분류
+        model.addAttribute("globalMainCategories",
+                categoryService.getVisibleMainCategories());
+
         if (user == null) {
             return "redirect:/login";
         }

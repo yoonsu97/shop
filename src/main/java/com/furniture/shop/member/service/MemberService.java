@@ -28,8 +28,6 @@ import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
-import static com.furniture.shop.global.common.exception.ErrorCode.*; // 코드 간결성 및 가독성 향상 위한 errorcode. 을 생략 가능하다.
-
 @Service
 @RequiredArgsConstructor
 @Transactional
@@ -67,17 +65,17 @@ public class MemberService {
         // 로그인은 이메일 기반.
         // 이메일 중복 체크
         if (memberRepository.existsByEmail(dto.getEmail())) {
-            throw new CustomException(EMAIL_ALREADY_EXISTS);
+            throw new CustomException(ErrorCode.EMAIL_ALREADY_EXISTS);
         }
 
         // 전화번호 중복 체크
         if (memberRepository.existsByPhone(dto.getPhone())) {
-            throw new CustomException(PHONE_ALREADY_EXISTS);
+            throw new CustomException(ErrorCode.PHONE_ALREADY_EXISTS);
         }
 
         // 닉네임 중복 체크
         if (memberRepository.existsByNickname(dto.getNickname())) {
-            throw new CustomException(NICKNAME_ALREADY_EXISTS);
+            throw new CustomException(ErrorCode.NICKNAME_ALREADY_EXISTS);
         }
 
     }
@@ -116,17 +114,17 @@ public class MemberService {
     // 관리자 회원 상세조회
     public Member getMemberDetail(Long id) {
         return memberRepository.findById(id)
-                .orElseThrow(() -> new CustomException(MEMBER_NOT_FOUND));
+                .orElseThrow(() -> new CustomException(ErrorCode.MEMBER_NOT_FOUND));
     }
 
     // 관리자 회원 수정(CS 대비용. 사용자가 직접 바꿔달라고 한 경우 추후 사용할 수도 있기에 일단 넣어둠)
     public void updateMember(Long memberId, UpdateMemberRequestDto dto) {
 
         Member member = memberRepository.findById(memberId)
-                .orElseThrow(() -> new CustomException(MEMBER_NOT_FOUND));
+                .orElseThrow(() -> new CustomException(ErrorCode.MEMBER_NOT_FOUND));
 
         if (member.isDeleted()) {
-            throw new CustomException(DELETED_MEMBER);
+            throw new CustomException(ErrorCode.DELETED_MEMBER);
         }
 
         // 닉네임 중복 검사 (자기 자신 제외)
@@ -150,15 +148,15 @@ public class MemberService {
     public void updatePassword(Long memberId, UpdatePasswordRequestDto dto) {
 
         Member member = memberRepository.findById(memberId)
-                .orElseThrow(() -> new CustomException(MEMBER_NOT_FOUND));
+                .orElseThrow(() -> new CustomException(ErrorCode.MEMBER_NOT_FOUND));
 
         if (member.isDeleted()) {
-            throw new CustomException(DELETED_MEMBER);
+            throw new CustomException(ErrorCode.DELETED_MEMBER);
         }
 
         // 현재 비밀번호 확인
         if (!passwordEncoder.matches(dto.getCurrentPassword(), member.getPassword())) {
-            throw new CustomException(INVALID_PASSWORD);
+            throw new CustomException(ErrorCode.INVALID_PASSWORD);
         }
 
         // 새 비밀번호 저장
@@ -167,10 +165,10 @@ public class MemberService {
 
     public String resetPassword(String email) {
         Member member = memberRepository.findByEmail(email)
-                .orElseThrow(() -> new CustomException(MEMBER_NOT_FOUND));
+                .orElseThrow(() -> new CustomException(ErrorCode.MEMBER_NOT_FOUND));
 
         if (member.isDeleted()) {
-            throw new CustomException(DELETED_MEMBER);
+            throw new CustomException(ErrorCode.DELETED_MEMBER);
         }
 
         // 임시 비밀번호 생성 (8자리)
@@ -204,9 +202,9 @@ public class MemberService {
 
         if (principal instanceof CustomUserDetails userDetails) {
             return memberRepository.findById(userDetails.getMemberId())
-                    .orElseThrow(() -> new CustomException(MEMBER_NOT_FOUND));
+                    .orElseThrow(() -> new CustomException(ErrorCode.MEMBER_NOT_FOUND));
         }
-        throw new CustomException(UNAUTHORIZED);
+        throw new CustomException(ErrorCode.UNAUTHORIZED);
     }
 
 
@@ -216,7 +214,7 @@ public class MemberService {
         Member member = getCurrentMember();
 
         if (member.isDeleted()) {
-            throw new CustomException(DELETED_MEMBER);
+            throw new CustomException(ErrorCode.DELETED_MEMBER);
         }
 
         // 자기 자신과 같은 닉네임이면 처리할 필요 없음
@@ -226,7 +224,7 @@ public class MemberService {
 
         // 닉네임 중복 체크
         if (memberRepository.existsByNickname(nickname)) {
-            throw new CustomException(NICKNAME_ALREADY_EXISTS);
+            throw new CustomException(ErrorCode.NICKNAME_ALREADY_EXISTS);
         }
 
         member.updateNickname(nickname);
@@ -239,7 +237,7 @@ public class MemberService {
 
         // dto 내부 검증 (새 비번 = 확인 비번)
         if (!dto.getNewPassword().equals(dto.getConfirmPassword())) {
-            throw new CustomException(PASSWORD_NOT_MATCH);
+            throw new CustomException(ErrorCode.PASSWORD_NOT_MATCH);
         }
 
         // 엔티티에 비밀번호 변경 위임
@@ -251,7 +249,7 @@ public class MemberService {
         Member member = getCurrentMember();
 
         if (member.isDeleted()) {
-            throw new CustomException(DELETED_MEMBER);
+            throw new CustomException(ErrorCode.DELETED_MEMBER);
         }
 
         // 기존 닉네임과 동일한 경우
@@ -261,7 +259,7 @@ public class MemberService {
 
         // 다른 회원이 사용 중인지 체크
         if (memberRepository.existsByNickname(newNickname)) {
-            throw new CustomException(NICKNAME_ALREADY_EXISTS);
+            throw new CustomException(ErrorCode.NICKNAME_ALREADY_EXISTS);
         }
 
         member.updateNickname(newNickname);
@@ -290,7 +288,7 @@ public class MemberService {
         // 주소 개수 제한
         long count = memberAddressRepository.countByMember(member);
         if (count >= 5) {
-            throw new CustomException(ADDRESS_LIMIT_EXCEEDED);
+            throw new CustomException(ErrorCode.ADDRESS_LIMIT_EXCEEDED);
         }
 
         // 첫 주소면 무조건 기본배송지
@@ -323,7 +321,7 @@ public class MemberService {
         Member member = getCurrentMember();
 
         MemberAddress addr = memberAddressRepository.findByIdAndMember(addressId, member)
-                .orElseThrow(() -> new CustomException(ADDRESS_NOT_FOUND));
+                .orElseThrow(() -> new CustomException(ErrorCode.ADDRESS_NOT_FOUND));
 
         // 1. 주소 / 수령인 수정
         addr.update(recipient, address);
@@ -347,7 +345,7 @@ public class MemberService {
         Member member = getCurrentMember();
 
         MemberAddress addr = memberAddressRepository.findByIdAndMember(addressId, member)
-                .orElseThrow(() -> new CustomException(ADDRESS_NOT_FOUND));
+                .orElseThrow(() -> new CustomException(ErrorCode.ADDRESS_NOT_FOUND));
 
         boolean wasDefault = addr.isDefault();
 
@@ -370,7 +368,7 @@ public class MemberService {
         Member member = getCurrentMember();
 
         MemberAddress addr = memberAddressRepository.findByIdAndMember(addressId, member)
-                .orElseThrow(() -> new CustomException(ADDRESS_NOT_FOUND));
+                .orElseThrow(() -> new CustomException(ErrorCode.ADDRESS_NOT_FOUND));
 
 
         // 이미 기본 배송지면 아무 것도 하지 않음

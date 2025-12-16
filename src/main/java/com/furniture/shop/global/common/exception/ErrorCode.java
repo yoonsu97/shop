@@ -28,6 +28,10 @@ public enum ErrorCode {
     DELETED_MEMBER(HttpStatus.BAD_REQUEST, "탈퇴한 회원입니다."),
     LOGIN_FAILED(HttpStatus.BAD_REQUEST, "아이디 또는 비밀번호가 올바르지 않습니다."),
 
+    INVALID_CATEGORY_REQUEST(HttpStatus.BAD_REQUEST, "잘못된 카테고리 요청입니다."),
+    MAIN_CATEGORY_NAME_REQUIRED(HttpStatus.BAD_REQUEST, "대분류명을 입력해야 합니다."),
+    SUB_CATEGORY_NAME_REQUIRED(HttpStatus.BAD_REQUEST, "소분류명을 입력해야 합니다."),
+
     DIRECT_PURCHASE_INVENTORY_REQUIRED(HttpStatus.BAD_REQUEST, "direct 구매인데 inventoryId가 없습니다."),
     NO_SELECTED_ITEMS(HttpStatus.BAD_REQUEST, "선택된 상품이 없습니다."),
 
@@ -51,15 +55,21 @@ public enum ErrorCode {
     ORDER_ITEM_NOT_FOUND(HttpStatus.NOT_FOUND, "주문 상품이 없습니다."),
     INVENTORY_NOT_FOUND(HttpStatus.NOT_FOUND, "해당 옵션 상품을 찾을 수 없습니다."),
     PAYMENT_NOT_FOUND(HttpStatus.NOT_FOUND, "결제 정보가 존재하지 않습니다."),
+    CATEGORY_NOT_FOUND(HttpStatus.NOT_FOUND, "카테고리를 찾을 수 없습니다."),
+    PARENT_CATEGORY_NOT_FOUND(HttpStatus.NOT_FOUND, "부모 카테고리를 찾을 수 없습니다."),
+
     // ------------------------------
     // 409 CONFLICT (데이터 충돌)
     // ------------------------------
+    DUPLICATE_MAIN_CATEGORY(HttpStatus.CONFLICT, "이미 존재하는 대분류명입니다."),
+    DUPLICATE_SUB_CATEGORY(HttpStatus.CONFLICT, "이미 존재하는 소분류명입니다."),
     EMAIL_VERIFICATION_FAILED(HttpStatus.CONFLICT, "이메일 인증에 실패했습니다."),
     REFRESH_TOKEN_EXPIRED(HttpStatus.CONFLICT, "리프레시 토큰이 만료되었습니다."),
     OUT_OF_STOCK(HttpStatus.CONFLICT, "재고 부족으로 주문할 수 없습니다."),
     CART_OUT_OF_STOCK(HttpStatus.CONFLICT, "재고가 없어 장바구니에 담을 수 없습니다."),
     EXCEED_STOCK_QUANTITY(HttpStatus.CONFLICT, "재고보다 많은 수량입니다."),
-    ALREADY_PAID_ORDER(HttpStatus.CONFLICT,"이미 결제 처리된 주문입니다.");
+    ALREADY_PAID_ORDER(HttpStatus.CONFLICT,"이미 결제 처리된 주문입니다."),
+    CATEGORY_HAS_PRODUCTS(HttpStatus.CONFLICT, "상품이 등록된 카테고리는 삭제할 수 없습니다.");
     private final HttpStatus httpStatus;
     private final String message;
 }
