@@ -17,9 +17,6 @@ public interface CategoryRepository extends JpaRepository<Category, Long> {
     // 카테고리 이름으로 조회
     Optional<Category> findByName(String name);
 
-    // 대분류
-    List<Category> findAllByParentIsNull();
-
     // 카테고리대분류 (정렬 포함)  트리 조회용
     List<Category> findAllByParentIsNullOrderBySortOrderAsc();
 

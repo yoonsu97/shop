@@ -387,9 +387,11 @@ public class MemberService {
     public long getNextGradeRemaining(Member member) {
 
         long totalPaid = orderRepository.sumPaidTotalPrice(member.getId());
-        MemberGrade currentGrade = member.getGrade();
 
-        int target = currentGrade.getNextTarget();
+        // ✅ 계산용 현재 등급
+        MemberGrade grade = MemberGrade.calculateByTotal(totalPaid);
+
+        int target = grade.getNextTarget();
 
         // VIP는 다음 등급 없음
         if (target == -1) return 0;
@@ -401,16 +403,18 @@ public class MemberService {
     public int getNextGradeProgress(Member member) {
 
         long totalPaid = orderRepository.sumPaidTotalPrice(member.getId());
-        MemberGrade grade = member.getGrade();
 
-        int target = grade.getNextTarget();
+        // ✅ 계산용 현재 등급
+        MemberGrade grade = MemberGrade.calculateByTotal(totalPaid);
 
-        // VIP는 다음 목표 없음
-        if (target == -1) return 100;
+        // VIP는 항상 100%
+        if (grade == MemberGrade.VIP) return 100;
 
-        double progress = ((double) totalPaid / target) * 100;
+        long base = grade.getBaseAmount();     // 현재 등급 시작점
+        long target = grade.getNextTarget();   // 다음 등급 기준점
 
-        // 0% ~ 100% 사이 값 보장
+        double progress = ((double) (totalPaid - base) / (target - base)) * 100;
+
         return (int) Math.min(Math.max(progress, 0), 100);
     }
 

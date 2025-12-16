@@ -315,3 +315,49 @@
     align-items: center;
     gap: 6px;
 }
+
+/* =========================================
+   회원 등급 - 다음 등급 / 진행도 (원본 구조)
+========================================= */
+
+.grade-card .next-grade-box {
+    margin-top: 16px;
+    font-size: 14px;
+    color: #444;
+    line-height: 1.6;
+}
+
+.grade-card .next-grade-box strong {
+    font-weight: 700;
+    color: #111;
+}
+
+/* 진행도 래퍼 */
+.grade-card .grade-progress-wrapper {
+    margin-top: 14px;
+}
+
+/* 진행 바 */
+.grade-card .grade-progress-bar {
+    width: 100%;
+    height: 10px;
+    background: #eee;
+    border-radius: 6px;
+    overflow: hidden;
+}
+
+/* 진행 채움 */
+.grade-card .grade-progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #111, #555);
+    transition: width 0.4s ease;
+}
+
+/* 진행 텍스트 */
+.grade-card .grade-progress-text {
+    margin-top: 6px;
+    font-size: 12px;
+    color: #666;
+    text-align: center;
+}
+

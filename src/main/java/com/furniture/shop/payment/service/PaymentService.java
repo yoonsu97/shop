@@ -112,12 +112,19 @@ public class PaymentService {
 
         Member member = order.getMember();
 
-        long totalPaid = orderRepository.sumPaidTotalPrice(member.getId());
+        long totalPaid =
+                orderRepository.sumPaidTotalPrice(member.getId());
 
-        MemberGrade newGrade = MemberGrade.gradeByTotal(totalPaid);
+        MemberGrade newGrade =
+                MemberGrade.calculateByTotal(totalPaid);
+
+        System.out.println("🔥 totalPaid = " + totalPaid);
+        System.out.println("🔥 oldGrade = " + member.getGrade());
+        System.out.println("🔥 newGrade = " + newGrade);
 
         member.updateGrade(newGrade);
     }
+
 
 }
 
