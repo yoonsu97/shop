@@ -21,53 +21,51 @@
         <h2>회원 관리</h2>
 
         <!-- 검색 필터 -->
-        <form method="get" class="filter-box">
+        <form class="filter-box" method="get">
             <div class="filter-row">
-
 
 
                 <!-- 2. 권한 -->
                 <select name="role">
                     <option value="">전체 권한</option>
-                    <option value="USER" th:selected="${role == 'USER'}">일반회원</option>
-                    <option value="ADMIN" th:selected="${role == 'ADMIN'}">관리자</option>
+                    <option th:selected="${role == 'USER'}" value="USER">일반회원</option>
+                    <option th:selected="${role == 'ADMIN'}" value="ADMIN">관리자</option>
                 </select>
 
                 <!-- 3. 정렬 -->
                 <select name="sort">
 
-                    <option value="createdAt,desc"
-                            th:selected="${param.sort == null || #lists.contains(param.sort, 'createdAt,desc')}">
+                    <option th:selected="${param.sort == null || #lists.contains(param.sort, 'createdAt,desc')}"
+                            value="createdAt,desc">
                         최신 가입순
                     </option>
 
-                    <option value="createdAt,asc"
-                            th:selected="${param.sort != null && #lists.contains(param.sort, 'createdAt,asc')}">
+                    <option th:selected="${param.sort != null && #lists.contains(param.sort, 'createdAt,asc')}"
+                            value="createdAt,asc">
                         가입일 오래된순
                     </option>
 
-                    <option value="email,asc"
-                            th:selected="${param.sort != null && #lists.contains(param.sort, 'email,asc')}">
+                    <option th:selected="${param.sort != null && #lists.contains(param.sort, 'email,asc')}"
+                            value="email,asc">
                         이메일순
                     </option>
 
                 </select>
 
                 <!-- 1. 검색어 -->
-                <input type="text"
-                       name="keyword"
+                <input name="keyword"
                        placeholder="이름 / 이메일 / 닉네임 검색"
-                       th:value="${keyword}">
+                       th:value="${keyword}"
+                       type="text">
 
 
                 <!-- 4. 검색 버튼 -->
-                <button type="submit" class="btn-detail">
+                <button class="btn-detail" type="submit">
                     검색
                 </button>
 
             </div>
         </form>
-
 
 
         <!-- ==================== MEMBER TABLE ==================== -->
@@ -98,12 +96,47 @@
                     <td th:text="${m.role}"></td>
                     <td th:text="${m.grade}"></td>
                     <td th:text="${#temporals.format(m.createdAt, 'yyyy-MM-dd')}"></td>
-                    <td>
-                        <a class="btn-detail"
-                           th:href="@{'/admin/members/' + ${m.id}}">
-                            상세보기
-                        </a>
+                        <!-- 활성 회원 → 탈퇴 -->
+                    <td class="admin-member-actions">
+
+                        <form method="post"
+                              th:if="${m.deletedAt == null}"
+                              th:action="@{'/admin/members/' + ${m.id} + '/delete'}"
+                              onsubmit="return confirm('정말 탈퇴 처리하시겠습니까?');">
+                            <button class="admin-btn admin-btn-danger" type="submit">
+                                탈퇴
+                            </button>
+                        </form>
+
+                        <!-- 비활성: 이미 탈퇴된 회원 -->
+                        <button class="admin-btn admin-btn-disabled"
+                                th:if="${m.deletedAt != null}"
+                                disabled>
+                            탈퇴
+                        </button>
+
+
+                        <!-- ================= 복구 버튼 ================= -->
+
+                        <!-- 활성: 탈퇴된 회원 -->
+                        <form method="post"
+                              th:if="${m.deletedAt != null}"
+                              th:action="@{'/admin/members/' + ${m.id} + '/restore'}"
+                              onsubmit="return confirm('회원 계정을 복구하시겠습니까?');">
+                            <button class="admin-btn admin-btn-restore" type="submit">
+                                복구
+                            </button>
+                        </form>
+
+                        <!-- 비활성: 정상 회원 -->
+                        <button class="admin-btn admin-btn-disabled"
+                                th:if="${m.deletedAt == null}"
+                                disabled>
+                            복구
+                        </button>
+
                     </td>
+
                 </tr>
                 </tbody>
 

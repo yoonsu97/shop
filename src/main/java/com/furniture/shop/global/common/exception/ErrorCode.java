@@ -26,7 +26,10 @@ public enum ErrorCode {
     ADDRESS_LIMIT_EXCEEDED(HttpStatus.BAD_REQUEST, "배송지는 최대 5개까지 등록할 수 있습니다."),
 
     DELETED_MEMBER(HttpStatus.BAD_REQUEST, "탈퇴한 회원입니다."),
+    ALREADY_DELETED_MEMBER(HttpStatus.BAD_REQUEST, "이미 탈퇴한 회원입니다."),
+    NOT_DELETED_MEMBER(HttpStatus.BAD_REQUEST, "탈퇴 상태가 아닌 회원입니다."),
     LOGIN_FAILED(HttpStatus.BAD_REQUEST, "아이디 또는 비밀번호가 올바르지 않습니다."),
+    CANNOT_WITHDRAW_DURING_ORDER(HttpStatus.BAD_REQUEST, "진행 중인 주문이 있어 탈퇴할 수 없습니다."),
 
     INVALID_CATEGORY_REQUEST(HttpStatus.BAD_REQUEST, "잘못된 카테고리 요청입니다."),
     MAIN_CATEGORY_NAME_REQUIRED(HttpStatus.BAD_REQUEST, "대분류명을 입력해야 합니다."),

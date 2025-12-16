@@ -361,3 +361,36 @@
     text-align: center;
 }
 
+/* ===============================
+   회원 탈퇴 영역
+   =============================== */
+
+.info-row-between {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.info-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.withdraw-form {
+    margin-left: auto;
+}
+
+.btn-withdraw-inline {
+    font-size: 12px;
+    padding: 10px 10px;
+    background-color: #e74c3c;
+    color: #fff;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+.btn-withdraw-inline:hover {
+    background-color: #c0392b;
+}

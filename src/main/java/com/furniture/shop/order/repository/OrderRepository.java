@@ -25,6 +25,24 @@ public interface OrderRepository extends JpaRepository<Orders, Long>, OrderRepos
 
     List<Orders> findTop3ByMemberIdOrderByIdDesc(Long memberId);
 
+    /**
+     * 회원 탈퇴 정책 판단용 메서드
+     *
+     * - 특정 회원에게 진행 중인 주문이 존재하는지 확인한다.
+     * - 사용자 탈퇴 / 관리자 탈퇴 공통 정책으로 사용된다.
+     * - 진행 중 주문이 하나라도 있으면 탈퇴 불가.
+     */
+    @Query("""
+        select count(o) > 0
+        from Orders o
+        where o.member.id = :memberId
+          and o.status in :statuses
+    """)
+    boolean existsInProgressOrder(
+            @Param("memberId") Long memberId,
+            @Param("statuses") List<OrderStatus> statuses
+    );
+
 
     //관리자 메인페이지 그래프용
     /* 🔥 최근 7일 매출 (finalPrice 합) */

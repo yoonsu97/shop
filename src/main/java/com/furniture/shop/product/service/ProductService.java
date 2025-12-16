@@ -307,7 +307,7 @@ public class ProductService {
         Product product = productRepository.findById(productId)
                 .orElseThrow(() -> new RuntimeException("존재하지 않는 상품입니다."));
 
-        product.markAsDeleted();
+        product.delete();
     }
 
     //삭제상품 복구
@@ -315,7 +315,7 @@ public class ProductService {
     public void restoreProduct(Long productId) {
         Product product = productRepository.findById(productId)
                 .orElseThrow(() -> new RuntimeException("존재하지 않는 상품입니다."));
-        product.restore();
+        product.restoreProduct();
         System.out.println("DEBUG: Product restored, deletedAt set to NULL: " + product.getDeletedAt());
 
     }

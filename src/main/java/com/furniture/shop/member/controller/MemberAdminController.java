@@ -9,10 +9,8 @@ import org.springframework.data.domain.Sort;
 import org.springframework.data.web.PageableDefault;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.*;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.util.List;
 
@@ -40,4 +38,28 @@ public class MemberAdminController {
         model.addAttribute("member", memberService.getMemberDetail(id));
         return "member/admin-detail";
     }
+
+    @PostMapping("/{id}/delete")
+    public String deleteMember(@PathVariable Long id,
+                               RedirectAttributes redirectAttributes) {
+
+        try {
+            memberService.adminDeleteMember(id);
+            redirectAttributes.addFlashAttribute("success", "회원이 탈퇴 처리되었습니다.");
+        } catch (Exception e) {
+            redirectAttributes.addFlashAttribute("error", e.getMessage());
+        }
+
+        return "redirect:/admin/members";
+    }
+
+    @PostMapping("/{id}/restore")
+    public String restoreMember(@PathVariable Long id,
+                                RedirectAttributes redirectAttributes) {
+
+        memberService.restoreMember(id);
+        redirectAttributes.addFlashAttribute("success", "회원이 복구되었습니다.");
+        return "redirect:/admin/members";
+    }
+
 }

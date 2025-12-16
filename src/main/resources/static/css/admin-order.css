@@ -211,3 +211,70 @@
         }
     }
 }
+
+/* 관리자 회원 탈퇴 / 복구 버튼 영역 */
+/* 관리 컬럼 버튼 정렬 */
+.admin-member-actions {
+    display: inline-flex;      /* ⭐ table-cell 안에서는 inline-flex */
+    align-items: center;
+    gap: 6px;
+}
+
+/* 버튼 공통 */
+button.admin-btn {
+    font-size: 12px;
+    padding: 4px 10px;
+    border-radius: 6px;
+    border: none;
+    cursor: pointer;
+    white-space: nowrap;       /* 줄바꿈 방지 */
+}
+
+/* 탈퇴 */
+button.admin-btn-danger {
+    background-color: #e74c3c;
+    color: #fff;
+}
+
+button.admin-btn-danger:hover {
+    background-color: #c0392b;
+}
+
+/* 복구 */
+button.admin-btn-restore {
+    background-color: #2ecc71;
+    color: #fff;
+}
+
+button.admin-btn-restore:hover {
+    background-color: #27ae60;
+}
+
+.admin-member-actions {
+    display: inline-flex;
+    gap: 6px;
+    white-space: nowrap; /* 컬럼 밀림 방지 */
+}
+
+.admin-btn {
+    font-size: 12px;
+    padding: 4px 10px;
+    border-radius: 6px;
+    border: none;
+}
+
+.admin-btn-danger {
+    background-color: #e74c3c;
+    color: #fff;
+}
+
+.admin-btn-restore {
+    background-color: #2ecc71;
+    color: #fff;
+}
+
+.admin-btn-disabled {
+    background-color: #ddd;
+    color: #888;
+    cursor: not-allowed;
+}

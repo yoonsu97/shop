@@ -17,6 +17,7 @@ public class MemberResponseDto {
     private String grade;
     private String role;
     private LocalDateTime createdAt;
+    private LocalDateTime deletedAt;
 
     public MemberResponseDto(Member member) {
         this.id = member.getId();
@@ -28,6 +29,7 @@ public class MemberResponseDto {
         this.grade = member.getGrade().name();
         this.role = member.getRole().name();
         this.createdAt = member.getCreatedAt();
+        this.deletedAt = member.getDeletedAt();
 
     }
 }

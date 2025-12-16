@@ -58,6 +58,7 @@ public class ProductController {
     @GetMapping("/{id}")
     public String getProductDetail(@AuthenticationPrincipal CustomUserDetails customUserDetails, @PathVariable Long id, Model model) {
         ProductResponse product = productService.getProductEntity(customUserDetails, id);
+        model.addAttribute("globalMainCategories", categoryService.getVisibleMainCategories());
         model.addAttribute("product", product);
         return "product/product-detail"; // thymeleaf 뷰 경로
     }
