@@ -21,6 +21,10 @@ import static com.furniture.shop.global.common.exception.ErrorCode.SAME_PASSWORD
                 @UniqueConstraint(name = "uk_member_email", columnNames = "email"),
                 @UniqueConstraint(name = "uk_member_phone", columnNames = "phone"),
                 @UniqueConstraint(name = "uk_member_nickname", columnNames = "nickname")
+        },
+        indexes = {
+                @Index(name = "idx_member_name", columnList = "name"),
+                @Index(name = "idx_member_email", columnList = "email")
         }
 )
 public class Member extends SoftDeleteEntity {

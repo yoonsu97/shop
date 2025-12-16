@@ -8,6 +8,5 @@ public enum OrderStatus {
     PREPARING,
     SHIPPING,
     DELIVERED,
-//    CANCEL_REQUEST,
     CANCELED
 }
