@@ -38,8 +38,6 @@ public class OrderItem extends BaseTimeEntity {
     @Column(nullable = false)
     private int orderPrice;
 
-//    private int totalPrice;
-
     // 연관관계 헬퍼 ####### 한번더
     public void assignOrder(Orders order) {
         this.order = order;

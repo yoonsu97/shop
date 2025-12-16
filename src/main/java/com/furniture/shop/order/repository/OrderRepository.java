@@ -17,18 +17,11 @@ public interface OrderRepository extends JpaRepository<Orders, Long>, OrderRepos
     // 마이페이지 - 주문 목록
     Page<Orders> findByMemberIdOrderByIdDesc(Long memberId, Pageable pageable);
 
-    //주문 상태별 조회 - 관리자용 필요시
-    Page<Orders> findByStatusOrderByIdDesc(OrderStatus status, Pageable pageable);
-
     // 관리자용 전체 리스트 조회
     Page<Orders> findAllByOrderByIdDesc(Pageable pageable);
 
     //메인 대시 보드용
     int countByOrderDateBetween(LocalDateTime start, LocalDateTime end);
-
-    long countByStatus(OrderStatus status);
-
-    List<Orders> findTop5ByOrderByCreatedAtDesc();
 
     List<Orders> findTop3ByMemberIdOrderByIdDesc(Long memberId);
 

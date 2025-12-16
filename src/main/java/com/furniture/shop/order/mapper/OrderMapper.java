@@ -27,9 +27,6 @@ public interface OrderMapper {
     @Mapping(target = "orderDate", expression = "java( orders.getOrderDate().format( java.time.format.DateTimeFormatter.ofPattern(\"yyyy-MM-dd HH:mm\")))")
     OrderResponse toOrderResponse(Orders orders);
 
-//    @Mapping(target = "productId", expression = "java(item.getInventory().getProduct().getId())")
-//    @Mapping(target = "productImage", qualifiedByName = "thumbnailOrDefault")
-//    @Mapping(target = "optionName", expression = "java(String.valueOf(item.getInventory().getOptionName()))")
     @Mapping(target = "productImage", expression = "java(orderItem.getInventory().getProduct().getImageUrl())")
     @Mapping(target = "productName", expression = "java(orderItem.getInventory().getProduct().getName())")
     @Mapping(target = "optionName", expression = "java(orderItem.getInventory().getOptionName())")
@@ -37,7 +34,6 @@ public interface OrderMapper {
 
     List<OrderItemResponse> toOrderItemResponseList(List<OrderItem> items);
 
-    Orders toOrders(OrderCreateRequest request);
     @Mapping(target = "firstThumbnail", expression = "java(orders.getOrderItems().get(0).getInventory().getProduct().getImageUrl())")
     @Mapping(target = "firstItemName", expression = "java(getFirstItemName(orders))")
     @Mapping(target = "itemCount", expression = "java(orders.getOrderItems().size())")
@@ -52,18 +48,5 @@ public interface OrderMapper {
             return "";
         }
         return order.getOrderItems().get(0).getInventory().getProduct().getName();
-    }
-
-    default String getFirstThumbnail(Orders order) {
-        if (order.getOrderItems().isEmpty()) return null;
-
-        var product = order.getOrderItems().get(0)
-                .getInventory()
-                .getProduct();
-
-        if (product.getProductImages() == null || product.getProductImages().isEmpty())
-            return null;
-
-        return product.getProductImages().get(0).getUrl();
     }
 }

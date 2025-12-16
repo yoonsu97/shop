@@ -54,7 +54,6 @@ public class OrderAdminController {
         return "order/admin/order-detail";
     }
 
-    /* 배송/주문 상태 변경 */
     @PutMapping("/{orderId}/status")
     @ResponseBody
     public String updateOrderStatus(

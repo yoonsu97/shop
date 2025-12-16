@@ -250,12 +250,12 @@
 
                     <label class="pay-option">
                         <input type="radio" class="pay-radio" th:field="*{paymentMethod}" value="TOSS">
-                        토스페이
+                        간편결제
                     </label>
 
-                    <label class="pay-option kakao-option" title="카카오페이는 준비중입니다.">
+                    <label class="pay-option kakao-option" title="준비중입니다.">
                         <input type="radio" class="pay-radio" th:field="*{paymentMethod}" value="KAKAO">
-                        카카오페이
+                        신용카드 / 무통장입금
                         <span class="pay-disabled-tag">준비중 입니다</span>
                     </label>
 
@@ -361,7 +361,7 @@
         kakaoLabel.addEventListener("click", function(e) {
             e.preventDefault();
             kakaoInput.checked = false;
-            alert("카카오페이는 준비중입니다.");
+            alert(" 준비중입니다.");
         });
     });
 </script>

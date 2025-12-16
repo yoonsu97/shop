@@ -25,7 +25,6 @@ public class Orders extends BaseTimeEntity {
     @JoinColumn(name = "member_id", nullable = false)
     private Member member;
 
-    // 옵션 조합 SKU의 묶음
     @OneToMany(mappedBy = "order", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<OrderItem> orderItems = new ArrayList<>();
 
@@ -88,9 +87,18 @@ public class Orders extends BaseTimeEntity {
     }
 
     public void cancel() {
+        if (this.status == OrderStatus.CANCELED) {
+            throw new IllegalStateException("이미 취소된 주문입니다.");
+        }
+        if (this.status == OrderStatus.DELIVERED) {
+            throw new IllegalStateException("배송 완료된 주문은 취소할 수 없습니다.");
+        }
+        // 재고 복구
+        this.orderItems.forEach(item ->
+                item.getInventory().increaseStock(item.getCount())
+        );
         this.status = OrderStatus.CANCELED;
     }
-
 
     public void calculateFinalPrice() {
         this.finalPrice = this.totalItemPrice + this.deliveryFee;
