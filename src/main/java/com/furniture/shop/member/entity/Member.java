@@ -2,12 +2,10 @@ package com.furniture.shop.member.entity;
 
 import com.furniture.shop.global.common.entity.SoftDeleteEntity;
 import com.furniture.shop.global.common.exception.CustomException;
+import com.furniture.shop.global.common.exception.ErrorCode;
 import jakarta.persistence.*;
 import lombok.*;
 import org.springframework.security.crypto.password.PasswordEncoder;
-
-import static com.furniture.shop.global.common.exception.ErrorCode.INVALID_PASSWORD;
-import static com.furniture.shop.global.common.exception.ErrorCode.SAME_PASSWORD;
 
 @Entity
 @Getter
@@ -82,11 +80,11 @@ public class Member extends SoftDeleteEntity {
     public void changePassword(String currentPassword, String newPassword, PasswordEncoder encoder) {
 
         if (!encoder.matches(currentPassword, this.password)) {
-            throw new CustomException(INVALID_PASSWORD);
+            throw new CustomException(ErrorCode.INVALID_PASSWORD);
         }
 
         if (encoder.matches(newPassword, this.password)) {
-            throw new CustomException(SAME_PASSWORD);
+            throw new CustomException(ErrorCode.SAME_PASSWORD);
         }
 
         this.password = encoder.encode(newPassword);
@@ -97,7 +95,7 @@ public class Member extends SoftDeleteEntity {
         super.markAsDeleted();
     }
 
-    // 복구
+    // 관리자 복구
     public void restoreMember() {
         super.restore();
     }

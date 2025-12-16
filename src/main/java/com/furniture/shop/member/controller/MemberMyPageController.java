@@ -108,4 +108,17 @@ public class MemberMyPageController {
 
         return "redirect:/mypage";
     }
+
+    @PostMapping("/withdraw")
+    public String withdraw(RedirectAttributes redirectAttributes) {
+
+        try {
+            memberService.deleteMyAccount();
+            redirectAttributes.addFlashAttribute("success", "회원 탈퇴가 완료되었습니다.");
+            return "redirect:/logout";   // 탈퇴 후 세션 정리
+        } catch (Exception e) {
+            redirectAttributes.addFlashAttribute("error", e.getMessage());
+            return "redirect:/mypage";
+        }
+    }
 }

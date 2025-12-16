@@ -50,11 +50,21 @@
                     <span th:text="${member.phone}"></span>
                 </div>
 
-                <div class="info-row">
-                    <label>가입일</label>
-                    <span th:text="${#temporals.format(member.createdAt,'yyyy-MM-dd')}"></span>
-                </div>
+                <div class="info-row info-row-between">
+                    <div class="info-left">
+                        <label>가입일</label>
+                        <span th:text="${#temporals.format(member.createdAt, 'yyyy-MM-dd')}"></span>
+                    </div>
 
+                    <form class="withdraw-form"
+                          th:action="@{/mypage/withdraw}"
+                          method="post"
+                          onsubmit="return confirm('정말 탈퇴하시겠습니까?\n탈퇴 후 복구는 관리자에게 문의해야 합니다.');">
+                        <button type="submit" class="btn-danger btn-withdraw-inline">
+                            회원 탈퇴
+                        </button>
+                    </form>
+                </div>
             </div>
         </section>
 

@@ -125,6 +125,16 @@ public class Product extends SoftDeleteEntity {
         this.viewCount++;
     }
 
+    // 상품 삭제
+    public void delete() {
+        super.markAsDeleted();
+    }
+
+    // 상품 복구
+    public void restoreProduct() {
+        super.restore();
+    }
+
 
     //연관편의메서드:양방향 연관관계 일관성 유지를 위한 양쪽 값 동시 설정, JPA 연관관계 동기화 보장
 //    public void addCategoryProduct(CategoryProduct categoryProduct) {

@@ -14,6 +14,7 @@ import com.furniture.shop.member.entity.MemberRole;
 import com.furniture.shop.member.mapper.MemberMapper;
 import com.furniture.shop.member.repository.MemberAddressRepository;
 import com.furniture.shop.member.repository.MemberRepository;
+import com.furniture.shop.order.entity.OrderStatus;
 import com.furniture.shop.order.repository.OrderRepository;
 import com.furniture.shop.security.CustomUserDetails;
 import org.springframework.data.domain.Page;
@@ -180,31 +181,65 @@ public class MemberService {
         return temPw;
     }
 
+    private static final List<OrderStatus> IN_PROGRESS_STATUSES =
+            List.of(
+                    OrderStatus.PENDING,
+                    OrderStatus.PAID,
+                    OrderStatus.PREPARING,
+                    OrderStatus.SHIPPING
+            );
+
     // 회원 탈퇴
-    public void deleteMember(Long memberId) {
+    public void deleteMyAccount() {
+        Member member = getCurrentMember();
+
+        if (orderRepository.existsInProgressOrder(member.getId(), IN_PROGRESS_STATUSES)) {
+            throw new CustomException(ErrorCode.CANNOT_WITHDRAW_DURING_ORDER);
+        }
+
+        member.softDelete();
+    }
+
+    // 관리자 강제 탈퇴 (진행 중 주문 있으면 불가)
+    public void adminDeleteMember(Long memberId) {
 
         Member member = memberRepository.findById(memberId)
+                .orElseThrow(() -> new CustomException(ErrorCode.MEMBER_NOT_FOUND));
+
+        if (orderRepository.existsInProgressOrder(memberId, IN_PROGRESS_STATUSES)) {
+            throw new CustomException(ErrorCode.CANNOT_WITHDRAW_DURING_ORDER);
+        }
+
+        member.softDelete();
+    }
+
+    // 회원 복구
+    public void restoreMember(Long memberId) {
+
+        Member member = memberRepository.findById(memberId)
+                .orElseThrow(() -> new CustomException(ErrorCode.MEMBER_NOT_FOUND));
+
+        member.restoreMember(); // 엔티티에서 상태 검증 + 복구
+    }
+
+    // 사용자 현재 로그인 사용자 조회(마이페이지)
+    public Member getCurrentMember() {
+
+        Object principal = SecurityContextHolder.getContext()
+                .getAuthentication().getPrincipal();
+
+        if (!(principal instanceof CustomUserDetails userDetails)) {
+            throw new CustomException(ErrorCode.UNAUTHORIZED);
+        }
+
+        Member member = memberRepository.findById(userDetails.getMemberId())
                 .orElseThrow(() -> new CustomException(ErrorCode.MEMBER_NOT_FOUND));
 
         if (member.isDeleted()) {
             throw new CustomException(ErrorCode.DELETED_MEMBER);
         }
 
-        // TODO: 주문 진행 중이면 탈퇴 불가 처리 예정
-
-        member.softDelete(); // SoftDeleteEntity에 있는 deletedAt 기록
-    }
-
-    // 사용자 현재 로그인 사용자 조회(마이페이지)
-    public Member getCurrentMember() {
-
-        Object principal = SecurityContextHolder.getContext().getAuthentication().getPrincipal();
-
-        if (principal instanceof CustomUserDetails userDetails) {
-            return memberRepository.findById(userDetails.getMemberId())
-                    .orElseThrow(() -> new CustomException(ErrorCode.MEMBER_NOT_FOUND));
-        }
-        throw new CustomException(ErrorCode.UNAUTHORIZED);
+        return member;
     }
 
 

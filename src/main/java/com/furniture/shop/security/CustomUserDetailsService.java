@@ -19,6 +19,11 @@ public class CustomUserDetailsService implements UserDetailsService {
     public UserDetails loadUserByUsername(String email) throws UsernameNotFoundException {
         Member member = memberRepository.findByEmail(email)
                 .orElseThrow(() -> new UsernameNotFoundException("이메일이 존재하지 않습니다: " + email));
+
+        // 탈퇴 회원은 인증 단계에서 차단
+        if (member.isDeleted()) {
+            throw new UsernameNotFoundException("탈퇴한 회원입니다.");
+        }
         MemberContext memberContext = new MemberContext(member);
         return new CustomUserDetails(memberContext, member.getPassword());
     }
