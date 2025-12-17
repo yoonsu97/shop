@@ -33,8 +33,8 @@ public class CategoryViewController {
     @GetMapping("/{categoryId}/products")
     public String categoryProducts(
             @PathVariable Long categoryId,
-            @PageableDefault(size = 20) Pageable pageable,
             @RequestParam(defaultValue = "latest") String sort,
+            @PageableDefault(size = 20) Pageable pageable,
             Model model
     ) {
         // 현재 카테고리 조회

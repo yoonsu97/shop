@@ -36,24 +36,24 @@
                 <span class="product-count" th:text="${products.totalElements} + '개 상품'"></span>
 
                 <select id="sortSelect" onchange="changeSort(this.value)">
-                    <option value="latest" th:selected="${sort == 'latest'}">최신순</option>
-                    <option value="priceAsc" th:selected="${sort == 'priceAsc'}">가격 낮은순</option>
-                    <option value="priceDesc" th:selected="${sort == 'priceDesc'}">가격 높은순</option>
-                    <option value="popular" th:selected="${sort == 'popular'}">인기순</option>
+                    <option th:selected="${sort == 'latest'}" value="latest">최신순</option>
+                    <option th:selected="${sort == 'priceAsc'}" value="priceAsc">가격 낮은순</option>
+                    <option th:selected="${sort == 'priceDesc'}" value="priceDesc">가격 높은순</option>
+                    <option th:selected="${sort == 'popular'}" value="popular">인기순</option>
                 </select>
             </div>
         </div>
 
         <!-- 상품 목록 -->
         <div class="product-grid">
-            <div th:each="item : ${products.content}" class="product-card">
+            <div class="product-card" th:each="item : ${products.content}">
 
                 <a th:href="@{'/products/' + ${item.id}}">
                     <div class="thumbnail-box">
-                        <img th:src="${(item.imageUrl != null && !item.imageUrl.isEmpty())
+                        <img alt="상품 이미지"
+                             th:src="${(item.imageUrl != null && !item.imageUrl.isEmpty())
                                         ? item.imageUrl
-                                        : '/images/no-image.png'}"
-                             alt="상품 이미지" />
+                                        : '/images/no-image.png'}"/>
                     </div>
                 </a>
 
@@ -74,51 +74,48 @@
 
         <!-- ================== 페이징 ================== -->
         <div class="pagination" th:if="${products.totalPages > 1}"
-             th:with="pageUrl=${'/categories/' + selectedCategoryId}">
+             th:with="
+        pageUrl=${'/categories/' + selectedCategoryId + '/products'},
 
-            <span th:with="
-                current=${products.number},
-                total=${products.totalPages},
+        current=${products.number},
+        total=${products.totalPages},
 
-                rawStart=${current - 4},
-                rawEnd=${current + 4},
+        rawStart=${current - 4},
+        rawEnd=${current + 4},
 
-                start=${rawStart < 0 ? 0 : rawStart},
-                end=${rawEnd > total - 1 ? total - 1 : rawEnd},
+        start=${rawStart < 0 ? 0 : rawStart},
+        end=${rawEnd > total - 1 ? total - 1 : rawEnd},
 
-                start=${end - start < 8 ? (end - 8 > 0 ? end - 8 : 0) : start},
-                end=${end}
-            ">
+        start=${end - start < 8 ? (end - 8 > 0 ? end - 8 : 0) : start}
+     ">
 
-                <!-- 맨앞 (<<) -->
-                <a th:if="${!products.first}"
-                   th:href="@{${pageUrl}(page=0, sort=${sort})}"
-                   class="page-btn">«</a>
+            <!-- 맨앞 -->
+            <a class="page-btn"
+               th:href="@{${pageUrl}(page=0, sort=${sort})}"
+               th:if="${!products.first}">«</a>
 
-                <!-- 이전 (<) -->
-                <a th:if="${!products.first}"
-                   th:href="@{${pageUrl}(page=${products.number - 1}, sort=${sort})}"
-                   class="page-btn">‹</a>
+            <!-- 이전 -->
+            <a class="page-btn"
+               th:href="@{${pageUrl}(page=${current - 1}, sort=${sort})}"
+               th:if="${!products.first}">‹</a>
 
-                <!-- 페이지 번호 -->
-                <a th:each="i : ${#numbers.sequence(start, end)}"
-                   th:href="@{${pageUrl}(page=${i}, sort=${sort})}"
-                   th:text="${i + 1}"
-                   th:classappend="${i == products.number} ? 'active'"
-                   class="page-btn">
-                </a>
+            <!-- 페이지 번호 -->
+            <a class="page-btn"
+               th:classappend="${i == current} ? 'active'"
+               th:each="i : ${#numbers.sequence(start, end)}"
+               th:href="@{${pageUrl}(page=${i}, sort=${sort})}"
+               th:text="${i + 1}">
+            </a>
 
-                <!-- 다음 (>) -->
-                <a th:if="${!products.last}"
-                   th:href="@{${pageUrl}(page=${products.number + 1}, sort=${sort})}"
-                   class="page-btn">›</a>
+            <!-- 다음 -->
+            <a class="page-btn"
+               th:href="@{${pageUrl}(page=${current + 1}, sort=${sort})}"
+               th:if="${!products.last}">›</a>
 
-                <!-- 맨뒤 (>>) -->
-                <a th:if="${!products.last}"
-                   th:href="@{${pageUrl}(page=${products.totalPages - 1}, sort=${sort})}"
-                   class="page-btn">»</a>
-
-            </span>
+            <!-- 맨뒤 -->
+            <a class="page-btn"
+               th:href="@{${pageUrl}(page=${total - 1}, sort=${sort})}"
+               th:if="${!products.last}">»</a>
 
         </div>
 
