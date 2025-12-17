@@ -16,4 +16,26 @@
     <!--<th:block th:if="${#env.acceptsProfiles('local')}">-->
     <script src="http://localhost:35729/livereload.js?snipver=1"></script>
     <!--</th:block>-->
+    <!-- ⬆️ 맨 위로 버튼 (전역) -->
+    <button id="scrollTopBtn" aria-label="맨 위로">↑</button>
+
+    <script>
+        const scrollTopBtn = document.getElementById("scrollTopBtn");
+
+        window.addEventListener("scroll", () => {
+            if (window.scrollY > 300) {
+                scrollTopBtn.classList.add("show");
+            } else {
+                scrollTopBtn.classList.remove("show");
+            }
+        });
+
+        scrollTopBtn.addEventListener("click", () => {
+            window.scrollTo({
+                top: 0,
+                behavior: "smooth"
+            });
+        });
+    </script>
+
 </footer>
