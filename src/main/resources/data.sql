@@ -17,7 +17,6 @@ INSERT INTO category (name, parent_id, sort_order, global_order, visible) VALUES
 INSERT INTO category (name, parent_id, sort_order, global_order, visible) VALUES
 ('사무용 의자', 1, 1, 0, true),
 ('식탁 의자', 1, 2, 0, true),
-('게이밍 의자', 1, 3, 0, true),
 
 ('컴퓨터 책상', 2, 1, 0, true),
 ('게이밍 책상', 2, 2, 0, true),

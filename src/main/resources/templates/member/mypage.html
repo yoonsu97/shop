@@ -42,7 +42,8 @@
                           method="post" th:action="@{/mypage/update-nickname}">
                         <input name="nickname" th:value="${member.nickname}" type="text">
                         <button class="btn-primary">저장</button>
-                        <button class="btn-cancel" onclick="cancelEditNickname()" type="button">취소</button>
+                        <button class="btn-cancel" type="button"
+                                onclick="cancelEditNickname()">취소</button>
                     </form>
                 </div>
 
@@ -59,8 +60,8 @@
 
                     <form class="withdraw-form"
                           method="post"
-                          onsubmit="return confirm('정말 탈퇴하시겠습니까?\n탈퇴 후 복구는 관리자에게 문의해야 합니다.');"
-                          th:action="@{/mypage/withdraw}">
+                          th:action="@{/mypage/withdraw}"
+                          onsubmit="return confirm('정말 탈퇴하시겠습니까?\n탈퇴 후 복구는 관리자에게 문의해야 합니다.');">
                         <button class="btn-danger btn-withdraw-inline" type="submit">
                             회원 탈퇴
                         </button>
@@ -86,7 +87,7 @@
                         <label>새 비밀번호 확인</label>
                         <input name="confirmPassword" type="password">
                     </div>
-                    <button class="btn-primary pw-submit">변경</button>
+                    <button class="btn-primary pw-submit" type="submit">변경</button>
                 </form>
             </div>
         </section>
@@ -117,45 +118,159 @@
 
                 <div class="address-top-bar">
                     <span class="address-title">배송지 목록</span>
-                    <button class="btn-secondary add-toggle-btn" type="button">배송지 추가</button>
+                    <button class="btn-secondary add-toggle-btn" type="button">
+                        배송지 추가
+                    </button>
+                </div>
+
+                <!-- 배송지 추가 -->
+                <div class="address-add-card hidden" id="addressAddCard">
+                    <h4>배송지 추가</h4>
+
+                    <div class="address-form-row">
+                        <input id="add_postcode" placeholder="우편번호" readonly>
+                        <button class="btn-postcode btn-postcode-add" type="button">주소 찾기</button>
+                    </div>
+
+                    <div class="address-form-row">
+                        <input id="add_address1" placeholder="주소" readonly>
+                    </div>
+
+                    <div class="address-form-row">
+                        <input id="add_address2" placeholder="상세주소">
+                    </div>
+
+                    <div class="address-form-row">
+                        <input id="add_recipient" placeholder="수령인">
+                    </div>
+
+                    <div class="address-form-row">
+                        <input id="add_phone" placeholder="배송지 연락처">
+                    </div>
+
+                    <div class="address-form-footer">
+                        <label class="default-check">
+                            <input id="add_default" type="checkbox">
+                            기본배송지로 설정
+                        </label>
+                        <button class="btn-primary add-btn" type="button">
+                            배송지 추가
+                        </button>
+                    </div>
                 </div>
 
                 <div class="empty-box" th:if="${addresses.isEmpty()}">
                     등록된 배송지가 없습니다.
                 </div>
 
-                <div class="address-card" th:each="addr : ${addresses}">
-                    <strong th:text="${addr.recipient}"></strong>
-                    <span th:if="${addr.default}" class="badge-default">기본 배송지</span>
-                </div>
+                <!-- 배송지 카드 -->
+                <div class="address-card"
+                     th:each="addr : ${addresses}"
+                     th:attr="data-id=${addr.id}">
 
+                    <div class="address-header">
+                        <div class="address-head-left">
+                            <strong th:text="${addr.recipient}"></strong>
+                            <span class="badge-default" th:if="${addr.default}">
+                                기본 배송지
+                            </span>
+                        </div>
+                        <div class="address-actions">
+                            <button class="btn-secondary-small btn-edit-address" type="button">
+                                수정
+                            </button>
+                            <button class="btn-delete-small"
+                                    type="button"
+                                    th:onclick="|deleteAddress(${addr.id})|">
+                                삭제
+                            </button>
+                        </div>
+                    </div>
+
+                    <p class="address-text">
+                        (<span th:text="${addr.address.zipcode}"></span>)
+                        <span th:text="${addr.address.address1}"></span>
+                        <span th:text="${addr.address.address2}"></span>
+                    </p>
+
+                    <!-- 배송지 수정 -->
+                    <div class="address-edit-box hidden">
+                        <h4 class="address-edit-title">배송지 수정</h4>
+
+                        <div class="address-form-row">
+                            <input class="edit-zipcode" readonly
+                                   th:value="${addr.address.zipcode}">
+                            <button class="btn-postcode btn-postcode-edit" type="button">
+                                주소 찾기
+                            </button>
+                        </div>
+
+                        <div class="address-form-row">
+                            <input class="edit-address1" readonly
+                                   th:value="${addr.address.address1}">
+                        </div>
+
+                        <div class="address-form-row">
+                            <input class="edit-address2"
+                                   th:value="${addr.address.address2}">
+                        </div>
+
+                        <div class="address-form-row">
+                            <input class="edit-recipient"
+                                   th:value="${addr.recipient}">
+                        </div>
+
+                        <div class="address-form-row">
+                            <input class="edit-phone"
+                                   th:value="${addr.address.phone}">
+                        </div>
+
+                        <div class="address-form-footer">
+                            <label class="default-check">
+                                <input class="edit-default"
+                                       type="checkbox"
+                                       th:checked="${addr.default}">
+                                기본배송지로 설정
+                            </label>
+                            <button class="btn-primary btn-save-address" type="button">
+                                수정 저장
+                            </button>
+                        </div>
+                    </div>
+
+                </div>
             </div>
         </section>
 
-    </div>
+    </div> <!-- mypage-left 끝 -->
 
     <!-- ================= 우측 회원 등급 ================= -->
     <aside class="mypage-right">
         <div class="grade-card">
             <h3>회원 등급</h3>
 
-            <img class="grade-icon"
-                 th:src="@{'/images/grade/' + ${member.grade.name().toLowerCase()} + '.png'}">
+            <div class="grade-content">
+                <img class="grade-icon"
+                     th:src="@{'/images/grade/' + ${member.grade.name().toLowerCase()} + '.png'}">
 
-            <div class="grade-name" th:text="${member.grade.korName}"></div>
-            <div class="grade-code" th:text="${member.grade}"></div>
+                <div class="grade-name" th:text="${member.grade.korName}"></div>
+                <div class="grade-code" th:text="${member.grade}"></div>
+            </div>
 
-            <div class="next-grade-box" th:if="${member.grade.name() != 'VIP'}">
+            <div class="next-grade-box"
+                 th:if="${member.grade.name() != 'VIP'}">
                 다음 등급까지
                 <strong th:text="${#numbers.formatInteger(nextGradeRemaining, 3, 'COMMA')} + '원'"></strong>
                 남았습니다.
             </div>
 
-            <div class="next-grade-box" th:if="${member.grade.name() == 'VIP'}">
-                현재 최고 등급입니다 🎉
+            <div class="next-grade-box"
+                 th:if="${member.grade.name() == 'VIP'}">
+                현재 최고 등급입니다! 🎉
             </div>
 
-            <div class="grade-progress-wrapper" th:if="${member.grade.name() != 'VIP'}">
+            <div class="grade-progress-wrapper"
+                 th:if="${member.grade.name() != 'VIP'}">
                 <div class="grade-progress-bar">
                     <div class="grade-progress-fill"
                          th:style="'width:' + ${progressPercent} + '%'"></div>
