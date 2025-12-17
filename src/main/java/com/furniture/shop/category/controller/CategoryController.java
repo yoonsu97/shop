@@ -19,7 +19,7 @@ public class CategoryController {
     // 특정 parentId 의 자식 카테고리만 조회 (소분류)
     @GetMapping("/{parentId}/children")
     public ResponseEntity<List<CategoryResponse>> getChildCategories(@PathVariable Long parentId){
-        List<CategoryResponse> children = categoryService.findById(parentId);
+        List<CategoryResponse> children = categoryService.findChildrenByParentId(parentId);
 
         return ResponseEntity.ok(children);
     }

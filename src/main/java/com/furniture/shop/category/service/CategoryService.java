@@ -44,9 +44,9 @@ public class CategoryService {
 
     // TODO: [REFACTOR]
     // 메서드명이 실제 역할과 불일치
-    // findChildrenByParentId 로 변경 고려
+    // findChildrenByParentId 로 변경 고려 -> 12/17 변경
     // parentId의 자식 카테고리만 조회 -> api
-    public List<CategoryResponse> findById(Long id) {
+    public List<CategoryResponse> findChildrenByParentId(Long id) {
         List<Category> children = categoryRepository.findAllByParentId(id);
         return children.stream()
                 .map(CategoryResponse::from)

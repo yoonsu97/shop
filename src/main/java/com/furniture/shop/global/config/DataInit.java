@@ -48,7 +48,7 @@ public class DataInit implements CommandLineRunner {
             Member user = Member.builder()
                     .email("user@test.com")
                     .password(passwordEncoder.encode("1234"))
-                    .name("일반유저")
+                    .name("사용자1")
                     .nickname("GeneralUser")
                     .phone("010-1111-1111")
                     .role(MemberRole.ROLE_USER)
