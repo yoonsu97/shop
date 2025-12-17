@@ -20,3 +20,8 @@ function closeToast() {
         toast.classList.remove("show");
     }
 }
+
+function showGooglePreparing() {
+    alert("Google 로그인은 준비중입니다.");
+}
+
