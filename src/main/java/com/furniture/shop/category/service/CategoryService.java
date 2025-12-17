@@ -181,25 +181,37 @@ public class CategoryService {
         Category category = categoryRepository.findById(id)
                 .orElseThrow(() -> new CustomException(ErrorCode.CATEGORY_NOT_FOUND));
 
-        Category parent = categoryRepository.findById(req.getParentId())
+        Category newParent = categoryRepository.findById(req.getParentId())
                 .orElseThrow(() -> new CustomException(ErrorCode.PARENT_CATEGORY_NOT_FOUND));
 
-        String newName = req.getName();
+        boolean parentChanged =
+                !Objects.equals(
+                        category.getParent().getId(),
+                        newParent.getId()
+                );
 
-        if (!category.getName().equals(newName)) {
-            if (categoryRepository.existsByNameAndParentId(newName, parent.getId())) {
+        if (!category.getName().equals(req.getName())) {
+            if (categoryRepository.existsByNameAndParentId(req.getName(), newParent.getId())) {
                 throw new CustomException(ErrorCode.DUPLICATE_SUB_CATEGORY);
             }
         }
 
+        // 🔥 핵심: 부모가 바뀌면 새 부모 기준 맨 뒤로 보냄
+        int newSortOrder = category.getSortOrder();
+        if (parentChanged) {
+            newSortOrder =
+                    categoryRepository.findMaxSortOrderByParent(newParent.getId()) + 1;
+        }
+
         category.updateCategory(
-                newName,
-                parent,
-                category.getSortOrder(), // 기존 값 유지
+                req.getName(),
+                newParent,
+                newSortOrder,
                 req.isVisible()
         );
 
-        // reorderGlobalOrder();
+        // 전체 자동 재정렬
+        reorderGlobalOrder();
     }
 
 
@@ -284,7 +296,11 @@ public class CategoryService {
         }
     }
 
-    // 전체 소분류의 globalOrder(1,2,3,...)를 다시 매기는 메서드
+    /**
+     * 전체 소분류 재정렬
+     * - 부모 기준 sortOrder를 1부터 재계산
+     * - 전체 globalOrder를 1부터 재계산
+     */
     public void reorderGlobalOrder() {
         System.out.println("🔥 reorderGlobalOrder 실행됨"); // 운영단계에선 시스템 로그 찍기X
 
@@ -307,7 +323,7 @@ public class CategoryService {
             c.setGlobalOrder(global++);
         }
 
-        categoryRepository.flush();
+        //categoryRepository.flush();
     }
 
 

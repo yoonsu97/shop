@@ -28,10 +28,11 @@
 
                 <!-- USER -->
                 <li sec:authorize="hasRole('USER')">
-                    <a th:href="@{/mypage}">
-                        <span th:text="${#authentication.principal.nickname}"></span> 님
+                    <a th:href="@{/mypage}" class="header-nickname">
+                        <span class="nickname" th:text="${#authentication.principal.nickname}"></span> 님
                     </a>
                 </li>
+
                 <li sec:authorize="hasRole('USER')">
                     <a th:href="@{/cart}">장바구니</a>
                 </li>

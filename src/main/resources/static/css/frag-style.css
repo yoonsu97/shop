@@ -345,3 +345,6 @@ footer h3{margin: 0;}
     display: block;
     opacity: 1;
 }
+.nickname {
+    text-decoration: underline;
+}
