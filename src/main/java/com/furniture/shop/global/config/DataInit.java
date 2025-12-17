@@ -86,7 +86,7 @@ public class DataInit implements CommandLineRunner {
 
         // 4. 테스트용 상품 생성 (각 소분류당 10개씩, 이미지 1~17 순환)
         // 기존 상품 모두 삭제
-        productRepository.deleteAll();
+        /*productRepository.deleteAll();
         System.out.println(">>> 기존 상품 데이터 삭제 완료");
 
         // 모든 대분류 조회
@@ -121,7 +121,7 @@ public class DataInit implements CommandLineRunner {
                 }
             }
         }
-        System.out.println(">>> 테스트 상품 생성 완료 (소분류별 10개씩, 총 " + (productCount - 1) + "개)");
+        System.out.println(">>> 테스트 상품 생성 완료 (소분류별 10개씩, 총 " + (productCount - 1) + "개)");*/
 //        // 5. PaymentMethod 초기 데이터 생성
         createPaymentMethod("토스페이", "TOSS");
         createPaymentMethod("카카오페이", "KAKAO");
