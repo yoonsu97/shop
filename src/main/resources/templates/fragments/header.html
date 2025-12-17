@@ -1,50 +1,50 @@
 <header th:fragment="siteHeader">
     <div class="header-container">
         <div class="prefix">
-            <h1><a th:href="@{/}"><img src="/images/icon/logo2.png" alt="로고"></a></h1>
+            <h1>
+                <a th:href="@{/}">
+                    <img src="/images/icon/logo2.png" alt="로고">
+                </a>
+            </h1>
         </div>
 
-        <!-- 관리자 페이지가 아닐 때만 검색창 표시 -->
-        <form th:action="@{/products/search}"
-              method="get"
-              class="header-search-box">
+        <!-- 검색창 -->
+        <form th:action="@{/products/search}" method="get" class="header-search-box">
             <input type="text" name="keyword" placeholder="검색어를 입력하세요" />
             <button type="submit" class="search-button">
                 <img src="/images/icon/ico_search.png" alt="검색">
             </button>
         </form>
 
-
         <div class="suffix">
             <ul>
                 <!-- 비로그인 -->
-                <li th:if="${#authentication.principal == 'anonymousUser'}">
+                <li sec:authorize="isAnonymous()">
                     <a th:href="@{/auth/login}">로그인</a>
                 </li>
-                <li th:if="${#authentication.principal == 'anonymousUser'}">
+                <li sec:authorize="isAnonymous()">
                     <a th:href="@{/auth/login}">장바구니</a>
                 </li>
 
-                <!-- 로그인 사용자 -->
-                <li th:if="${#authentication.principal != 'anonymousUser'}">
+                <!-- USER -->
+                <li sec:authorize="hasRole('USER')">
                     <a th:href="@{/mypage}">
-                        <span th:text="${#authentication.principal.nickname}">닉네임</span> 님
+                        <span th:text="${#authentication.principal.nickname}"></span> 님
                     </a>
                 </li>
-                <li th:if="${#authentication.principal != 'anonymousUser'}
-                            and ${!#authorization.expression('hasRole(''ADMIN'')')}">
+                <li sec:authorize="hasRole('USER')">
                     <a th:href="@{/cart}">장바구니</a>
                 </li>
 
-                <!-- 관리자 -->
-                <li th:if="${#authorization.expression('hasRole(''ADMIN'')')}">
+                <!-- ADMIN -->
+                <li sec:authorize="hasRole('ADMIN')">
                     <a th:href="@{/admin}">
-                        <span th:text="${#authentication.name}"></span>
+                        관리자 페이지
                     </a>
                 </li>
 
                 <!-- 로그아웃 -->
-                <li th:if="${#authentication.principal != 'anonymousUser'}">
+                <li sec:authorize="isAuthenticated()">
                     <form th:action="@{/logout}" method="post">
                         <button type="submit">로그아웃</button>
                     </form>
@@ -53,4 +53,3 @@
         </div>
     </div>
 </header>
-

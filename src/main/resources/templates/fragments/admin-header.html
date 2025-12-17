@@ -14,22 +14,11 @@
                     <a th:href="@{/auth/login}">장바구니</a>
                 </li>
 
-                <!-- 로그인 사용자 -->
-                <li th:if="${#authentication.principal != 'anonymousUser'}
-                            and ${!#authorization.expression('hasRole(''ADMIN'')')}">
-                    <a th:href="@{/mypage}">
-                        <span th:text="${#authentication.name}"></span> 님
-                    </a>
-                </li>
-                <li th:if="${#authentication.principal != 'anonymousUser'}
-                            and ${!#authorization.expression('hasRole(''ADMIN'')')}">
-                    <a th:href="@{/cart}">장바구니</a>
-                </li>
 
                 <!-- 관리자 -->
                 <li th:if="${#authorization.expression('hasRole(''ADMIN'')')}">
                     <a th:href="@{/admin}">
-                        <span th:text="${#authentication.name}"></span>
+                        <span th:text="${#authentication.principal.nickname}"></span> 님
                     </a>
                 </li>
 

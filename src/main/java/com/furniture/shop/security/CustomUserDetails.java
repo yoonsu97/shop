@@ -42,7 +42,8 @@ public class CustomUserDetails implements UserDetails, Serializable {
     @Override public boolean isAccountNonExpired() { return true; }
     @Override public boolean isAccountNonLocked() { return true; }
     @Override public boolean isCredentialsNonExpired() { return true; }
-    @Override public boolean isEnabled() { return true; }
+    @Override public boolean isEnabled() { return member.getDeletedAt() == null; }
+    // 이게 시큐리티 이용해서 막는 방법. 위에 것들도 활용 최대한 하는게 맞음. 굳이 직접 따로 재정의할필요없음
 
     public Long getMemberId() { return member.getId(); }
 

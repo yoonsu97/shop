@@ -20,6 +20,7 @@
     <input id="successMsg" th:value="${success}" type="hidden">
     <input id="errorMsg" th:value="${error}" type="hidden">
 
+    <!-- ================= 좌측 영역 ================= -->
     <div class="mypage-left">
 
         <!-- ================= 내 정보 ================= -->
@@ -57,10 +58,10 @@
                     </div>
 
                     <form class="withdraw-form"
-                          th:action="@{/mypage/withdraw}"
                           method="post"
-                          onsubmit="return confirm('정말 탈퇴하시겠습니까?\n탈퇴 후 복구는 관리자에게 문의해야 합니다.');">
-                        <button type="submit" class="btn-danger btn-withdraw-inline">
+                          onsubmit="return confirm('정말 탈퇴하시겠습니까?\n탈퇴 후 복구는 관리자에게 문의해야 합니다.');"
+                          th:action="@{/mypage/withdraw}">
+                        <button class="btn-danger btn-withdraw-inline" type="submit">
                             회원 탈퇴
                         </button>
                     </form>
@@ -112,7 +113,6 @@
         <!-- ================= 배송지 관리 ================= -->
         <section class="mypage-section">
             <button class="accordion-btn" data-target="addressBox">배송지 관리</button>
-
             <div class="accordion-content" id="addressBox">
 
                 <div class="address-top-bar">
@@ -120,72 +120,52 @@
                     <button class="btn-secondary add-toggle-btn" type="button">배송지 추가</button>
                 </div>
 
-                <!-- 배송지 영역 그대로 유지 -->
-                <!-- (중략 없음: 네가 준 코드 그대로) -->
+                <div class="empty-box" th:if="${addresses.isEmpty()}">
+                    등록된 배송지가 없습니다.
+                </div>
+
+                <div class="address-card" th:each="addr : ${addresses}">
+                    <strong th:text="${addr.recipient}"></strong>
+                    <span th:if="${addr.default}" class="badge-default">기본 배송지</span>
+                </div>
 
             </div>
         </section>
 
     </div>
 
-    <!-- ================= 우측 등급 카드 ================= -->
+    <!-- ================= 우측 회원 등급 ================= -->
     <aside class="mypage-right">
         <div class="grade-card">
             <h3>회원 등급</h3>
 
-            <!-- 현재 등급 정보 -->
-            <div class="grade-content">
-                <img class="grade-icon"
-                     th:src="@{'/images/grade/' + ${member.grade.name().toLowerCase()} + '.png'}"
-                     alt="등급 아이콘">
+            <img class="grade-icon"
+                 th:src="@{'/images/grade/' + ${member.grade.name().toLowerCase()} + '.png'}">
 
-                <div class="grade-name"
-                     th:text="${member.grade.korName}">
-                    브론즈 회원
-                </div>
+            <div class="grade-name" th:text="${member.grade.korName}"></div>
+            <div class="grade-code" th:text="${member.grade}"></div>
 
-                <div class="grade-code"
-                     th:text="${member.grade}">
-                    BRONZE
-                </div>
-            </div>
-
-            <!-- ================= 다음 등급 안내 ================= -->
-
-            <!-- 다음 등급까지 남은 금액 (VIP 아님) -->
-            <div class="next-grade-box"
-                 th:if="${member.grade.name() != 'VIP'}">
+            <div class="next-grade-box" th:if="${member.grade.name() != 'VIP'}">
                 다음 등급까지
                 <strong th:text="${#numbers.formatInteger(nextGradeRemaining, 3, 'COMMA')} + '원'"></strong>
                 남았습니다.
             </div>
 
-            <!-- 최고 등급 안내 (VIP) -->
-            <div class="next-grade-box"
-                 th:if="${member.grade.name() == 'VIP'}">
-                현재 최고 등급입니다! 🎉
+            <div class="next-grade-box" th:if="${member.grade.name() == 'VIP'}">
+                현재 최고 등급입니다 🎉
             </div>
 
-            <!-- ================= 진행도 바 ================= -->
-
-            <!-- VIP가 아닐 때만 진행도 표시 -->
-            <div class="grade-progress-wrapper"
-                 th:if="${member.grade.name() != 'VIP'}">
-
+            <div class="grade-progress-wrapper" th:if="${member.grade.name() != 'VIP'}">
                 <div class="grade-progress-bar">
                     <div class="grade-progress-fill"
-                         th:style="'width:' + ${progressPercent} + '%'">
-                    </div>
+                         th:style="'width:' + ${progressPercent} + '%'"></div>
                 </div>
-
                 <div class="grade-progress-text">
                     진행도 <span th:text="${progressPercent}"></span>%
                 </div>
             </div>
-
         </div>
     </aside>
-
 
 </main>
 
