@@ -15,7 +15,19 @@ body {
 /* 왼쪽 이미지 영역 */
 .signup-left {
     flex: 1;
-    overflow: hidden;
+    background: #0058A3;   /* 로그인과 동일 */
+    color: white;
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    font-size: 32px;
+    font-weight: 900;
+}
+.left-text {
+    text-align: center;
+    line-height: 1.4;
 }
 
 .signup-image {
@@ -27,15 +39,17 @@ body {
 /* 오른쪽 영역 */
 .signup-right {
     flex: 1;
-    padding: 50px 70px;
+
     display: flex;
-    flex-direction: column;
-    justify-content: flex-start;
+    justify-content: center;   /* 🔥 핵심 */
+    align-items: center;       /* 🔥 핵심 */
+
+    padding: 40px;             /* 로그인과 동일 */
 }
 
-/* 폼 전체 고정 폭 */
-#signupForm {
-    width: 380px;   /* 🔥 입력칸 고정 */
+.signup-box {
+    width: 100%;
+    max-width: 380px;
 }
 
 /* 제목 */
