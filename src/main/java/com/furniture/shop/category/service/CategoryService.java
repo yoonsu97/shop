@@ -43,8 +43,7 @@ public class CategoryService {
     }
 
     // TODO: [REFACTOR]
-    // 메서드명이 실제 역할과 불일치
-    // findChildrenByParentId 로 변경 고려 -> 12/17 변경
+    // findChildrenByParentId 로 변경 고려 -> 12/17 변경 및 추후 추가 점검 필요
     // parentId의 자식 카테고리만 조회 -> api
     public List<CategoryResponse> findChildrenByParentId(Long id) {
         List<Category> children = categoryRepository.findAllByParentId(id);
@@ -73,6 +72,7 @@ public class CategoryService {
                 .orElseThrow(() -> new CustomException(ErrorCode.CATEGORY_NOT_FOUND));
     }
 
+    // admin view전용
     public List<Category> findChildren(Long parentId) {
         return categoryRepository.findAllByParentId(parentId);
     }
@@ -215,26 +215,55 @@ public class CategoryService {
     }
 
 
-    // 개별 삭제
-    public void delete(Long id) {
+    // 삭제 헬퍼 메서드
+    private void deleteCategory(Category category) {
 
-        Category category = categoryRepository.findById(id)
-                .orElseThrow(() -> new CustomException(ErrorCode.CATEGORY_NOT_FOUND));
-
-        if (productRepository.existsByCategoryId(id))
+        if (productRepository.existsByCategoryId(category.getId())) {
             throw new CustomException(ErrorCode.CATEGORY_HAS_PRODUCTS);
+        }
 
-        if (category.getParent() != null)
+        if (category.getParent() != null) {
             category.getParent().getChildren().remove(category);
+        }
 
         categoryRepository.delete(category);
-        categoryRepository.flush();
+    }
 
+    public void delete(Long id) {
+        deleteCategory(getCategory(id));
+        categoryRepository.flush();
         reorderGlobalOrder();
     }
 
-    // 일괄 삭제
     public void bulkDelete(List<Long> ids) {
+
+        categoryRepository.findAllById(ids)
+                .forEach(this::deleteCategory);
+
+        categoryRepository.flush();
+        reorderGlobalOrder();
+    }
+
+    /*SELECT *
+    FROM CATEGORY
+    WHERE ID = 7;
+
+    SELECT *
+    // DELETE
+    FROM CATEGORY
+    WHERE ID IN (7, 8, 12, 50);*/
+
+    // deleteAllByIdInBatch db 직빵처리한다. 느낌으로 이해하면 될듯! (코치님께서 알려주신 코드)
+    /*public void bulkDelete(List<Long> ids) {
+
+        categoryRepository.deleteAllByIdInBatch(ids);
+
+
+        reorderGlobalOrder();
+    }*/
+
+    // 일괄 삭제
+    /*public void bulkDelete(List<Long> ids) {
 
         for (Long id : ids) {
             if (productRepository.existsByCategoryId(id))
@@ -250,7 +279,19 @@ public class CategoryService {
         }
         categoryRepository.flush();
         reorderGlobalOrder();
+    }*/
+
+    /**
+     * 카테고리 사용/미사용 재귀 처리
+     */
+    private void updateVisibleRecursively(Category category, boolean visible) {
+        category.setVisible(visible);
+
+        for (Category child : category.getChildren()) {
+            updateVisibleRecursively(child, visible);
+        }
     }
+
 
     // 상품이 있어도 미사용 처리 허용.(관리자 측에서 한 카테고리 전체 숨김하고싶을때 사용)
     public void bulkDisableWithChildren(List<Long> ids) {
@@ -260,12 +301,12 @@ public class CategoryService {
 
         // ② 각 카테고리에 대해 재귀적으로 미사용 처리
         for (Category category : selected) {
-            disableRecursively(category);
+            updateVisibleRecursively(category, false);
         }
         // reorderGlobalOrder();
     }
 
-    private void disableRecursively(Category category) {
+    /*private void disableRecursively(Category category) {
 
         // 본인 미사용
         category.setVisible(false);
@@ -274,7 +315,7 @@ public class CategoryService {
         for (Category child : category.getChildren()) {
             disableRecursively(child);
         }
-    }
+    }*/
 
 
     public void bulkEnableWithChildren(List<Long> ids) {
@@ -282,19 +323,19 @@ public class CategoryService {
         List<Category> selected = categoryRepository.findAllById(ids);
 
         for (Category category : selected) {
-            enableRecursively(category);
+            updateVisibleRecursively(category, true);
         }
         // reorderGlobalOrder();
     }
 
-    private void enableRecursively(Category category) {
+    /*private void enableRecursively(Category category) {
 
         category.setVisible(true);
 
         for (Category child : category.getChildren()) {
             enableRecursively(child);
         }
-    }
+    }*/
 
     /**
      * 전체 소분류 재정렬
