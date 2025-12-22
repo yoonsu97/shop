@@ -20,8 +20,6 @@ import org.springframework.util.StringUtils;
 
 import java.util.List;
 
-import static com.furniture.shop.product.entity.QProduct.product;
-
 @Repository
 @RequiredArgsConstructor
 @Primary

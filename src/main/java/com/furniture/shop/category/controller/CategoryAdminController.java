@@ -119,7 +119,7 @@ public class CategoryAdminController {
         return "redirect:/admin/categories";
     }
 
-    // 개별 삭제
+    // 삭제
     @DeleteMapping("/{id}")
     @ResponseBody
     public ResponseEntity<String> deleteCategory(@PathVariable Long id) {
