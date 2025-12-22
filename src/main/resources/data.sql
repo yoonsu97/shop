@@ -49,7 +49,7 @@ INSERT INTO category (name, parent_id, sort_order, global_order, visible) VALUES
 INSERT INTO product
 (image_url, name, description, price, total_quantity, is_visible, category_id, created_at)
 VALUES
-    ('/images/1.jpg','편안한 사무용 의자','인체공학 디자인의 사무용 의자',101,0,true,9,'2025-11-20'),
+    ('/images/1.jpg','편안한 사무용 의자','인체공학 디자인의 사무용 의자',79000,0,true,9,'2025-11-20'),
     ('/images/2.jpg','가죽 컴퓨터 의자','고급 PU 가죽 컴퓨터 의자',159000,0,true,9,'2025-11-21'),
     ('/images/3.jpg','원목 식탁 의자','원목으로 제작된 견고한 식탁 의자',69000,0,true,10,'2025-11-22'),
 
